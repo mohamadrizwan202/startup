@@ -38,8 +38,9 @@
       --radius-lg: 16px;
     }
 
-    /* PF temporary Save Meal controls hidden 2026-11-15 */
-    #pf-result-save,
+    /* PF temporary Save Meal controls hidden 2026-11-15.
+       #pf-result-save is shown again, only for personalized smoothies. */
+    #pf-result-save[hidden],
     #pf-result-save-btn,
     #pf-save-recipe-modal-btn,
     .sn2-action-wrap:has(> #pf-result-save-btn) {
@@ -7973,8 +7974,8 @@
                   Personalization
                 </button>
 
-                <button type="button" id="pf-result-save" class="pf-result-action pf-result-action-secondary">
-                  Save meal
+                <button type="button" id="pf-result-save" class="pf-result-action pf-result-action-secondary" hidden>
+                  Save smoothie
                 </button>
 
                 <button type="button" id="pf-build-another" class="pf-result-build-another">
@@ -8366,6 +8367,12 @@
                 buildAnotherButton.disabled = shouldHideBuildAnother;
               }
 
+              // Save is only for personalized smoothies, never base meals.
+              if (resultSaveButton) {
+                resultSaveButton.hidden = !isPersonalizedRecipe;
+                resultSaveButton.disabled = !isPersonalizedRecipe;
+              }
+
               var goalCopy = isCustomSmoothie
                 ? {
                     title: 'Custom Smoothie',
@@ -8755,38 +8762,16 @@
             if (resultSaveButton) {
               resultSaveButton.addEventListener('click', function() {
                 var recipe = window.pfGoalPresetRecipe;
+                var isPersonalized = Boolean(
+                  recipe &&
+                  recipe.preset_contract &&
+                  recipe.preset_contract.personalized
+                );
 
-                if (!recipe) return;
+                if (!isPersonalized) return;
 
-                if (!syncPresetRecipeToExistingSaveState(recipe)) {
-                  return;
-                }
-
-                if (!PF_RESULT_PERMISSIONS.isAuthenticated) {
-                  var snapshotStored = pfStorePendingSaveSnapshot();
-
-                  if (!snapshotStored) {
-                    console.error(
-                      '[pending-save] Preset recipe snapshot was not available'
-                    );
-                    return;
-                  }
-
-                  pfOpenSaveAuthPrompt(resultSaveButton);
-                  return;
-                }
-
-                if (!PF_RESULT_PERMISSIONS.canSaveRecipes) {
-                  window.location.assign('/pricing');
-                  return;
-                }
-
-                var existingSaveButton =
-                  document.getElementById('pf-save-recipe-modal-btn');
-
-                if (existingSaveButton) {
-                  existingSaveButton.click();
-                }
+                // Step 2 wires the Pro-only save for personalized smoothies.
+                // Until then the button does nothing, so no meal can be saved.
               });
             }
 
