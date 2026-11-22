@@ -389,15 +389,25 @@ def ensure_schema():
                 # Column already exists, ignore
                 pass
         
-        # Add password reset columns if they do not exist
-        try:
-            cursor.execute("ALTER TABLE users ADD COLUMN reset_token TEXT")
-        except Exception:
-            pass
-        try:
-            cursor.execute("ALTER TABLE users ADD COLUMN reset_token_expiry TEXT")
-        except Exception:
-            pass
+        # Add password reset columns if they do not exist.
+        # On PostgreSQL a failed ALTER aborts the whole transaction, so use
+        # IF NOT EXISTS there instead of try/except.
+        if USE_POSTGRES:
+            cursor.execute(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token TEXT"
+            )
+            cursor.execute(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry TEXT"
+            )
+        else:
+            try:
+                cursor.execute("ALTER TABLE users ADD COLUMN reset_token TEXT")
+            except Exception:
+                pass
+            try:
+                cursor.execute("ALTER TABLE users ADD COLUMN reset_token_expiry TEXT")
+            except Exception:
+                pass
 
         # USER PERSONALIZATION PROFILE
         # Store raw profile inputs only.
