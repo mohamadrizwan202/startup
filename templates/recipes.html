@@ -96,7 +96,6 @@
         <p class="rp-hero__sub">Your personal smoothie library. Every build, saved for later.</p>
         <div class="rp-hero__actions">
           <a href="{{ url_for('index') }}" class="rp-btn-primary">+ Build a Smoothie</a>
-          <button class="rp-btn-ghost" id="exportBtn">↓ Export Excel</button>
         </div>
       </div>
     </section>
@@ -171,7 +170,7 @@
         const ingredients = recipe.ingredients || [];
         const pillsHtml = ingredients.length ? ingredients.map(i => {
           const name = typeof i === 'object' ? (i.name || '') : i;
-          const amt = typeof i === 'object' ? (i.totalGrams || i.portionGrams || i.quantity || '') : '';
+          const amt = typeof i === 'object' ? (i.amount || i.totalGrams || i.portionGrams || i.quantity || '') : '';
           const unit = typeof i === 'object' ? (i.unit || 'g') : '';
           return '<span class="rc__ing-pill">' + escapeHtml(name) + (amt ? ' <span class="rc__ing-amt">' + Math.round(amt) + unit + '</span>' : '') + '</span>';
         }).join('') : '';
@@ -183,8 +182,8 @@
             '<div class="rc__top">' +
               '<h3 class="rc__name">' + escapeHtml(recipe.name) + '</h3>' +
               '<div class="rc__tags">' +
-                (recipe.health_goal ? '<span class="rc__goal">' + escapeHtml(recipe.health_goal) + '</span>' : '') +
-                (recipe.timing ? '<span class="rc__time">' + escapeHtml(recipe.timing) + '</span>' : '') +
+                (recipe.health_goal ? '<span class="rc__goal">' + escapeHtml(prettyLabel(recipe.health_goal)) + '</span>' : '') +
+                (recipe.timing ? '<span class="rc__time">' + escapeHtml(prettyLabel(recipe.timing)) + '</span>' : '') +
               '</div>' +
             '</div>' +
             '<div class="rc__nutrition">' +
@@ -207,51 +206,15 @@
       });
       document.getElementById('recipesSection').style.display = 'block';
     }
+    function prettyLabel(value) {
+      const text = String(value || '');
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(text)) return text;
+      return text.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
     function nutBox(label, value, unit) {
       const v = (value === undefined || value === null || value === '') ? '&mdash;' : Math.round(value) + '<span class="rc__nut-unit">' + unit + '</span>';
       return '<div class="rc__nut"><span class="rc__nut-val">' + v + '</span><span class="rc__nut-label">' + label + '</span></div>';
     }
-    document.getElementById('exportBtn').addEventListener('click', async () => {
-      try {
-        const res = await fetch('/api/recipes/export');
-
-        if (res.status === 401 || res.redirected) {
-          window.location.href = '/login?next=/recipes';
-          return;
-        }
-
-        if (res.status === 403) {
-          showUpgradeBanner();
-          return;
-        }
-
-        const contentType = res.headers.get('content-type') || '';
-
-        if (!res.ok || !contentType.includes('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) {
-          let message = 'Export failed. Please try again.';
-
-          try {
-            const data = await res.json();
-            if (data && data.message) message = data.message;
-          } catch (_) {
-            // Keep the generic message for non-JSON error responses.
-          }
-
-          alert(message);
-          return;
-        }
-
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'purefyul_recipes.xlsx';
-        a.click();
-        URL.revokeObjectURL(url);
-      } catch (err) {
-        alert('Export failed. Please try again.');
-      }
-    });
     function openDeleteModal(id) { recipeToDelete = id; document.getElementById('deleteModal').style.display = 'flex'; }
     document.getElementById('cancelDelete').addEventListener('click', () => { document.getElementById('deleteModal').style.display = 'none'; recipeToDelete = null; });
     document.getElementById('confirmDelete').addEventListener('click', async () => {

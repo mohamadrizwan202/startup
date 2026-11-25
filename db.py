@@ -926,6 +926,28 @@ def ensure_schema():
                 )
             """)
 
+        # Saved personalized smoothies point back to their personalization,
+        # so saving the same smoothie again updates it instead of copying it.
+        if USE_POSTGRES:
+            cursor.execute("""
+                ALTER TABLE saved_recipes
+                ADD COLUMN IF NOT EXISTS personalization_id VARCHAR(64)
+            """)
+        else:
+            try:
+                cursor.execute(
+                    "ALTER TABLE saved_recipes "
+                    "ADD COLUMN personalization_id TEXT"
+                )
+            except Exception:
+                pass
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+                saved_recipes_user_personalization_uidx
+            ON saved_recipes(user_id, personalization_id)
+            WHERE personalization_id IS NOT NULL
+        """)
+
         # ── SMOOTHIE HISTORY TABLE (auto-logged, logged-in users only) ────
         if USE_POSTGRES:
             cursor.execute("""
