@@ -2559,8 +2559,8 @@ def app_home():
         account_health_goals_available=account_health_goals_available,
         account_health_goals_ready=account_health_goals_ready,
         account_health_goal_required_count=ACCOUNT_HEALTH_GOAL_COUNT,
-        page_title="Free Smoothie Nutrition Calculator — Age-Adjusted & Allergen Checked | PureFyul",
-        meta_description="Build a smoothie for your exact age group. Check calories, allergens, and health goal warnings before you blend. Free — no account needed.",
+        page_title="Free Smoothie Nutrition Calculator | PureFyul",
+        meta_description="Build a smoothie by health goal and time of day. Adjust ingredients and quantities, then review estimated calories, protein, carbs, fat, sugar, and fiber.",
         canonical_url=canonical,
         og_url=canonical,
     )
