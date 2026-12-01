@@ -304,15 +304,19 @@
       margin: 0 auto;
       padding: 0 1.5rem;
       display: grid;
-      grid-template-columns:
-        minmax(0, 0.9fr)
-        minmax(360px, 1.1fr);
+      grid-template-columns: minmax(0, 1fr);
       align-items: center;
       gap: clamp(3rem, 7vw, 6rem);
     }
 
     .hp-share-copy {
-      max-width: 490px;
+      max-width: 650px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hp-share-showcase .hp-share-details {
+      justify-content: center;
     }
 
     .hp-share-label {
@@ -604,7 +608,7 @@
       <div class="hp-chips">
         <span class="hp-chip">Editable ingredient quantities</span>
         <span class="hp-chip">22 health goals</span>
-        <span class="hp-chip">Ingredient allergen information</span>
+        <span class="hp-chip">Estimated nutrition</span>
       </div>
     </div>
   </section>
@@ -847,13 +851,13 @@
         <p class="hp-share-description">
           Turn your completed smoothie into a polished PureFyul card
           showing its recipe name, timing, health goal,
-          nutrition, ingredient amounts, insight, and allergen notice.
+          nutrition, ingredient amounts, and insight.
         </p>
 
         <div class="hp-share-details" aria-label="Included result details">
           <span class="hp-share-detail">Nutrition</span>
           <span class="hp-share-detail">Ingredient amounts</span>
-          <span class="hp-share-detail">Allergen notice</span>
+          <span class="hp-share-detail">Health goal</span>
         </div>
 
         <a class="hp-share-cta" href="/app">
@@ -865,20 +869,7 @@
         </p>
       </div>
 
-      <div class="hp-share-visual">
-        <img
-          class="hp-share-card-image"
-          src="{{ url_for(
-            'static',
-            filename='images/purefyul-share-result-card.png'
-          ) }}?v=1"
-          width="1080"
-          height="1350"
-          loading="lazy"
-          decoding="async"
-          alt="PureFyul Berry Matcha Glow share card showing nutrition, ingredients, health goal, and allergen notice"
-        >
-      </div>
+
     </div>
   </section>
 
@@ -915,9 +906,9 @@
             </svg>
           </div>
           <div class="hp-scale-body">
-            <p class="hp-scale-eyebrow">Ingredient information</p>
-            <h3>Ingredient analysis</h3>
-            <p>Review individual ingredient information, including serving details and available allergen information.</p>
+            <p class="hp-scale-eyebrow">Your smoothie result</p>
+            <h3>Review recipe details</h3>
+            <p>See your smoothie's ingredient quantities and estimated nutrition.</p>
           </div>
         </div>
 
@@ -958,8 +949,8 @@
           <div class="hp-ck">Add, remove, and set exact ingredient quantities</div>
         </div>
         <div class="hp-compare-row">
-          <div class="hp-feat">Allergen information</div>
-          <div class="hp-ck">Review ingredient allergen flags and context</div>
+          <div class="hp-feat">Nutrition breakdown</div>
+          <div class="hp-ck">Review estimated calories, protein, carbs, fat, sugar, and fiber</div>
         </div>
       </div>
     </div>

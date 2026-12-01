@@ -17,9 +17,9 @@
 
     <!-- Hero -->
     <section class="pricing-hero">
-      <h1 class="pricing-hero-title">Analyze for free. Plan with Pro.</h1>
+      <h1 class="pricing-hero-title">Build for free. Explore Pro.</h1>
       <p class="pricing-hero-subtitle">
-        Build and analyze your smoothies for free. Pro adds unlimited saved recipes, weekly meal planning, Excel exports, and priority support.
+        Choose a health goal and time of day, personalize ingredients and quantities, and review estimated nutrition for free. Compare Free and Pro features below.
       </p>
     </section>
 
@@ -35,18 +35,17 @@
               <span class="pricing-card__amount">$0</span>
               <span class="pricing-card__period">forever</span>
             </div>
-            <p class="pricing-card__desc">Everything you need to analyze your smoothies.</p>
+            <p class="pricing-card__desc">Build smoothies by health goal and time of day, then adjust ingredients and review estimated nutrition.</p>
           </div>
           <ul class="pricing-card__features">
             <li class="pricing-card__feature pricing-card__feature--yes">Smoothie Builder</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Ingredient Analysis</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Allergen Checks</li>
+            <li class="pricing-card__feature pricing-card__feature--yes">Personalize Ingredients &amp; Quantities</li>
+            <li class="pricing-card__feature pricing-card__feature--yes">Estimated Nutrition</li>
             <li class="pricing-card__feature pricing-card__feature--yes">Health Goal Guidance</li>
             <li class="pricing-card__feature pricing-card__feature--yes">Shareable Result Cards <span aria-label="Free account required">(free account)</span></li>
             <li class="pricing-card__feature pricing-card__feature--no">Save Recipes — Pro only</li>
             <li class="pricing-card__feature pricing-card__feature--no">Meal Planner — Pro only</li>
             <li class="pricing-card__feature pricing-card__feature--no">Excel export — Pro only</li>
-            <li class="pricing-card__feature pricing-card__feature--no">Priority Support — Pro only</li>
           </ul>
           {% if current_user.is_authenticated %}
           <a href="{{ url_for('app_home') }}" class="pricing-card__cta pricing-card__cta--ghost">
@@ -71,11 +70,9 @@
           </div>
           <ul class="pricing-card__features">
             <li class="pricing-card__feature pricing-card__feature--yes">Everything in Free</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Unlimited Saved Recipes</li>
+            <li class="pricing-card__feature pricing-card__feature--yes">Save Recipes</li>
             <li class="pricing-card__feature pricing-card__feature--yes">Weekly Meal Planner</li>
             <li class="pricing-card__feature pricing-card__feature--yes">Export Recipes to Excel (.xlsx)</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Priority Support</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Early access to new features</li>
           </ul>
           {% if current_user.is_authenticated %}
             {% if not pricing_plan_available %}
@@ -146,12 +143,12 @@
           <div class="pricing-compare__col">✅</div>
         </div>
         <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Ingredient Analysis</div>
+          <div class="pricing-compare__feature">Personalize Ingredients &amp; Quantities</div>
           <div class="pricing-compare__col">✅</div>
           <div class="pricing-compare__col">✅</div>
         </div>
         <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Allergen Checks</div>
+          <div class="pricing-compare__feature">Estimated Nutrition</div>
           <div class="pricing-compare__col">✅</div>
           <div class="pricing-compare__col">✅</div>
         </div>
@@ -168,7 +165,7 @@
         <div class="pricing-compare__row">
           <div class="pricing-compare__feature">Save Recipes</div>
           <div class="pricing-compare__col">—</div>
-          <div class="pricing-compare__col">✅ Unlimited</div>
+          <div class="pricing-compare__col">✅</div>
         </div>
         <div class="pricing-compare__row">
           <div class="pricing-compare__feature">Weekly Meal Planner</div>
@@ -177,11 +174,6 @@
         </div>
         <div class="pricing-compare__row">
           <div class="pricing-compare__feature">Excel export</div>
-          <div class="pricing-compare__col">—</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Priority Support</div>
           <div class="pricing-compare__col">—</div>
           <div class="pricing-compare__col">✅</div>
         </div>
@@ -194,7 +186,7 @@
       <div class="pricing-faq">
         <div class="pricing-faq-item">
           <h3 class="pricing-faq-question">Is the free plan really free forever?</h3>
-          <p class="pricing-faq-answer">Yes. The free plan stays free with no time limit. You get the smoothie builder, ingredient analysis, allergen checks, and health-goal guidance without a credit card. Sharing a completed smoothie result requires a free account, but no payment is required.</p>
+          <p class="pricing-faq-answer">Yes. The free plan stays free with no time limit. You can build a smoothie around a health goal and time of day, review estimated nutrition, and personalize ingredient quantities without a credit card. Sharing a completed smoothie result requires a free account, but no payment is required.</p>
         </div>
         <div class="pricing-faq-item">
           <h3 class="pricing-faq-question">Can I cancel Pro anytime?</h3>
@@ -205,12 +197,12 @@
           <p class="pricing-faq-answer">Your Pro access continues until the end of the billing period you've already paid for. Canceling does not automatically refund unused days.</p>
         </div>
         <div class="pricing-faq-item">
-          <h3 class="pricing-faq-question">Is my data private and secure?</h3>
-          <p class="pricing-faq-answer">We do not sell your personal information. We use only the data needed to run and secure the service. See our Privacy Policy for full details.</p>
+          <h3 class="pricing-faq-question">How does PureFyul handle my data?</h3>
+          <p class="pricing-faq-answer">PureFyul collects account information and basic service logs. Cookies may also be used for advertising. We use reasonable safeguards to protect information. See our Privacy Policy for details about data collection, sharing, and your choices.</p>
         </div>
         <div class="pricing-faq-item">
           <h3 class="pricing-faq-question">How accurate is the nutrition data?</h3>
-          <p class="pricing-faq-answer">Our nutrition values are compiled from referenced databases. Values can vary by brand and preparation — treat them as estimates, not medical advice.</p>
+          <p class="pricing-faq-answer">Nutrition estimates are calculated using ingredient data and the quantities in your smoothie. Actual values may vary by ingredient, brand, and preparation. Results are for informational purposes, not medical advice.</p>
         </div>
       </div>
     </section>
