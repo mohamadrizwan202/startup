@@ -38,8 +38,9 @@
       --radius-lg: 16px;
     }
 
-    /* PF temporary Save Meal controls hidden 2026-11-15 */
-    #pf-result-save,
+    /* PF temporary Save Meal controls hidden 2026-11-15.
+       #pf-result-save is shown again, only for personalized smoothies. */
+    #pf-result-save[hidden],
     #pf-result-save-btn,
     #pf-save-recipe-modal-btn,
     .sn2-action-wrap:has(> #pf-result-save-btn) {
@@ -7973,8 +7974,8 @@
                   Personalization
                 </button>
 
-                <button type="button" id="pf-result-save" class="pf-result-action pf-result-action-secondary">
-                  Save meal
+                <button type="button" id="pf-result-save" class="pf-result-action pf-result-action-secondary" hidden>
+                  Save smoothie
                 </button>
 
                 <button type="button" id="pf-build-another" class="pf-result-build-another">
@@ -8366,6 +8367,13 @@
                 buildAnotherButton.disabled = shouldHideBuildAnother;
               }
 
+              // Save is only for personalized smoothies, never base meals.
+              if (resultSaveButton) {
+                resultSaveButton.hidden = !isPersonalizedRecipe;
+                resultSaveButton.disabled = !isPersonalizedRecipe;
+                resultSaveButton.textContent = 'Save smoothie';
+              }
+
               var goalCopy = isCustomSmoothie
                 ? {
                     title: 'Custom Smoothie',
@@ -8755,37 +8763,16 @@
             if (resultSaveButton) {
               resultSaveButton.addEventListener('click', function() {
                 var recipe = window.pfGoalPresetRecipe;
+                var isPersonalized = Boolean(
+                  recipe &&
+                  recipe.preset_contract &&
+                  recipe.preset_contract.personalized
+                );
 
-                if (!recipe) return;
+                if (!isPersonalized) return;
 
-                if (!syncPresetRecipeToExistingSaveState(recipe)) {
-                  return;
-                }
-
-                if (!PF_RESULT_PERMISSIONS.isAuthenticated) {
-                  var snapshotStored = pfStorePendingSaveSnapshot();
-
-                  if (!snapshotStored) {
-                    console.error(
-                      '[pending-save] Preset recipe snapshot was not available'
-                    );
-                    return;
-                  }
-
-                  pfOpenSaveAuthPrompt(resultSaveButton);
-                  return;
-                }
-
-                if (!PF_RESULT_PERMISSIONS.canSaveRecipes) {
-                  window.location.assign('/pricing');
-                  return;
-                }
-
-                var existingSaveButton =
-                  document.getElementById('pf-save-recipe-modal-btn');
-
-                if (existingSaveButton) {
-                  existingSaveButton.click();
+                if (typeof window.pfOpenPersonalizedSave === 'function') {
+                  window.pfOpenPersonalizedSave(recipe, resultSaveButton);
                 }
               });
             }
@@ -30305,6 +30292,306 @@ const batchG = (smoothieBatchMlOverride != null)
     </div>
   </section>
 </div>
+
+<!-- ── Save Personalized Smoothie (Pro) ─────────────────────────── -->
+
+<style nonce="{{ csp_nonce }}">
+  #pf-psave-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.44);
+    backdrop-filter: blur(3px);
+  }
+
+  #pf-psave-overlay.is-open {
+    display: flex;
+  }
+
+  #pf-psave-name {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border: 1px solid #d7ded9;
+    border-radius: 9px;
+    outline: none;
+    color: #17233b;
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  #pf-psave-name:focus {
+    border-color: #0f6b4a;
+    box-shadow: 0 0 0 3px rgba(15, 107, 74, 0.09);
+  }
+
+  #pf-psave-error {
+    min-height: 0;
+    margin-top: 7px;
+    color: #b42318;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .pf-psave-btn {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pf-psave-btn--ghost {
+    border: 1px solid #d5ddd8;
+    background: #ffffff;
+    color: #44546a;
+  }
+
+  .pf-psave-btn--primary {
+    border: 1px solid #0b5d40;
+    background: linear-gradient(90deg, #0f6b4a 0%, #0b6042 100%);
+    color: #ffffff;
+  }
+
+  .pf-psave-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  #pf-psave-toast {
+    display: none;
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    z-index: 9999;
+    gap: 12px;
+    align-items: center;
+    max-width: 90vw;
+    padding: 11px 16px;
+    border-radius: 9px;
+    background: #123f30;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    transform: translateX(-50%);
+  }
+
+  #pf-psave-toast.is-open {
+    display: inline-flex;
+  }
+
+  #pf-psave-toast a {
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 520px) {
+    #pf-psave-overlay .pf-save-meal-actions {
+      flex-direction: column-reverse;
+    }
+
+    #pf-psave-overlay .pf-psave-btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<div id="pf-psave-overlay" aria-hidden="true">
+  <div
+    class="pf-save-meal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pf-psave-title"
+  >
+    <div id="pf-psave-form">
+      <p class="pf-save-meal-kicker">Save smoothie</p>
+      <h3 id="pf-psave-title">Keep this smoothie</h3>
+      <p class="pf-save-meal-copy">
+        It goes to My Recipes. Saving it again later updates the same
+        smoothie.
+      </p>
+      <label class="pf-save-meal-label" for="pf-psave-name">Name</label>
+      <input type="text" id="pf-psave-name" maxlength="80"
+             placeholder="e.g. Morning Glow Smoothie">
+      <div id="pf-psave-error" role="alert"></div>
+      <div class="pf-save-meal-actions">
+        <button type="button" class="pf-psave-btn pf-psave-btn--ghost"
+                id="pf-psave-cancel">Cancel</button>
+        <button type="button" class="pf-psave-btn pf-psave-btn--primary"
+                id="pf-psave-confirm">Save</button>
+      </div>
+    </div>
+
+    <div id="pf-psave-upgrade" hidden>
+      <p class="pf-save-meal-kicker">Pro feature</p>
+      <h3>Save it with Pro</h3>
+      <p class="pf-save-meal-copy">
+        Keep your personalized smoothies in My Recipes and make them again
+        in one tap.
+      </p>
+      <div class="pf-save-meal-actions">
+        <button type="button" class="pf-psave-btn pf-psave-btn--ghost"
+                id="pf-psave-upgrade-close">Not now</button>
+        <a href="/pricing" class="pf-psave-btn pf-psave-btn--primary">See Pro</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pf-psave-toast" role="status">
+  <span id="pf-psave-toast-text">Saved to My Recipes.</span>
+  <a href="/recipes">View</a>
+</div>
+
+<script nonce="{{ csp_nonce }}">
+(function() {
+  var activeRecipe = null;
+  var activeButton = null;
+  var toastTimer = null;
+
+  function byId(id) { return document.getElementById(id); }
+
+  function showView(view) {
+    byId('pf-psave-form').hidden = view !== 'form';
+    byId('pf-psave-upgrade').hidden = view !== 'upgrade';
+  }
+
+  function setError(message) {
+    byId('pf-psave-error').textContent = message || '';
+  }
+
+  function openOverlay() {
+    var overlay = byId('pf-psave-overlay');
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeOverlay() {
+    var overlay = byId('pf-psave-overlay');
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    activeRecipe = null;
+  }
+
+  function showToast(text) {
+    var toast = byId('pf-psave-toast');
+    byId('pf-psave-toast-text').textContent = text;
+    toast.classList.add('is-open');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      toast.classList.remove('is-open');
+    }, 5000);
+  }
+
+  function defaultName() {
+    var title = byId('pf-result-title');
+    var text = title ? title.textContent.trim() : '';
+    return text || 'My smoothie';
+  }
+
+  window.pfOpenPersonalizedSave = function(recipe, button) {
+    var contract = recipe && recipe.preset_contract;
+    if (!contract || !contract.personalized || !contract.personalization_id) {
+      return;
+    }
+    activeRecipe = recipe;
+    activeButton = button || null;
+    setError('');
+    showView('form');
+    var input = byId('pf-psave-name');
+    input.value = defaultName();
+    openOverlay();
+    setTimeout(function() { input.focus(); input.select(); }, 30);
+  };
+
+  async function confirmSave() {
+    if (!activeRecipe) return;
+    var input = byId('pf-psave-name');
+    var name = input.value.replace(/\s+/g, ' ').trim();
+    if (!name) {
+      setError('Give your smoothie a name.');
+      input.focus();
+      return;
+    }
+
+    var confirmBtn = byId('pf-psave-confirm');
+    confirmBtn.disabled = true;
+    setError('');
+
+    var response = null;
+    var body = {};
+    try {
+      var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      response = await fetch('/api/recipes/personalized', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfMeta ? csrfMeta.getAttribute('content') : ''
+        },
+        body: JSON.stringify({
+          personalization_id: activeRecipe.preset_contract.personalization_id,
+          name: name
+        })
+      });
+      body = await response.json().catch(function() { return {}; });
+    } catch (err) {
+      confirmBtn.disabled = false;
+      setError('Network problem. Please try again.');
+      return;
+    }
+    confirmBtn.disabled = false;
+
+    if (response.ok && body.success) {
+      if (activeButton) activeButton.textContent = 'Saved ✓';
+      closeOverlay();
+      showToast(body.updated ? 'Saved smoothie updated.' : 'Saved to My Recipes.');
+      return;
+    }
+
+    if (response.status === 403 && body.error === 'upgrade_required') {
+      showView('upgrade');
+      return;
+    }
+
+    if (response.status === 401) {
+      window.location.href = '/login?next=' + encodeURIComponent('/app');
+      return;
+    }
+
+    setError(body.message || 'Could not save. Please try again.');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    byId('pf-psave-confirm').addEventListener('click', confirmSave);
+    byId('pf-psave-cancel').addEventListener('click', closeOverlay);
+    byId('pf-psave-upgrade-close').addEventListener('click', closeOverlay);
+    byId('pf-psave-name').addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') confirmSave();
+    });
+    byId('pf-psave-overlay').addEventListener('click', function(event) {
+      if (event.target === event.currentTarget) closeOverlay();
+    });
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' &&
+          byId('pf-psave-overlay').classList.contains('is-open')) {
+        closeOverlay();
+      }
+    });
+  });
+})();
+</script>
 
 <!-- ── Save Meal Modal ─────────────────────────────────────────── -->
 

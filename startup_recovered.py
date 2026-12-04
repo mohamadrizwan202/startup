@@ -59069,6 +59069,220 @@ def delete_recipe(recipe_id):
         conn.close()
 
 
+# ── SAVE PERSONALIZED SMOOTHIE (Pro) ──────────────────────────────────────────
+# Only personalized smoothies can be saved. The browser sends only the
+# personalization id and a name; the server rebuilds the recipe from its own
+# stored snapshot, so saved ingredients and nutrition cannot be faked.
+
+SAVED_RECIPE_NAME_MAX_CHARS = 80
+_SAVED_NUTRITION_KEYS = (
+    "calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium",
+)
+
+
+def _clean_saved_recipe_name(value):
+    if not isinstance(value, str):
+        return ""
+    name = " ".join(value.split())
+    return name[:SAVED_RECIPE_NAME_MAX_CHARS]
+
+
+def _rebuild_personalized_recipe_for_save(generation, snapshot):
+    """Rebuild a personalized recipe from the server's stored snapshot."""
+    from goal_preset_recipe import build_personalized_goal_preset_recipe
+
+    selections = snapshot["ingredient_selections"]
+    return build_personalized_goal_preset_recipe(
+        goal=generation["goal_slug"],
+        timing=generation["timing_slug"],
+        variant=snapshot["variant"],
+        ingredient_selections=selections,
+        legacy_allowed_ingredient_ids=tuple(
+            selection["id"] for selection in selections
+        ),
+    )
+
+
+def _saved_recipe_payload(recipe):
+    ingredients = [
+        {
+            "id": item["id"],
+            "name": item["display_name"],
+            "amount": item["amount"],
+            "unit": item["unit"],
+            "weight_g": item["weight_g"],
+        }
+        for item in recipe["ingredients"]
+    ]
+    batch = recipe.get("batch") or {}
+    nutrition = batch.get("nutrition") or {}
+    summary = {
+        key: nutrition.get(key)
+        for key in _SAVED_NUTRITION_KEYS
+        if nutrition.get(key) is not None
+    }
+    summary["weight_g"] = batch.get("weight_g")
+    return ingredients, summary
+
+
+@app.route("/api/recipes/personalized", methods=["POST"])
+@login_required
+@limiter.limit("20 per minute")
+def save_personalized_recipe():
+    """Save (or update) one personalized smoothie for a Pro user."""
+    data = request.get_json(silent=True) or {}
+    personalization_id = data.get("personalization_id")
+    name = _clean_saved_recipe_name(data.get("name"))
+
+    if not isinstance(personalization_id, str) or not (
+        8 <= len(personalization_id.strip()) <= 64
+    ):
+        return jsonify({
+            "error": "personalization_required",
+            "message": "Only personalized smoothies can be saved.",
+        }), 400
+    personalization_id = personalization_id.strip()
+
+    if not name:
+        return jsonify({
+            "error": "name_required",
+            "message": "Give your smoothie a name.",
+        }), 400
+
+    if get_user_plan(current_user.id) != "pro":
+        return jsonify({
+            "error": "upgrade_required",
+            "message": "Saving personalized smoothies is a Pro feature.",
+        }), 403
+
+    conn = db.get_conn()
+    try:
+        generation = _find_personalized_goal_generation(
+            personalization_id=personalization_id,
+            conn=conn,
+        )
+        if (
+            generation is None
+            or int(generation["user_id"]) != int(current_user.id)
+        ):
+            # Do not reveal whether another account owns this id.
+            return jsonify({
+                "error": "personalization_not_found",
+                "message": "We couldn't find this personalized smoothie.",
+            }), 404
+
+        snapshot = _read_personalized_goal_recipe_snapshot(
+            generation_id=generation["id"],
+            conn=conn,
+        )
+        if snapshot is None:
+            return jsonify({
+                "error": "snapshot_missing",
+                "message": (
+                    "Update this smoothie once more, then save it."
+                ),
+            }), 409
+
+        try:
+            recipe = _rebuild_personalized_recipe_for_save(
+                generation, snapshot
+            )
+        except Exception:
+            app.logger.exception(
+                "event=save_personalized_rebuild_failed user_id=%s",
+                current_user.id,
+            )
+            return jsonify({
+                "error": "rebuild_failed",
+                "message": "We couldn't save this smoothie. Please try again.",
+            }), 500
+
+        ingredients, summary = _saved_recipe_payload(recipe)
+        placeholder = "%s" if db.USE_POSTGRES else "?"
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT id FROM saved_recipes "
+            f"WHERE user_id = {placeholder} "
+            f"AND personalization_id = {placeholder}",
+            (current_user.id, personalization_id),
+        )
+        existing = cursor.fetchone()
+        existing_id = (
+            db.row_to_dict(existing)["id"] if existing is not None else None
+        )
+
+        cursor.execute(
+            "SELECT id FROM saved_recipes "
+            f"WHERE user_id = {placeholder} "
+            f"AND LOWER(name) = LOWER({placeholder})",
+            (current_user.id, name),
+        )
+        clash = cursor.fetchone()
+        if clash is not None and db.row_to_dict(clash)["id"] != existing_id:
+            return jsonify({
+                "error": "duplicate_name",
+                "message": (
+                    f"You already have a smoothie named '{name}'. "
+                    "Please choose another name."
+                ),
+            }), 409
+
+        values = (
+            name,
+            json.dumps(ingredients),
+            json.dumps(summary),
+            generation["goal_slug"],
+            generation["timing_slug"],
+        )
+
+        if existing_id is not None:
+            cursor.execute(
+                "UPDATE saved_recipes SET name = {p}, ingredients = {p}, "
+                "nutrition_summary = {p}, health_goal = {p}, timing = {p}, "
+                "updated_at = CURRENT_TIMESTAMP "
+                "WHERE id = {p} AND user_id = {p}".format(p=placeholder),
+                values + (existing_id, current_user.id),
+            )
+            saved_id = existing_id
+            updated = True
+        elif db.USE_POSTGRES:
+            cursor.execute(
+                """
+                INSERT INTO saved_recipes
+                    (user_id, name, ingredients, nutrition_summary,
+                     health_goal, timing, personalization_id)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (current_user.id,) + values + (personalization_id,),
+            )
+            saved_id = db.row_to_dict(cursor.fetchone())["id"]
+            updated = False
+        else:
+            cursor.execute(
+                """
+                INSERT INTO saved_recipes
+                    (user_id, name, ingredients, nutrition_summary,
+                     health_goal, timing, personalization_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (current_user.id,) + values + (personalization_id,),
+            )
+            saved_id = cursor.lastrowid
+            updated = False
+
+        conn.commit()
+        return jsonify({
+            "success": True,
+            "id": saved_id,
+            "updated": updated,
+            "name": name,
+        })
+    finally:
+        conn.close()
+
+
 # ── MEAL PLANS ────────────────────────────────────────────────────────────────
 
 @app.route("/api/mealplans", methods=["GET"])

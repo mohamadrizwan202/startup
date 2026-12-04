@@ -389,15 +389,25 @@ def ensure_schema():
                 # Column already exists, ignore
                 pass
         
-        # Add password reset columns if they do not exist
-        try:
-            cursor.execute("ALTER TABLE users ADD COLUMN reset_token TEXT")
-        except Exception:
-            pass
-        try:
-            cursor.execute("ALTER TABLE users ADD COLUMN reset_token_expiry TEXT")
-        except Exception:
-            pass
+        # Add password reset columns if they do not exist.
+        # On PostgreSQL a failed ALTER aborts the whole transaction, so use
+        # IF NOT EXISTS there instead of try/except.
+        if USE_POSTGRES:
+            cursor.execute(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token TEXT"
+            )
+            cursor.execute(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry TEXT"
+            )
+        else:
+            try:
+                cursor.execute("ALTER TABLE users ADD COLUMN reset_token TEXT")
+            except Exception:
+                pass
+            try:
+                cursor.execute("ALTER TABLE users ADD COLUMN reset_token_expiry TEXT")
+            except Exception:
+                pass
 
         # USER PERSONALIZATION PROFILE
         # Store raw profile inputs only.
@@ -915,6 +925,28 @@ def ensure_schema():
                     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+
+        # Saved personalized smoothies point back to their personalization,
+        # so saving the same smoothie again updates it instead of copying it.
+        if USE_POSTGRES:
+            cursor.execute("""
+                ALTER TABLE saved_recipes
+                ADD COLUMN IF NOT EXISTS personalization_id VARCHAR(64)
+            """)
+        else:
+            try:
+                cursor.execute(
+                    "ALTER TABLE saved_recipes "
+                    "ADD COLUMN personalization_id TEXT"
+                )
+            except Exception:
+                pass
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+                saved_recipes_user_personalization_uidx
+            ON saved_recipes(user_id, personalization_id)
+            WHERE personalization_id IS NOT NULL
+        """)
 
         # ── SMOOTHIE HISTORY TABLE (auto-logged, logged-in users only) ────
         if USE_POSTGRES:
