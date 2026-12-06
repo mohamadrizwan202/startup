@@ -59158,15 +59158,27 @@ def unshare_saved_recipe(recipe_id):
         conn.close()
 
 
-@app.route("/r/<slug_token>")
-@limiter.limit("120 per minute")
-def shared_recipe_page(slug_token):
-    """Public page for a shared recipe. Shows the recipe, never the owner."""
+def _pretty_label(value):
+    text = str(value or "")
+    if re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", text):
+        return " ".join(w.capitalize() for w in text.split("-"))
+    return text
+
+
+def _pretty_ingredient_name(value):
+    text = " ".join(str(value or "").split())
+    if text and text == text.lower():
+        return " ".join(w[:1].upper() + w[1:] for w in text.split(" "))
+    return text
+
+
+def _load_shared_recipe(slug_token):
+    """Find a shared recipe by its link. Returns (token, data) or None."""
     import json
 
-    token = slug_token.rsplit("-", 1)[-1].lower()
+    token = str(slug_token or "").rsplit("-", 1)[-1].lower()
     if not _SHARE_TOKEN_RE.match(token):
-        abort(404)
+        return None
 
     p = "%s" if db.USE_POSTGRES else "?"
     conn = db.get_conn()
@@ -59181,13 +59193,9 @@ def shared_recipe_page(slug_token):
     finally:
         conn.close()
     if not row:
-        abort(404)
+        return None
 
     recipe = db.row_to_dict(row)
-    path = _share_path(recipe.get("name"), token)
-    if request.path != path:
-        return redirect(path, code=301)
-
     ingredients = recipe.get("ingredients") or []
     if isinstance(ingredients, str):
         ingredients = json.loads(ingredients or "[]")
@@ -59203,18 +59211,16 @@ def shared_recipe_page(slug_token):
             )
             unit = item.get("unit") or ("g" if amount else "")
             items.append({
-                "name": str(item.get("name") or ""),
+                "name": _pretty_ingredient_name(item.get("name")),
                 "amount": round(float(amount)) if amount else None,
                 "unit": unit,
             })
         elif item:
-            items.append({"name": str(item), "amount": None, "unit": ""})
-
-    def pretty(value):
-        text = str(value or "")
-        if re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", text):
-            return " ".join(w.capitalize() for w in text.split("-"))
-        return text
+            items.append({
+                "name": _pretty_ingredient_name(item),
+                "amount": None,
+                "unit": "",
+            })
 
     def num(key):
         value = nutrition.get(key)
@@ -59223,22 +59229,41 @@ def shared_recipe_page(slug_token):
         except (TypeError, ValueError):
             return None
 
-    facts = [
-        ("Calories", num("calories"), "kcal"),
-        ("Protein", num("protein"), "g"),
-        ("Carbs", num("carbs"), "g"),
-        ("Fat", num("fat"), "g"),
-        ("Fiber", num("fiber"), "g"),
-    ]
-    name = str(recipe.get("name") or "Smoothie")
-    goal = pretty(recipe.get("health_goal"))
-    timing = pretty(recipe.get("timing"))
+    return token, {
+        "name": str(recipe.get("name") or "Smoothie"),
+        "goal": _pretty_label(recipe.get("health_goal")),
+        "timing": _pretty_label(recipe.get("timing")),
+        "items": items,
+        "facts": [
+            ("Calories", num("calories"), "kcal"),
+            ("Protein", num("protein"), "g"),
+            ("Carbs", num("carbs"), "g"),
+            ("Fat", num("fat"), "g"),
+            ("Fiber", num("fiber"), "g"),
+        ],
+    }
 
+
+@app.route("/r/<slug_token>")
+@limiter.limit("120 per minute")
+def shared_recipe_page(slug_token):
+    """Public page for a shared recipe. Shows the recipe, never the owner."""
+    found = _load_shared_recipe(slug_token)
+    if found is None:
+        abort(404)
+    token, data = found
+
+    path = _share_path(data["name"], token)
+    if request.path != path:
+        return redirect(path, code=301)
+
+    facts = data["facts"]
     summary_bits = []
     if facts[0][1] is not None:
         summary_bits.append(f"{facts[0][1]} kcal")
     if facts[1][1] is not None:
         summary_bits.append(f"{facts[1][1]}g protein")
+    goal = data["goal"]
     description = (
         f"A {goal.lower() + ' ' if goal else ''}smoothie"
         f"{' (' + ', '.join(summary_bits) + ')' if summary_bits else ''}. "
@@ -59247,17 +59272,47 @@ def shared_recipe_page(slug_token):
 
     response = make_response(render_template(
         "shared_recipe.html",
-        recipe_name=name,
+        recipe_name=data["name"],
         goal=goal,
-        timing=timing,
-        items=items,
+        timing=data["timing"],
+        items=data["items"],
         facts=facts,
         build_url="/app?" + _SHARE_UTM,
-        page_title=f"{name} | PureFyul",
+        page_title=f"{data['name']} | PureFyul",
         meta_description=description,
         canonical_url="https://purefyul.com" + path,
+        og_image_url="https://purefyul.com" + path + "/card.png",
     ))
     response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
+
+
+@app.route("/r/<slug_token>/card.png")
+@limiter.limit("60 per minute")
+def shared_recipe_card(slug_token):
+    """1200x630 picture card used as the link preview image."""
+    from share_card import render_share_card
+
+    found = _load_shared_recipe(slug_token)
+    if found is None:
+        abort(404)
+    _, data = found
+
+    labels = {"Calories": "KCAL", "Protein": "PROTEIN",
+              "Carbs": "CARBS", "Fiber": "FIBER"}
+    stats = []
+    for label, value, unit in data["facts"]:
+        if label in labels and value is not None:
+            text = str(value) if label == "Calories" else f"{value}{unit}"
+            stats.append((text, labels[label]))
+
+    png = render_share_card(
+        data["name"], data["goal"], data["timing"], stats
+    )
+    response = make_response(png)
+    response.headers["Content-Type"] = "image/png"
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    response.headers["X-Robots-Tag"] = "noindex"
     return response
 
 

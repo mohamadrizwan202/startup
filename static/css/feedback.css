@@ -419,6 +419,7 @@
 /* Hide the floating Feedback button while a modal is open, so it
    never covers modal buttons such as Cancel in the Customize editor. */
 body:has(.pf-save-auth-overlay.is-open) .pf-feedback-widget,
+body:has(#pf-psave-overlay.is-open) .pf-feedback-widget,
 body:has(.ssm-modal-open) .pf-feedback-widget,
 body.pf-modal-open .pf-feedback-widget {
   display: none;
