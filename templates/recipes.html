@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>My Saved Recipes | PureFyul</title>
   {% include "_seo_head.html" %}
   <style>
@@ -84,6 +85,27 @@
       .rp-grid { grid-template-columns: 1fr; }
       .rp-stats { padding: 0.75rem 1.25rem; }
     }
+    .rc__actions { display: flex; gap: 0.25rem; align-items: center; }
+    .rc__share { background: none; border: none; color: #0EA5A4; font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; padding: 0.3rem 0.5rem; border-radius: 8px; }
+    .rc__share:hover { background: #E6F6F5; }
+    .rs-overlay { position: fixed; inset: 0; background: rgba(15,35,33,0.45); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 2000; }
+    .rs-overlay.is-open { display: flex; }
+    .rs-modal { background: #fff; border-radius: 18px; width: 100%; max-width: 440px; padding: 1.5rem; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+    .rs-modal__eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #0EA5A4; margin-bottom: 0.35rem; }
+    .rs-modal__title { font-size: 1.25rem; font-weight: 700; color: #1A3532; margin-bottom: 0.35rem; }
+    .rs-modal__text { font-size: 0.88rem; color: #6B8A87; margin-bottom: 1rem; }
+    .rs-link { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .rs-link input { flex: 1; min-width: 0; padding: 0.6rem 0.75rem; border: 1px solid #D7E2E0; border-radius: 10px; font-size: 0.85rem; color: #1A3532; background: #F6FAF9; font-family: inherit; }
+    .rs-btn { padding: 0.6rem 1rem; border-radius: 10px; border: none; background: #0EA5A4; color: #fff; font-weight: 700; font-size: 0.85rem; font-family: inherit; cursor: pointer; white-space: nowrap; }
+    .rs-apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+    .rs-app { display: block; text-align: center; padding: 0.55rem; border: 1px solid #E5ECEA; border-radius: 10px; font-size: 0.85rem; font-weight: 600; color: #1A3532; text-decoration: none; background: #fff; font-family: inherit; cursor: pointer; }
+    .rs-app:hover { border-color: #0EA5A4; color: #0B7F7E; }
+    .rs-native { grid-column: 1 / -1; display: none; }
+    .rs-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .rs-stop { background: none; border: none; color: #B4413A; font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; padding: 0.4rem 0; }
+    .rs-close { background: #F1F4F3; color: #1A3532; }
+    .rs-error { color: #B4413A; font-size: 0.85rem; margin-bottom: 0.75rem; display: none; }
+    body:has(.rs-overlay.is-open) .pf-feedback-widget { display: none; }
   </style>
 </head>
 <body>
@@ -133,6 +155,29 @@
       <div class="rp-modal__actions">
         <button class="rp-modal__cancel" id="cancelDelete">Keep it</button>
         <button class="rp-modal__delete" id="confirmDelete">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+  <div class="rs-overlay" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="rs-modal">
+      <p class="rs-modal__eyebrow">Share recipe</p>
+      <h3 class="rs-modal__title" id="shareTitle">Share this smoothie</h3>
+      <p class="rs-modal__text">Anyone with the link can see the recipe. Your name and email are never shown.</p>
+      <p class="rs-error" id="shareError"></p>
+      <div class="rs-link">
+        <input type="text" id="shareUrl" readonly aria-label="Share link">
+        <button type="button" class="rs-btn" id="shareCopy">Copy</button>
+      </div>
+      <div class="rs-apps">
+        <button type="button" class="rs-app rs-native" id="shareNative">Share…</button>
+        <a class="rs-app" id="shareWhatsapp" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="rs-app" id="shareFacebook" target="_blank" rel="noopener">Facebook</a>
+        <a class="rs-app" id="sharePinterest" target="_blank" rel="noopener">Pinterest</a>
+        <a class="rs-app" id="shareX" target="_blank" rel="noopener">X</a>
+      </div>
+      <div class="rs-foot">
+        <button type="button" class="rs-stop" id="shareStop">Stop sharing</button>
+        <button type="button" class="rs-btn rs-close" id="shareClose">Done</button>
       </div>
     </div>
   </div>
@@ -196,10 +241,16 @@
             (recipe.notes ? '<p class="rc__notes">' + escapeHtml(recipe.notes) + '</p>' : '') +
             '<div class="rc__footer">' +
               '<span class="rc__date">' + formatDate(recipe.created_at) + '</span>' +
-              '<button class="rc__delete" data-id="' + recipe.id + '">🗑 Delete</button>' +
+              '<div class="rc__actions">' +
+                '<button class="rc__share" data-id="' + recipe.id + '" data-name="' + escapeHtml(recipe.name) + '">' + (recipe.share_token ? '🔗 Shared' : '🔗 Share') + '</button>' +
+                '<button class="rc__delete" data-id="' + recipe.id + '">🗑 Delete</button>' +
+              '</div>' +
             '</div>' +
           '</div>';
         grid.appendChild(card);
+      });
+      grid.querySelectorAll('.rc__share').forEach(btn => {
+        btn.addEventListener('click', () => openShareModal(btn.dataset.id, btn.dataset.name, btn));
       });
       grid.querySelectorAll('.rc__delete').forEach(btn => {
         btn.addEventListener('click', () => openDeleteModal(btn.dataset.id));
@@ -223,6 +274,82 @@
       document.getElementById('deleteModal').style.display = 'none';
       recipeToDelete = null;
       loadRecipes();
+    });
+    let shareRecipeId = null;
+    let shareButton = null;
+    const shareModal = document.getElementById('shareModal');
+    function csrfToken() {
+      const meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.getAttribute('content') : '';
+    }
+    function setShareLinks(url, name) {
+      const u = encodeURIComponent(url);
+      const text = encodeURIComponent(name + ' (smoothie recipe)');
+      document.getElementById('shareUrl').value = url;
+      document.getElementById('shareWhatsapp').href = 'https://wa.me/?text=' + text + '%20' + u;
+      document.getElementById('shareFacebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
+      document.getElementById('sharePinterest').href = 'https://pinterest.com/pin/create/button/?url=' + u + '&description=' + text;
+      document.getElementById('shareX').href = 'https://twitter.com/intent/tweet?url=' + u + '&text=' + text;
+      const nativeBtn = document.getElementById('shareNative');
+      if (navigator.share) {
+        nativeBtn.style.display = 'block';
+        nativeBtn.onclick = () => navigator.share({ title: name, url: url }).catch(() => {});
+      }
+    }
+    function showShareError(message) {
+      const el = document.getElementById('shareError');
+      el.textContent = message;
+      el.style.display = message ? 'block' : 'none';
+    }
+    async function openShareModal(id, name, btn) {
+      shareRecipeId = id;
+      shareButton = btn;
+      showShareError('');
+      document.getElementById('shareUrl').value = 'Creating link…';
+      shareModal.classList.add('is-open');
+      try {
+        const res = await fetch('/api/recipes/' + id + '/share', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken() }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.url) throw new Error();
+        setShareLinks(data.url, name);
+        if (shareButton) shareButton.textContent = '🔗 Shared';
+      } catch (err) {
+        document.getElementById('shareUrl').value = '';
+        showShareError('Could not create the link. Please try again.');
+      }
+    }
+    function closeShareModal() {
+      shareModal.classList.remove('is-open');
+      shareRecipeId = null;
+      shareButton = null;
+    }
+    document.getElementById('shareClose').addEventListener('click', closeShareModal);
+    shareModal.addEventListener('click', (e) => { if (e.target === shareModal) closeShareModal(); });
+    document.getElementById('shareCopy').addEventListener('click', async () => {
+      const input = document.getElementById('shareUrl');
+      if (!input.value || input.value.indexOf('http') !== 0) return;
+      try { await navigator.clipboard.writeText(input.value); }
+      catch (err) { input.select(); document.execCommand('copy'); }
+      const btn = document.getElementById('shareCopy');
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    });
+    document.getElementById('shareStop').addEventListener('click', async () => {
+      if (!shareRecipeId) return;
+      try {
+        const res = await fetch('/api/recipes/' + shareRecipeId + '/share', {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': csrfToken() }
+        });
+        if (!res.ok) throw new Error();
+        if (shareButton) shareButton.textContent = '🔗 Share';
+        closeShareModal();
+      } catch (err) {
+        showShareError('Could not stop sharing. Please try again.');
+      }
     });
     function showUpgradeBanner() { document.getElementById('upgradeBanner').style.display = 'block'; }
     function hideLoading() { document.getElementById('recipesLoading').style.display = 'none'; }

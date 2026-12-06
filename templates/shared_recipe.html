@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% include "_seo_head.html" %}
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #F0F4F3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1A3532; }
+    .sr-page { min-height: 100vh; padding: 2.5rem 1.25rem 5rem; }
+    .sr-card { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 20px; box-shadow: 0 4px 24px rgba(14,165,164,0.08); overflow: hidden; }
+    .sr-accent { height: 5px; background: #0EA5A4; }
+    .sr-body { padding: 1.75rem 1.75rem 2rem; }
+    .sr-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #0EA5A4; margin-bottom: 0.5rem; }
+    .sr-title { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.75rem; word-break: break-word; }
+    .sr-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .sr-tag { font-size: 0.78rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 100px; background: #E6F6F5; color: #0B7F7E; }
+    .sr-tag--time { background: #F1F4F3; color: #4A6563; }
+    .sr-facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-bottom: 1.75rem; }
+    .sr-fact { background: #F6FAF9; border: 1px solid #E5ECEA; border-radius: 12px; padding: 0.7rem 0.25rem; text-align: center; }
+    .sr-fact__val { display: block; font-size: 1.1rem; font-weight: 700; line-height: 1.1; }
+    .sr-fact__unit { font-size: 0.65rem; color: #6B8A87; margin-left: 1px; }
+    .sr-fact__label { display: block; font-size: 0.62rem; color: #6B8A87; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.2rem; }
+    .sr-h2 { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6B8A87; margin-bottom: 0.75rem; }
+    .sr-ings { list-style: none; border: 1px solid #E5ECEA; border-radius: 12px; overflow: hidden; margin-bottom: 1.75rem; }
+    .sr-ing { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; font-size: 0.95rem; }
+    .sr-ing + .sr-ing { border-top: 1px solid #EEF3F2; }
+    .sr-ing__amt { color: #4A6563; font-weight: 600; white-space: nowrap; }
+    .sr-cta { background: #0EA5A4; border-radius: 16px; padding: 1.4rem 1.5rem; color: #fff; text-align: center; }
+    .sr-cta__title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .sr-cta__text { font-size: 0.9rem; color: rgba(255,255,255,0.85); margin-bottom: 1rem; }
+    .sr-cta__btn { display: inline-block; padding: 0.75rem 1.5rem; background: #fff; color: #0B7F7E; border-radius: 100px; font-weight: 700; font-size: 0.95rem; text-decoration: none; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
+    .sr-cta__btn:hover { transform: translateY(-1px); }
+    .sr-note { max-width: 640px; margin: 1rem auto 0; font-size: 0.78rem; color: #6B8A87; text-align: center; }
+    @media (max-width: 520px) {
+      .sr-body { padding: 1.4rem 1.1rem 1.5rem; }
+      .sr-facts { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  {% include "_navbar.html" %}
+  <main class="sr-page">
+    <article class="sr-card">
+      <div class="sr-accent"></div>
+      <div class="sr-body">
+        <p class="sr-eyebrow">Shared smoothie recipe</p>
+        <h1 class="sr-title">{{ recipe_name }}</h1>
+        {% if goal or timing %}
+        <div class="sr-tags">
+          {% if goal %}<span class="sr-tag">{{ goal }}</span>{% endif %}
+          {% if timing %}<span class="sr-tag sr-tag--time">{{ timing }}</span>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="sr-facts">
+          {% for label, value, unit in facts %}
+          <div class="sr-fact">
+            <span class="sr-fact__val">{% if value is not none %}{{ value }}<span class="sr-fact__unit">{{ unit }}</span>{% else %}&mdash;{% endif %}</span>
+            <span class="sr-fact__label">{{ label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if items %}
+        <h2 class="sr-h2">Ingredients</h2>
+        <ul class="sr-ings">
+          {% for item in items %}
+          <li class="sr-ing">
+            <span>{{ item.name }}</span>
+            {% if item.amount %}<span class="sr-ing__amt">{{ item.amount }} {{ item.unit }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="sr-cta">
+          <p class="sr-cta__title">Want one built for your goal?</p>
+          <p class="sr-cta__text">Pick a goal and a time of day. PureFyul builds the recipe with real nutrition numbers.</p>
+          <a class="sr-cta__btn" href="{{ build_url }}">Build your own, free</a>
+        </div>
+      </div>
+    </article>
+    <p class="sr-note">Made with PureFyul. Educational only, not medical advice.</p>
+  </main>
+  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
+  {% include "_legal_footer.html" %}
+</body>
+</html>

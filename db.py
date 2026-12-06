@@ -948,6 +948,26 @@ def ensure_schema():
             WHERE personalization_id IS NOT NULL
         """)
 
+        # A saved recipe is private until its owner shares it. Sharing sets a
+        # random code used in the public link /r/<name>-<code>.
+        if USE_POSTGRES:
+            cursor.execute("""
+                ALTER TABLE saved_recipes
+                ADD COLUMN IF NOT EXISTS share_token VARCHAR(32)
+            """)
+        else:
+            try:
+                cursor.execute(
+                    "ALTER TABLE saved_recipes ADD COLUMN share_token TEXT"
+                )
+            except Exception:
+                pass
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS saved_recipes_share_token_uidx
+            ON saved_recipes(share_token)
+            WHERE share_token IS NOT NULL
+        """)
+
         # ── SMOOTHIE HISTORY TABLE (auto-logged, logged-in users only) ────
         if USE_POSTGRES:
             cursor.execute("""
