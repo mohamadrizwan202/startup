@@ -59069,6 +59069,198 @@ def delete_recipe(recipe_id):
         conn.close()
 
 
+# ── SHARE A SAVED RECIPE ──────────────────────────────────────────────────────
+# A saved recipe stays private until its owner taps Share. Sharing gives it a
+# random 12-character code; the public page /r/<name>-<code> shows only the
+# recipe (name, goal, timing, ingredients, nutrition), never the owner.
+# Turning sharing off clears the code, so the old link stops working.
+
+_SHARE_TOKEN_RE = re.compile(r"^[0-9a-f]{12}$")
+_SHARE_UTM = "utm_source=share&utm_medium=recipe_link"
+
+
+def _share_slug(name):
+    import unicodedata
+
+    text = unicodedata.normalize("NFKD", str(name or ""))
+    text = text.encode("ascii", "ignore").decode("ascii").lower()
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text[:50].strip("-") or "smoothie"
+
+
+def _share_path(name, token):
+    return f"/r/{_share_slug(name)}-{token}"
+
+
+def _owned_saved_recipe(cursor, recipe_id, user_id):
+    p = "%s" if db.USE_POSTGRES else "?"
+    cursor.execute(
+        f"SELECT id, name, share_token FROM saved_recipes "
+        f"WHERE id = {p} AND user_id = {p}",
+        (recipe_id, user_id),
+    )
+    row = cursor.fetchone()
+    return db.row_to_dict(row) if row else None
+
+
+@app.route("/api/recipes/<int:recipe_id>/share", methods=["POST"])
+@login_required
+@limiter.limit("30 per minute")
+def share_saved_recipe(recipe_id):
+    """Turn sharing on for one of the user's saved recipes."""
+    p = "%s" if db.USE_POSTGRES else "?"
+    conn = db.get_conn()
+    try:
+        cursor = conn.cursor()
+        recipe = _owned_saved_recipe(cursor, recipe_id, current_user.id)
+        if recipe is None:
+            return jsonify({"success": False, "error": "not_found"}), 404
+
+        token = recipe.get("share_token")
+        if not token:
+            token = secrets.token_hex(6)
+            cursor.execute(
+                f"UPDATE saved_recipes SET share_token = {p} "
+                f"WHERE id = {p} AND user_id = {p}",
+                (token, recipe_id, current_user.id),
+            )
+            conn.commit()
+
+        path = _share_path(recipe.get("name"), token)
+        return jsonify({
+            "success": True,
+            "share_token": token,
+            "url": request.host_url.rstrip("/") + path,
+        })
+    finally:
+        conn.close()
+
+
+@app.route("/api/recipes/<int:recipe_id>/share", methods=["DELETE"])
+@login_required
+@limiter.limit("30 per minute")
+def unshare_saved_recipe(recipe_id):
+    """Turn sharing off; the old link stops working."""
+    p = "%s" if db.USE_POSTGRES else "?"
+    conn = db.get_conn()
+    try:
+        cursor = conn.cursor()
+        if _owned_saved_recipe(cursor, recipe_id, current_user.id) is None:
+            return jsonify({"success": False, "error": "not_found"}), 404
+        cursor.execute(
+            f"UPDATE saved_recipes SET share_token = NULL "
+            f"WHERE id = {p} AND user_id = {p}",
+            (recipe_id, current_user.id),
+        )
+        conn.commit()
+        return jsonify({"success": True})
+    finally:
+        conn.close()
+
+
+@app.route("/r/<slug_token>")
+@limiter.limit("120 per minute")
+def shared_recipe_page(slug_token):
+    """Public page for a shared recipe. Shows the recipe, never the owner."""
+    import json
+
+    token = slug_token.rsplit("-", 1)[-1].lower()
+    if not _SHARE_TOKEN_RE.match(token):
+        abort(404)
+
+    p = "%s" if db.USE_POSTGRES else "?"
+    conn = db.get_conn()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            f"SELECT name, ingredients, nutrition_summary, health_goal, timing "
+            f"FROM saved_recipes WHERE share_token = {p}",
+            (token,),
+        )
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    if not row:
+        abort(404)
+
+    recipe = db.row_to_dict(row)
+    path = _share_path(recipe.get("name"), token)
+    if request.path != path:
+        return redirect(path, code=301)
+
+    ingredients = recipe.get("ingredients") or []
+    if isinstance(ingredients, str):
+        ingredients = json.loads(ingredients or "[]")
+    nutrition = recipe.get("nutrition_summary") or {}
+    if isinstance(nutrition, str):
+        nutrition = json.loads(nutrition or "{}")
+
+    items = []
+    for item in ingredients:
+        if isinstance(item, dict):
+            amount = item.get("amount") or item.get("totalGrams") or item.get(
+                "portionGrams"
+            )
+            unit = item.get("unit") or ("g" if amount else "")
+            items.append({
+                "name": str(item.get("name") or ""),
+                "amount": round(float(amount)) if amount else None,
+                "unit": unit,
+            })
+        elif item:
+            items.append({"name": str(item), "amount": None, "unit": ""})
+
+    def pretty(value):
+        text = str(value or "")
+        if re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", text):
+            return " ".join(w.capitalize() for w in text.split("-"))
+        return text
+
+    def num(key):
+        value = nutrition.get(key)
+        try:
+            return round(float(value))
+        except (TypeError, ValueError):
+            return None
+
+    facts = [
+        ("Calories", num("calories"), "kcal"),
+        ("Protein", num("protein"), "g"),
+        ("Carbs", num("carbs"), "g"),
+        ("Fat", num("fat"), "g"),
+        ("Fiber", num("fiber"), "g"),
+    ]
+    name = str(recipe.get("name") or "Smoothie")
+    goal = pretty(recipe.get("health_goal"))
+    timing = pretty(recipe.get("timing"))
+
+    summary_bits = []
+    if facts[0][1] is not None:
+        summary_bits.append(f"{facts[0][1]} kcal")
+    if facts[1][1] is not None:
+        summary_bits.append(f"{facts[1][1]}g protein")
+    description = (
+        f"A {goal.lower() + ' ' if goal else ''}smoothie"
+        f"{' (' + ', '.join(summary_bits) + ')' if summary_bits else ''}. "
+        "See the ingredients and build your own on PureFyul."
+    )
+
+    response = make_response(render_template(
+        "shared_recipe.html",
+        recipe_name=name,
+        goal=goal,
+        timing=timing,
+        items=items,
+        facts=facts,
+        build_url="/app?" + _SHARE_UTM,
+        page_title=f"{name} | PureFyul",
+        meta_description=description,
+        canonical_url="https://purefyul.com" + path,
+    ))
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
+
+
 # ── SAVE PERSONALIZED SMOOTHIE (Pro) ──────────────────────────────────────────
 # Only personalized smoothies can be saved. The browser sends only the
 # personalization id and a name; the server rebuilds the recipe from its own
