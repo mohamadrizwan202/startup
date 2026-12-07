@@ -11,17 +11,20 @@ psycopg[binary]==3.2.13
 psycopg-pool==3.2.8
 python-dotenv>=1.0.0
 
-filelock==3.20.3
+filelock==4.3.0
 requests>=2.28.0
 resend>=2.0.0
-urllib3==2.7.0
-Werkzeug==3.1.6
+urllib3==2.8.0
+Werkzeug==3.1.9
 flask-cors==6.0.0
 mistune>=3.0.0
 stripe==15.5.0
 reportlab>=4.0.0
 idna==3.15
 anthropic
+# Security floors for packages the anthropic library pulls in.
+httpx2>=2.12.0
+httpcore2>=2.10.0
 scipy==1.18.0
 
 XlsxWriter>=3.2.0
