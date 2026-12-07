@@ -407,7 +407,9 @@ def test_signed_in_valid_six_renders_only_saved_goal_cards(
         "energy-stamina",
         "muscle-health",
     ):
-        assert f'data-goal="{public_goal}"' not in html
+        # The six public goals stay on the page, hidden, for the
+        # overnight oats, bowl and bites choices.
+        assert f'hidden data-goal="{public_goal}"' in html
 
 
 def test_guest_and_partial_saved_goals_render_default_cards(
