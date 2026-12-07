@@ -254,7 +254,9 @@ def test_each_bowl_gets_the_steps_for_its_own_base():
         variant="b",
     )
     assert "kefir" in kefir["method"] and "milk" not in kefir["method"]
-    assert yogurt["method"].startswith("Top the Greek yogurt")
+    assert yogurt["method"] == (
+        "Top the Greek yogurt with the rest of the ingredients."
+    )
     assert "refrigerate at least 2 hours" in pudding["method"]
     for food_format in FORMATS:
         for goal in PUBLIC_GOALS:

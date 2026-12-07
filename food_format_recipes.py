@@ -276,18 +276,18 @@ _METHODS = {
 
 # Bowls differ by base, so each gets the steps for its own base.
 _BOWL_METHODS = {
-    "greek yogurt": "Top the Greek yogurt with the fruit, seeds and oats.",
+    "greek yogurt": "Top the Greek yogurt with the rest of the ingredients.",
     "kefir": (
         "Stir the chia seeds into the kefir and let it sit 10 minutes, "
-        "then top with the fruit, oats and seeds."
+        "then top with the rest of the ingredients."
     ),
     "milk": (
         "Stir the chia seeds into the milk and refrigerate at least "
-        "2 hours, then top with the fruit, seeds and oats."
+        "2 hours, then top with the rest of the ingredients."
     ),
     "coconut milk": (
         "Stir the chia seeds into the coconut milk drink and refrigerate "
-        "at least 2 hours, then top with the fruit, oats and seeds."
+        "at least 2 hours, then top with the rest of the ingredients."
     ),
 }
 
