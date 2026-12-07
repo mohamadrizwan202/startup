@@ -8202,7 +8202,7 @@
                 building: 'Building your bowl...',
                 title: 'Build your breakfast bowl',
                 question: 'What should your bowl support?',
-                method: 'Add the toppings to the yogurt or kefir. For a chia pudding base, stir the chia into the milk and refrigerate at least 2 hours first.'
+                method: 'Add the toppings to the base.'
               },
               'energy-bites': {
                 noun: 'energy bites',
@@ -8549,7 +8549,7 @@
               var goalCopy = isOtherFormat
                 ? {
                     title: recipe.display_name || 'Your recipe',
-                    summary: formatCopy(recipeFormat).method,
+                    summary: recipe.method || formatCopy(recipeFormat).method,
                   }
                 : isCustomSmoothie
                 ? {

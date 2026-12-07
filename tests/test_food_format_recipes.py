@@ -238,3 +238,28 @@ def test_app_page_shows_all_four_formats_with_smoothie_selected():
     assert 'id="pf-result-formats"' not in html
     assert "format: currentFormat" in html
     assert "Coming soon" not in html
+
+
+def test_each_bowl_gets_the_steps_for_its_own_base():
+    kefir = build_food_format_recipe(
+        food_format="breakfast-bowl", goal="gut-health", timing="lunch",
+        variant="a",
+    )
+    yogurt = build_food_format_recipe(
+        food_format="breakfast-bowl", goal="gut-health", timing="lunch",
+        variant="b",
+    )
+    pudding = build_food_format_recipe(
+        food_format="breakfast-bowl", goal="brain-focus", timing="lunch",
+        variant="b",
+    )
+    assert "kefir" in kefir["method"] and "milk" not in kefir["method"]
+    assert yogurt["method"].startswith("Top the Greek yogurt")
+    assert "refrigerate at least 2 hours" in pudding["method"]
+    for food_format in FORMATS:
+        for goal in PUBLIC_GOALS:
+            for variant in ("a", "b"):
+                assert build_food_format_recipe(
+                    food_format=food_format, goal=goal,
+                    timing="breakfast", variant=variant,
+                )["method"]

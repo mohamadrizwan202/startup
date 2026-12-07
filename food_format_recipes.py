@@ -263,6 +263,41 @@ _PRESETS = {
 
 _VARIANT_ORDER = ("a", "b")
 
+_METHODS = {
+    OVERNIGHT_OATS: (
+        "Stir everything together, cover, and refrigerate overnight "
+        "(at least 6 hours)."
+    ),
+    ENERGY_BITES: (
+        "Mix everything, roll into balls of about 22 g, and refrigerate "
+        "30 minutes."
+    ),
+}
+
+# Bowls differ by base, so each gets the steps for its own base.
+_BOWL_METHODS = {
+    "greek yogurt": "Top the Greek yogurt with the fruit, seeds and oats.",
+    "kefir": (
+        "Stir the chia seeds into the kefir and let it sit 10 minutes, "
+        "then top with the fruit, oats and seeds."
+    ),
+    "milk": (
+        "Stir the chia seeds into the milk and refrigerate at least "
+        "2 hours, then top with the fruit, seeds and oats."
+    ),
+    "coconut milk": (
+        "Stir the chia seeds into the coconut milk drink and refrigerate "
+        "at least 2 hours, then top with the fruit, oats and seeds."
+    ),
+}
+
+
+def _method_for(food_format, preset):
+    if food_format == BREAKFAST_BOWL:
+        base = preset["ingredients"][0]["nutrition_lookup_name"]
+        return _BOWL_METHODS[base]
+    return _METHODS[food_format]
+
 
 def get_format_goal_slugs(food_format) -> tuple[str, ...]:
     """Goals that have reviewed presets for one non-smoothie format."""
@@ -309,5 +344,6 @@ def build_food_format_recipe(*, food_format, goal, timing, variant="a") -> dict:
         preset=preset,
     )
     recipe["format"] = food_format
+    recipe["method"] = _method_for(food_format, preset)
     recipe["preset_contract"]["format"] = food_format
     return recipe
