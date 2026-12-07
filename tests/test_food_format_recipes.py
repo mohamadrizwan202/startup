@@ -1,4 +1,4 @@
-"""Overnight oats presets: real nutrition values, goals, timings, API."""
+"""Oats, bowl and bites presets: real nutrition values, goals, timings, API."""
 
 import sys
 from types import ModuleType
@@ -13,10 +13,16 @@ sys.modules.setdefault("requests", _requests_stub)
 import recipe_calculator  # noqa: E402
 import startup_recovered as app_module  # noqa: E402
 from goal_preset_recipe import GoalPresetRecipeInputError  # noqa: E402
-from overnight_oats_recipe import (  # noqa: E402
-    build_overnight_oats_recipe,
-    get_overnight_oats_goal_slugs,
+from food_format_recipes import (  # noqa: E402
+    build_food_format_recipe,
+    get_format_goal_slugs,
 )
+
+FORMATS = ("overnight-oats", "breakfast-bowl", "energy-bites")
+
+
+def build_overnight_oats_recipe(**kwargs):
+    return build_food_format_recipe(food_format="overnight-oats", **kwargs)
 
 # Per-100 g values copied from the nutrition_facts table:
 # calories, protein, carbs, fat, fiber, sugar, sodium (mg).
@@ -47,6 +53,12 @@ NUTRITION = {
     "walnuts": (654, 15, 14, 65, 6.7, 2.6, 2),
     "almonds": (579, 21, 22, 50, 12, 4.4, 1),
     "peanut butter": (588, 25, 20, 50, 6, 9.2, 17),
+    "almond butter": (614, 21, 19, 56, 10, 4.4, 7),
+    "dates": (282, 2.5, 75, 0.4, 8, 63, 1),
+    "dried fig": (249, 3.3, 63.9, 0.9, 9.8, 47.9, 10),
+    "dried blueberries": (317, 2.5, 80, 2.5, 7.5, 65, 3),
+    "dried mango": (319, 2.5, 78, 0.4, 2.4, 66.3, 35),
+    "cashews": (553, 18, 30, 44, 3.3, 5.9, 12),
     "cinnamon": (247, 4, 81, 1.2, 53, 2.2, 10),
 }
 
@@ -77,17 +89,42 @@ PUBLIC_GOALS = (
 )
 
 
-def test_all_six_public_goals_have_two_oats_recipes():
-    assert get_overnight_oats_goal_slugs() == PUBLIC_GOALS
-    for goal in PUBLIC_GOALS:
-        for variant in ("a", "b"):
-            recipe = build_overnight_oats_recipe(
-                goal=goal, timing="breakfast", variant=variant
-            )
-            assert recipe["format"] == "overnight-oats"
-            assert recipe["preset_contract"]["format"] == "overnight-oats"
-            assert recipe["display_name"].endswith("Overnight Oats")
-            assert recipe["ingredients"][0]["display_name"] == "Rolled Oats"
+def test_every_format_has_two_recipes_for_all_six_goals():
+    endings = {"overnight-oats": "Overnight Oats",
+               "breakfast-bowl": "Bowl", "energy-bites": "Bites"}
+    names = set()
+    for food_format in FORMATS:
+        assert get_format_goal_slugs(food_format) == PUBLIC_GOALS
+        for goal in PUBLIC_GOALS:
+            for variant in ("a", "b"):
+                recipe = build_food_format_recipe(
+                    food_format=food_format, goal=goal,
+                    timing="breakfast", variant=variant,
+                )
+                assert recipe["format"] == food_format
+                assert recipe["preset_contract"]["format"] == food_format
+                assert recipe["display_name"].endswith(endings[food_format])
+                names.add(recipe["display_name"])
+    assert len(names) == 36
+
+
+def test_bites_are_four_at_meals_and_two_for_snacks():
+    meal = build_food_format_recipe(
+        food_format="energy-bites", goal="energy-stamina", timing="lunch"
+    )
+    snack = build_food_format_recipe(
+        food_format="energy-bites", goal="energy-stamina",
+        timing="afternoon-snack",
+    )
+    assert meal["batch"]["weight_g"] == pytest.approx(90.0)
+    assert snack["batch"]["weight_g"] == pytest.approx(45.0)
+
+
+def test_unknown_format_is_rejected():
+    with pytest.raises(GoalPresetRecipeInputError):
+        build_food_format_recipe(
+            food_format="pizza", goal="skin-glow", timing="breakfast"
+        )
 
 
 def test_breakfast_numbers_match_the_reviewed_doc():
@@ -132,12 +169,14 @@ def test_unknown_goal_or_timing_is_rejected():
 def test_no_health_claim_words_in_names():
     banned = ("heart", "gut", "glow", "energy", "protein", "light",
               "detox", "boost", "cure")
-    for goal in PUBLIC_GOALS:
-        for variant in ("a", "b"):
-            name = build_overnight_oats_recipe(
-                goal=goal, timing="breakfast", variant=variant
-            )["display_name"].lower()
-            assert not any(word in name for word in banned), name
+    for food_format in FORMATS:
+        for goal in PUBLIC_GOALS:
+            for variant in ("a", "b"):
+                name = build_food_format_recipe(
+                    food_format=food_format, goal=goal,
+                    timing="breakfast", variant=variant,
+                )["display_name"].lower()
+                assert not any(word in name for word in banned), name
 
 
 def _client():
@@ -173,11 +212,29 @@ def test_api_oats_for_goal_without_recipes_is_a_clear_400():
               "format": "overnight-oats"},
     )
     assert response.status_code == 400
-    assert "overnight oats" in response.get_json()["message"]
+    assert "not available" in response.get_json()["message"]
 
 
-def test_result_page_has_format_switch():
+def test_api_builds_bowls_and_bites():
+    for food_format, name in (
+        ("breakfast-bowl", "Banana Peanut Butter Yogurt Bowl"),
+        ("energy-bites", "Peanut Butter Oat Bites"),
+    ):
+        response = _client().post(
+            "/api/build-goal-preset",
+            json={"goal": "energy-stamina", "timing": "breakfast",
+                  "format": food_format},
+        )
+        assert response.status_code == 200
+        assert response.get_json()["recipe"]["display_name"] == name
+
+
+def test_app_page_shows_all_four_formats_with_smoothie_selected():
     html = open("templates/index.html", encoding="utf-8").read()
-    assert 'id="pf-result-formats"' in html
-    assert 'data-format="overnight-oats"' in html
+    for food_format in ("smoothie",) + FORMATS:
+        assert f'data-format="{food_format}"' in html
+    assert ('class="pf-format-choice is-selected" data-format="smoothie"'
+            in html)
+    assert 'id="pf-result-formats"' not in html
     assert "format: currentFormat" in html
+    assert "Coming soon" not in html

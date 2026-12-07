@@ -56365,17 +56365,21 @@ def build_goal_preset_api():
     requested_format = payload.get("format") or "smoothie"
     selection_source = "reviewed_preset_requested"
 
-    if requested_format not in ("smoothie", "overnight-oats"):
+    from food_format_recipes import (
+        SUPPORTED_FORMATS,
+        build_food_format_recipe,
+    )
+
+    if requested_format not in SUPPORTED_FORMATS:
         return jsonify({
             "error": "invalid_request",
             "message": "unsupported format",
         }), 400
 
     try:
-        if requested_format == "overnight-oats":
-            from overnight_oats_recipe import build_overnight_oats_recipe
-
-            result = build_overnight_oats_recipe(
+        if requested_format != "smoothie":
+            result = build_food_format_recipe(
+                food_format=requested_format,
                 goal=goal,
                 timing=timing,
                 variant=requested_variant,
