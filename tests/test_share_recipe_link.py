@@ -255,3 +255,45 @@ def test_share_requires_login(client):
     res = client.post(f"/api/recipes/{recipe_id}/share")
     assert res.status_code in (302, 401)
     assert _token(recipe_id) is None
+
+
+def test_card_image_is_a_1200x630_png(client):
+    import io
+    from PIL import Image
+
+    recipe_id = _add_recipe()
+    client.post(f"/api/recipes/{recipe_id}/share")
+    token = _token(recipe_id)
+    res = client.get(f"/r/stress-relief-smoothie-{token}/card.png")
+    assert res.status_code == 200
+    assert res.headers["Content-Type"] == "image/png"
+    image = Image.open(io.BytesIO(res.data))
+    assert image.size == (1200, 630)
+
+
+def test_page_uses_card_as_preview_image(client):
+    recipe_id = _add_recipe()
+    client.post(f"/api/recipes/{recipe_id}/share")
+    token = _token(recipe_id)
+    html = client.get(
+        f"/r/stress-relief-smoothie-{token}"
+    ).get_data(as_text=True)
+    assert (
+        f'og:image" content="https://purefyul.com/r/'
+        f'stress-relief-smoothie-{token}/card.png"'
+    ) in html
+    assert 'twitter:card" content="summary_large_image"' in html
+
+
+def test_card_stops_when_sharing_stops(client):
+    recipe_id = _add_recipe()
+    client.post(f"/api/recipes/{recipe_id}/share")
+    token = _token(recipe_id)
+    client.delete(f"/api/recipes/{recipe_id}/share")
+    res = client.get(f"/r/stress-relief-smoothie-{token}/card.png")
+    assert res.status_code == 404
+
+
+def test_lowercase_ingredient_names_are_capitalized():
+    assert appmod._pretty_ingredient_name("oat milk") == "Oat Milk"
+    assert appmod._pretty_ingredient_name("Almond Milk") == "Almond Milk"

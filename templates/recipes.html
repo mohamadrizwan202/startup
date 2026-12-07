@@ -47,9 +47,9 @@
     .rc:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(14,165,164,0.1); }
     .rc__accent { height: 3px; background: linear-gradient(90deg, #0EA5A4, #5ECFCE); }
     .rc__body { padding: 1.5rem; }
-    .rc__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.85rem; }
-    .rc__name { font-size: 1rem; font-weight: 700; color: #1A3532; line-height: 1.3; flex: 1; }
-    .rc__tags { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; flex-wrap: wrap; }
+    .rc__top { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.85rem; }
+    .rc__name { font-size: 1rem; font-weight: 700; color: #1A3532; line-height: 1.3; word-break: break-word; }
+    .rc__tags { display: flex; align-items: center; justify-content: flex-start; gap: 0.4rem; flex-wrap: wrap; }
     .rc__goal,
     .rc__time { font-size: 0.68rem; font-weight: 600; padding: 0.22rem 0.7rem; border-radius: 100px; white-space: nowrap; flex-shrink: 0; text-transform: capitalize; letter-spacing: 0.02em; }
     .rc__goal { background: #E8F7F7; color: #0B7F7E; }
@@ -214,7 +214,7 @@
         const nutrition = recipe.nutrition_summary || {};
         const ingredients = recipe.ingredients || [];
         const pillsHtml = ingredients.length ? ingredients.map(i => {
-          const name = typeof i === 'object' ? (i.name || '') : i;
+          const name = prettyIngredient(typeof i === 'object' ? (i.name || '') : i);
           const amt = typeof i === 'object' ? (i.amount || i.totalGrams || i.portionGrams || i.quantity || '') : '';
           const unit = typeof i === 'object' ? (i.unit || 'g') : '';
           return '<span class="rc__ing-pill">' + escapeHtml(name) + (amt ? ' <span class="rc__ing-amt">' + Math.round(amt) + unit + '</span>' : '') + '</span>';
@@ -238,7 +238,7 @@
               nutBox('FAT', nutrition.fat, 'g') +
             '</div>' +
             (pillsHtml ? '<div class="rc__ings"><div class="rc__ings-label">Ingredients</div><div class="rc__ings-pills">' + pillsHtml + '</div></div>' : '') +
-            (recipe.notes ? '<p class="rc__notes">' + escapeHtml(recipe.notes) + '</p>' : '') +
+            (recipe.notes && !/^\s*for:/i.test(recipe.notes) ? '<p class="rc__notes">' + escapeHtml(recipe.notes) + '</p>' : '') +
             '<div class="rc__footer">' +
               '<span class="rc__date">' + formatDate(recipe.created_at) + '</span>' +
               '<div class="rc__actions">' +
@@ -256,6 +256,11 @@
         btn.addEventListener('click', () => openDeleteModal(btn.dataset.id));
       });
       document.getElementById('recipesSection').style.display = 'block';
+    }
+    function prettyIngredient(value) {
+      const text = String(value || '').trim();
+      if (!text || text !== text.toLowerCase()) return text;
+      return text.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
     }
     function prettyLabel(value) {
       const text = String(value || '');
@@ -288,7 +293,7 @@
       document.getElementById('shareUrl').value = url;
       document.getElementById('shareWhatsapp').href = 'https://wa.me/?text=' + text + '%20' + u;
       document.getElementById('shareFacebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
-      document.getElementById('sharePinterest').href = 'https://pinterest.com/pin/create/button/?url=' + u + '&description=' + text;
+      document.getElementById('sharePinterest').href = 'https://pinterest.com/pin/create/button/?url=' + u + '&media=' + encodeURIComponent(url + '/card.png') + '&description=' + text;
       document.getElementById('shareX').href = 'https://twitter.com/intent/tweet?url=' + u + '&text=' + text;
       const nativeBtn = document.getElementById('shareNative');
       if (navigator.share) {
