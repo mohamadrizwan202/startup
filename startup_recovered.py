@@ -56349,7 +56349,7 @@ def build_goal_preset_api():
             "message": "JSON object required",
         }), 400
 
-    allowed_fields = {"goal", "timing", "variant"}
+    allowed_fields = {"goal", "timing", "variant", "format"}
     unexpected_fields = sorted(set(payload) - allowed_fields)
 
     if unexpected_fields:
@@ -56362,14 +56362,34 @@ def build_goal_preset_api():
     goal = payload.get("goal")
     timing = payload.get("timing")
     requested_variant = payload.get("variant", "a")
+    requested_format = payload.get("format") or "smoothie"
     selection_source = "reviewed_preset_requested"
 
+    from food_format_recipes import (
+        SUPPORTED_FORMATS,
+        build_food_format_recipe,
+    )
+
+    if requested_format not in SUPPORTED_FORMATS:
+        return jsonify({
+            "error": "invalid_request",
+            "message": "unsupported format",
+        }), 400
+
     try:
-        result = build_goal_preset_recipe(
-            goal=goal,
-            timing=timing,
-            variant=requested_variant,
-        )
+        if requested_format != "smoothie":
+            result = build_food_format_recipe(
+                food_format=requested_format,
+                goal=goal,
+                timing=timing,
+                variant=requested_variant,
+            )
+        else:
+            result = build_goal_preset_recipe(
+                goal=goal,
+                timing=timing,
+                variant=requested_variant,
+            )
 
         result.setdefault("preset_contract", {})[
             "selection_source"

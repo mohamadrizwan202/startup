@@ -16,7 +16,7 @@ def _saved_goal_cards_block():
         "{% if account_health_goals_ready %}",
         grid_start,
     )
-    saved_end = _TEMPLATE.index("{% else %}", saved_start)
+    saved_end = _TEMPLATE.index("{% endfor %}", saved_start)
     return _TEMPLATE[saved_start:saved_end]
 
 
