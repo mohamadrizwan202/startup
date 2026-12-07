@@ -1,0 +1,183 @@
+"""Overnight oats presets: real nutrition values, goals, timings, API."""
+
+import sys
+from types import ModuleType
+from unittest.mock import MagicMock
+
+import pytest
+
+_requests_stub = ModuleType("requests")
+_requests_stub.__getattr__ = lambda _name: MagicMock()
+sys.modules.setdefault("requests", _requests_stub)
+
+import recipe_calculator  # noqa: E402
+import startup_recovered as app_module  # noqa: E402
+from goal_preset_recipe import GoalPresetRecipeInputError  # noqa: E402
+from overnight_oats_recipe import (  # noqa: E402
+    build_overnight_oats_recipe,
+    get_overnight_oats_goal_slugs,
+)
+
+# Per-100 g values copied from the nutrition_facts table:
+# calories, protein, carbs, fat, fiber, sugar, sodium (mg).
+NUTRITION = {
+    "oats": (389, 17, 66, 7, 11, 1, 2),
+    "oat milk": (43, 1, 6.7, 1.5, 0.8, 2.2, 42),
+    "almond milk": (15, 0.6, 1.3, 1.2, 0.2, 0.2, 72),
+    "soy milk": (39, 3.4, 2, 2, 0.4, 1.2, 45),
+    "coconut milk": (20, 0.2, 2.1, 1.5, 0, 1.8, 15),
+    "milk": (42, 3.4, 5, 1, 0, 5, 44),
+    "kefir": (43, 3.79, 4.77, 1.02, 0, 4.61, 40),
+    "greek yogurt": (59, 10, 3.6, 0.4, 0, 3.6, 36),
+    "blueberry": (57, 0.7, 14, 0.3, 2.4, 10, 1),
+    "blackberry": (43, 1.4, 10, 0.5, 5.3, 4.9, 1),
+    "raspberry": (52, 1.2, 12, 0.7, 6.5, 4.4, 1),
+    "strawberry": (32, 0.7, 8, 0.3, 2, 4.9, 1),
+    "pomegranate": (83, 1.7, 18.7, 1.2, 4, 13.7, 3),
+    "tart cherries": (50, 1, 12, 0.3, 1.6, 8.5, 0),
+    "apple": (52, 0.3, 14, 0.2, 2.4, 10, 1),
+    "banana": (89, 1.1, 23, 0.3, 2.6, 12, 1),
+    "kiwi": (61, 1.1, 14.7, 0.5, 3, 9, 3),
+    "figs": (74, 0.8, 19, 0.3, 3, 16, 1),
+    "mango": (60, 0.8, 15, 0.38, 1.6, 13.7, 1),
+    "flax seeds": (534, 18.29, 28.88, 42.16, 27.3, 1.55, 30),
+    "chia seed": (486, 17, 42, 31, 34, 0, 16),
+    "hemp seeds": (553, 31.56, 8.67, 48.75, 4, 1.5, 5),
+    "pumpkin seeds": (559, 30.23, 10.71, 49.05, 6, 1.4, 7),
+    "walnuts": (654, 15, 14, 65, 6.7, 2.6, 2),
+    "almonds": (579, 21, 22, 50, 12, 4.4, 1),
+    "peanut butter": (588, 25, 20, 50, 6, 9.2, 17),
+    "cinnamon": (247, 4, 81, 1.2, 53, 2.2, 10),
+}
+
+
+def _lookup(name):
+    row = NUTRITION.get(name.strip().lower())
+    if row is None:
+        return None
+    keys = ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
+    return {
+        "ingredient": name.strip().lower(),
+        "nutrition_per_100g": dict(zip(keys, map(float, row))),
+    }
+
+
+@pytest.fixture(autouse=True)
+def _stub_nutrition(monkeypatch):
+    monkeypatch.setattr(
+        recipe_calculator.nutrition_facts_repository,
+        "get_nutrition_facts_exact",
+        _lookup,
+    )
+
+
+PUBLIC_GOALS = (
+    "brain-focus", "energy-stamina", "gut-health",
+    "heart-support", "muscle-health", "skin-glow",
+)
+
+
+def test_all_six_public_goals_have_two_oats_recipes():
+    assert get_overnight_oats_goal_slugs() == PUBLIC_GOALS
+    for goal in PUBLIC_GOALS:
+        for variant in ("a", "b"):
+            recipe = build_overnight_oats_recipe(
+                goal=goal, timing="breakfast", variant=variant
+            )
+            assert recipe["format"] == "overnight-oats"
+            assert recipe["preset_contract"]["format"] == "overnight-oats"
+            assert recipe["display_name"].endswith("Overnight Oats")
+            assert recipe["ingredients"][0]["display_name"] == "Rolled Oats"
+
+
+def test_breakfast_numbers_match_the_reviewed_doc():
+    recipe = build_overnight_oats_recipe(
+        goal="heart-support", timing="breakfast", variant="a"
+    )
+    nutrition = recipe["batch"]["nutrition"]
+    # Reviewed recipe is 299 g; the engine scales it to exactly 300 g.
+    assert recipe["batch"]["weight_g"] == pytest.approx(300.0)
+    assert nutrition["calories"] == pytest.approx(418 * 300 / 299, abs=1.5)
+    assert nutrition["protein"] == pytest.approx(18, abs=1)
+    assert nutrition["fiber"] == pytest.approx(12, abs=1)
+
+
+def test_snacks_and_bedtime_are_half_portions():
+    for timing in ("morning-snack", "afternoon-snack", "bedtime"):
+        recipe = build_overnight_oats_recipe(
+            goal="skin-glow", timing=timing, variant="a"
+        )
+        assert recipe["batch"]["weight_g"] == pytest.approx(150.0)
+    for timing in ("breakfast", "lunch", "dinner"):
+        recipe = build_overnight_oats_recipe(
+            goal="skin-glow", timing=timing, variant="a"
+        )
+        assert recipe["batch"]["weight_g"] == pytest.approx(300.0)
+
+
+def test_third_smoothie_variant_wraps_to_first_oats_recipe():
+    recipe = build_overnight_oats_recipe(
+        goal="gut-health", timing="breakfast", variant="c"
+    )
+    assert recipe["variant"] == "a"
+
+
+def test_unknown_goal_or_timing_is_rejected():
+    with pytest.raises(GoalPresetRecipeInputError):
+        build_overnight_oats_recipe(goal="iron-support", timing="breakfast")
+    with pytest.raises(GoalPresetRecipeInputError):
+        build_overnight_oats_recipe(goal="skin-glow", timing="brunch")
+
+
+def test_no_health_claim_words_in_names():
+    banned = ("heart", "gut", "glow", "energy", "protein", "light",
+              "detox", "boost", "cure")
+    for goal in PUBLIC_GOALS:
+        for variant in ("a", "b"):
+            name = build_overnight_oats_recipe(
+                goal=goal, timing="breakfast", variant=variant
+            )["display_name"].lower()
+            assert not any(word in name for word in banned), name
+
+
+def _client():
+    app_module.app.config["TESTING"] = True
+    return app_module.app.test_client()
+
+
+def test_api_builds_overnight_oats_when_asked():
+    response = _client().post(
+        "/api/build-goal-preset",
+        json={"goal": "energy-stamina", "timing": "breakfast",
+              "variant": "a", "format": "overnight-oats"},
+    )
+    assert response.status_code == 200
+    recipe = response.get_json()["recipe"]
+    assert recipe["format"] == "overnight-oats"
+    assert recipe["display_name"] == "Banana Peanut Butter Overnight Oats"
+
+
+def test_api_rejects_unknown_format():
+    response = _client().post(
+        "/api/build-goal-preset",
+        json={"goal": "skin-glow", "timing": "breakfast",
+              "format": "pizza"},
+    )
+    assert response.status_code == 400
+
+
+def test_api_oats_for_goal_without_recipes_is_a_clear_400():
+    response = _client().post(
+        "/api/build-goal-preset",
+        json={"goal": "iron-support", "timing": "breakfast",
+              "format": "overnight-oats"},
+    )
+    assert response.status_code == 400
+    assert "overnight oats" in response.get_json()["message"]
+
+
+def test_result_page_has_format_switch():
+    html = open("templates/index.html", encoding="utf-8").read()
+    assert 'id="pf-result-formats"' in html
+    assert 'data-format="overnight-oats"' in html
+    assert "format: currentFormat" in html

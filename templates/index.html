@@ -7047,6 +7047,44 @@
           margin-bottom: 19px;
         }
 
+        #pf-goal-time-entry .pf-result-formats {
+          display: inline-flex;
+          gap: 4px;
+          padding: 4px;
+          margin-bottom: 14px;
+          border: 1px solid #dbe7e1;
+          border-radius: 999px;
+          background: #f6faf8;
+        }
+
+        #pf-goal-time-entry .pf-result-formats[hidden],
+        #pf-goal-time-entry #pf-result-personalize[hidden] {
+          display: none;
+        }
+
+        #pf-goal-time-entry .pf-format-tab {
+          min-height: 34px;
+          padding: 6px 16px;
+          border: 0;
+          border-radius: 999px;
+          background: transparent;
+          color: #475569;
+          font: inherit;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        #pf-goal-time-entry .pf-format-tab.is-selected {
+          background: #1f6a45;
+          color: #fff;
+        }
+
+        #pf-goal-time-entry .pf-format-tab:disabled {
+          opacity: 0.6;
+          cursor: wait;
+        }
+
         #pf-goal-time-entry.is-result-view .pf-result-heading h2 {
           margin: 0 0 6px;
           font-family: Georgia, "Times New Roman", serif;
@@ -7962,6 +8000,11 @@
                 <span id="pf-result-time-chip" class="pf-result-tag">Breakfast</span>
               </div>
 
+              <div id="pf-result-formats" class="pf-result-formats" role="group" aria-label="Recipe format" hidden>
+                <button type="button" class="pf-format-tab is-selected" data-format="smoothie" aria-pressed="true">Smoothie</button>
+                <button type="button" class="pf-format-tab" data-format="overnight-oats" aria-pressed="false">Overnight oats</button>
+              </div>
+
               <div class="pf-result-heading">
                 <h2 id="pf-result-title">Radiant Glow Smoothie</h2>
                 <p id="pf-result-summary">
@@ -8117,6 +8160,17 @@
             var selectedTime = '';
             var isBuilding = false;
             var currentVariant = 'a';
+            var currentFormat = 'smoothie';
+            var OATS_GOALS = [
+              'skin-glow', 'gut-health', 'brain-focus',
+              'heart-support', 'energy-stamina', 'muscle-health'
+            ];
+            var formatSwitch = document.getElementById('pf-result-formats');
+            var formatTabs = formatSwitch
+              ? formatSwitch.querySelectorAll('.pf-format-tab')
+              : [];
+            var personalizeResultButton =
+              document.getElementById('pf-result-personalize');
 
             function updateBuildState() {
               if (!buildButton) return;
@@ -8359,6 +8413,32 @@
                 recipe.preset_contract.personalized
               );
 
+              var isOatsRecipe = recipe.format === 'overnight-oats';
+              var formatNoun = isOatsRecipe ? 'overnight oats' : 'smoothie';
+
+              var canSwitchFormat =
+                !isCustomSmoothie &&
+                !isAccountGoalRecipe &&
+                !isPersonalizedRecipe &&
+                OATS_GOALS.indexOf(recipe.goal) !== -1;
+
+              currentFormat = isOatsRecipe ? 'overnight-oats' : 'smoothie';
+
+              if (formatSwitch) {
+                formatSwitch.hidden = !canSwitchFormat;
+                formatTabs.forEach(function(tab) {
+                  var isActive =
+                    tab.getAttribute('data-format') === currentFormat;
+                  tab.classList.toggle('is-selected', isActive);
+                  tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
+              }
+
+              // Personalization is smoothie-only for now.
+              if (personalizeResultButton) {
+                personalizeResultButton.hidden = isOatsRecipe;
+              }
+
               var shouldHideBuildAnother =
                 isAccountGoalRecipe || isPersonalizedRecipe;
 
@@ -8374,7 +8454,13 @@
                 resultSaveButton.textContent = 'Save smoothie';
               }
 
-              var goalCopy = isCustomSmoothie
+              var goalCopy = isOatsRecipe
+                ? {
+                    title: recipe.display_name || 'Overnight Oats',
+                    summary:
+                      'Stir everything together, cover, and refrigerate overnight (at least 6 hours).',
+                  }
+                : isCustomSmoothie
                 ? {
                     title: 'Custom Smoothie',
                     summary:
@@ -8418,7 +8504,7 @@
               if (resultBatchMeta) {
                 resultBatchMeta.textContent =
                   Math.round(Number(recipe.batch.weight_g)) +
-                  ' g smoothie · 1 serving';
+                  ' g ' + formatNoun + ' · 1 serving';
               }
 
               if (resultCalories && nutrition.calories != null) {
@@ -8525,11 +8611,11 @@
                 } else if (fiberText) {
                   resultWhyText.textContent =
                     fiberText +
-                    ' provide most of this smoothie’s fiber.';
+                    ' provide most of this ' + formatNoun + '’s fiber.';
                 } else if (proteinText) {
                   resultWhyText.textContent =
                     proteinText +
-                    ' provide most of this smoothie’s protein.';
+                    ' provide most of this ' + formatNoun + '’s protein.';
                 } else {
                   resultWhyText.textContent =
                     'Built from exact ingredient portions and calculated nutrition.';
@@ -8613,7 +8699,10 @@
 
               if (buildStatus && triggerButton === buildButton) {
                 buildStatus.hidden = false;
-                buildStatus.textContent = 'Building your smoothie...';
+                buildStatus.textContent =
+                  currentFormat === 'overnight-oats'
+                    ? 'Building your overnight oats...'
+                    : 'Building your smoothie...';
               }
 
               try {
@@ -8629,7 +8718,8 @@
                   : {
                       goal: selectedGoal,
                       timing: selectedTime,
-                      variant: variant
+                      variant: variant,
+                      format: currentFormat
                     };
 
                 var response = await fetch(endpoint, {
@@ -8658,6 +8748,15 @@
                   error && error.message
                     ? error.message
                     : 'Could not build smoothie.';
+
+                // A failed format switch keeps the recipe on screen as it was.
+                var shownRecipe = window.pfGoalPresetRecipe;
+                if (shownRecipe) {
+                  currentFormat =
+                    shownRecipe.format === 'overnight-oats'
+                      ? 'overnight-oats'
+                      : 'smoothie';
+                }
 
                 if (buildStatus) {
                   buildStatus.hidden = false;
@@ -8690,9 +8789,36 @@
 
             if (buildButton) {
               buildButton.addEventListener('click', function() {
+                currentFormat = 'smoothie';
                 buildPresetVariant('a', buildButton);
               });
             }
+
+            formatTabs.forEach(function(tab) {
+              tab.addEventListener('click', function() {
+                var nextFormat = tab.getAttribute('data-format') || 'smoothie';
+                var shownRecipe = window.pfGoalPresetRecipe;
+
+                if (nextFormat === currentFormat || isBuilding || !shownRecipe) {
+                  return;
+                }
+
+                // Same goal and time, new format.
+                selectedGoal = selectedGoal || shownRecipe.goal || '';
+                selectedTime = selectedTime || shownRecipe.timing || '';
+                currentFormat = nextFormat;
+
+                formatTabs.forEach(function(item) {
+                  item.disabled = true;
+                });
+
+                buildPresetVariant('a', null).finally(function() {
+                  formatTabs.forEach(function(item) {
+                    item.disabled = false;
+                  });
+                });
+              });
+            });
 
             if (buildAnotherButton) {
               buildAnotherButton.addEventListener('click', function() {
