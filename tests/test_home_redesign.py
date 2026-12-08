@@ -90,3 +90,11 @@ def test_home_assets_exist():
         "static/fonts/home/InstrumentSerif-Italic.woff",
     ):
         assert (ROOT / rel).is_file(), rel
+
+
+def test_home_nav_shows_login_and_signup_for_guests():
+    _, html = _home()
+    nav = html.split('id="h-nav-links"', 1)[1].split("</div>", 1)[0]
+    assert "Log in" in nav
+    assert "Sign up" in nav
+    assert "Log out" not in nav

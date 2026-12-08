@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
   <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=2">
   <meta name="theme-color" content="#0B1310">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
@@ -44,9 +44,11 @@
           <a class="h-navlink" href="/blog">Blog</a>
           {% if current_user.is_authenticated %}
           <a class="h-navlink" href="/recipes">My Recipes</a>
-          <a class="h-navlink" href="{{ url_for('logout') }}">Log out</a>
+          <a class="h-navlink" href="/mealplanner">Meal Planner</a>
+          <a class="h-btn h-btn--line h-btn--sm" href="{{ url_for('logout') }}">Log out</a>
           {% else %}
           <a class="h-navlink" href="{{ url_for('login') }}">Log in</a>
+          <a class="h-btn h-btn--line h-btn--sm" href="{{ url_for('register') }}">Sign up</a>
           {% endif %}
         </div>
         <button class="h-toggle" type="button" data-h-toggle aria-controls="h-nav-links" aria-expanded="false">Menu</button>
