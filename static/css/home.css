@@ -32,6 +32,8 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 .h-btn--ghost:hover{background:rgba(246,241,231,.08)}
 .h-btn--ink{background:var(--ink);color:var(--cream)!important}
 .h-btn--sm{padding:11px 18px;font-size:15px}
+.h-btn--line{border:1px solid rgba(246,241,231,.35);color:var(--cream)!important;background:transparent}
+.h-btn--line:hover{background:rgba(246,241,231,.1)}
 .h-btn--block{width:100%;justify-content:center}
 .h-btn .arr{transition:transform .25s}.h-btn:hover .arr{transform:translateX(4px)}
 
@@ -74,6 +76,20 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 .h-navlink{text-decoration:none;position:relative}
 .h-navlink::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .3s}
 .h-navlink:hover::after{transform:scaleX(1);transform-origin:left}
+.h-acct{position:relative}
+.h-acct__btn{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:5px 12px 5px 5px;border:1px solid rgba(246,241,231,.3);border-radius:999px;transition:background .25s}
+.h-acct__btn::-webkit-details-marker{display:none}
+.h-acct__btn:hover,.h-acct[open] .h-acct__btn{background:rgba(246,241,231,.1)}
+.h-acct__av{width:30px;height:30px;border-radius:50%;background:var(--hot);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.h-acct__mail{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.h-acct__car{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}
+.h-acct[open] .h-acct__car{transform:rotate(-135deg) translateY(-2px)}
+.h-acct__menu{position:absolute;right:0;top:calc(100% + 10px);min-width:240px;background:var(--cream);color:var(--ink);border-radius:18px;padding:8px;box-shadow:0 24px 50px -20px rgba(0,0,0,.5);z-index:70;animation:h-up .3s cubic-bezier(.2,.7,.2,1) both}
+.h-acct__who{padding:12px 12px 14px;margin-bottom:6px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted-2);line-height:1.5}
+.h-acct__who b{color:var(--ink);font-size:14px;word-break:break-all}
+.h-acct__menu a{display:block;text-decoration:none;padding:10px 12px;border-radius:10px;font-size:15px}
+.h-acct__menu a:hover{background:#fff}
+.h-acct__out{color:var(--hot-dk)!important}
 .h-toggle{display:none;background:none;border:1px solid rgba(246,241,231,.3);color:var(--cream);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
 
 /* hero */
@@ -307,6 +323,8 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .h-stmt p.h-stmt__text{font-size:32px}
   .h-fanbox,.h-chip,.h-hide-sm{display:none}
   .h-toggle{display:inline-block}
+  .h-acct__menu{position:static;margin-top:10px;box-shadow:none}
+  .h-acct__mail{max-width:220px}
   .h-nav__links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:18px;padding:22px;background:rgba(11,19,16,.96)}
   .h-nav__links.open{display:flex}
   .h-hz{height:auto}

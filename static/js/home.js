@@ -12,6 +12,20 @@
     });
   }
 
+  // Close the account menu on outside click or Escape
+  var acct = document.querySelector('[data-h-acct]');
+  if (acct) {
+    document.addEventListener('click', function (e) {
+      if (acct.open && !acct.contains(e.target)) acct.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && acct.open) {
+        acct.open = false;
+        acct.querySelector('summary').focus();
+      }
+    });
+  }
+
   var hasTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
   if (hasTimeline) return;
 
