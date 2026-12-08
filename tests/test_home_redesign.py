@@ -98,3 +98,11 @@ def test_home_nav_shows_login_and_signup_for_guests():
     assert "Log in" in nav
     assert "Sign up" in nav
     assert "Log out" not in nav
+
+
+def test_home_template_shows_signed_in_email():
+    tpl = (ROOT / "templates" / "home_public.html").read_text()
+    member = tpl.split("{% if current_user.is_authenticated %}", 1)[1].split("{% else %}", 1)[0]
+    assert "Signed in as" in member
+    assert "acct_email" in member
+    assert "url_for('logout')" in member
