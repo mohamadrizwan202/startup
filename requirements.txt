@@ -20,7 +20,7 @@ flask-cors==6.0.0
 mistune>=3.0.0
 stripe==15.5.0
 reportlab>=4.0.0
-idna==3.15
+idna>=3.18
 anthropic
 # Security floors for packages the anthropic library pulls in.
 httpx2>=2.12.0
