@@ -101,7 +101,7 @@ def test_home_nav_shows_login_and_signup_for_guests():
 
 
 def test_home_template_shows_signed_in_email():
-    tpl = (ROOT / "templates" / "home_public.html").read_text()
+    tpl = (ROOT / "templates" / "_site_header.html").read_text()
     member = tpl.split("{% if current_user.is_authenticated %}", 1)[1].split("{% else %}", 1)[0]
     assert "Signed in as" in member
     assert "acct_email" in member
