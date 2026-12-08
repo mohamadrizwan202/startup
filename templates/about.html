@@ -1,242 +1,163 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">  {% include "_seo_head.html" %}
-{% include "_adsense_head.html" %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=6">
+  <meta name="theme-color" content="#0B1310">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
+  {% include "_seo_head.html" %}
+  {% include "_adsense_head.html" %}
+  <!-- Microsoft Clarity -->
+<script nonce="{{ csp_nonce }}" type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xunbra1zht");
+</script>
 </head>
-<body>
-  {% include "_navbar.html" %}
+<body class="h-body">
+  <a class="h-skip" href="#main">Skip to content</a>
+  <div class="h-progress" aria-hidden="true"></div>
+  {% include "_site_header.html" %}
 
-  <main class="about-page">
-
-    <!-- Hero Section -->
-    <section class="about-hero">
-      <div class="about-hero-inner">
-        <div class="about-hero-left">
-          <h1 class="about-hero-title">About PureFyul</h1>
-          <p class="about-hero-subtitle">
-            Choose a health goal and time of day to get a suggested smoothie. Personalize ingredients and quantities, then review estimated nutrition before blending.
-          </p>
-
-          <div class="about-pills">
-            <span class="about-pill">Editable ingredient quantities</span>
-            <span class="about-pill">Estimated nutrition</span>
-            <span class="about-pill">Health goal guidance</span>
-          </div>
-
-          <div class="about-hero-buttons">
-            <a href="/app?entry=smoothie" class="about-button about-button-primary">Try it now</a>
-            <a href="{{ url_for('register') }}" class="about-button about-button-secondary">Create account</a>
-          </div>
+  <main id="main">
+    <section class="h-hero h-hero--page" aria-labelledby="a-title">
+      <div class="h-blob" aria-hidden="true" style="width:520px;height:520px;background:#FF6B3D;opacity:.26;top:-160px;right:-100px"></div>
+      <div class="h-blob" aria-hidden="true" style="width:420px;height:420px;background:#3FA36B;opacity:.28;bottom:-200px;left:-120px;animation-delay:-6s"></div>
+      <div class="h-hero__dots" aria-hidden="true"></div>
+      <div class="h-wrap h-hero__in">
+        <div class="h-hero__copy">
+          <p class="h-eyebrow h-load">About PureFyul</p>
+          <h1 class="h-h1" id="a-title">
+            <span class="h-word" style="animation-delay:.05s">A</span>
+            <span class="h-word" style="animation-delay:.1s">free</span>
+            <span class="h-word" style="animation-delay:.15s">recipe</span>
+            <span class="h-word" style="animation-delay:.2s">builder</span>
+            <span class="h-word" style="animation-delay:.25s">that</span>
+            <span class="h-word" style="animation-delay:.3s">shows</span>
+            <span class="h-word" style="animation-delay:.35s">you</span>
+            <span class="h-word serif" style="animation-delay:.48s">what's in your food.</span>
+          </h1>
+          <p class="h-hero__sub h-load" style="animation-delay:.6s">PureFyul builds smoothies, overnight oats, breakfast bowls and energy bites around a goal you choose. Every ingredient is listed in grams, and the nutrition is added up for the whole recipe.</p>
+          <ul class="a-facts h-load" style="animation-delay:.72s" aria-label="PureFyul at a glance">
+            <li><b>4</b><span>recipe types</span></li>
+            <li><b>6</b><span>goals in the builder</span></li>
+            <li><b>$0</b><span>to build recipes</span></li>
+          </ul>
         </div>
+      </div>
+    </section>
 
-        <div class="about-hero-right" aria-hidden="true">
-          <div class="about-preview">
-            <div class="about-preview-top">
-              <span class="about-dot"></span><span class="about-dot"></span><span class="about-dot"></span>
-              <div class="about-preview-pill">Preview</div>
+    <section class="a-story" aria-labelledby="a-story-title">
+      <div class="h-wrap a-story__in">
+        <div class="a-story__side rev">
+          <p class="h-eyebrow">Why we built this</p>
+          <h2 class="h-h2" id="a-story-title">Built from <span class="serif c-hotdk">a real problem.</span></h2>
+        </div>
+        <figure class="a-quote rev">
+          <blockquote>
+            <p>While working in a university dining hall, I saw students struggling with nutrition every day. Some had dietary restrictions. Some had health conditions. Most had no simple way to know what was actually in their food or whether it was right for them. PureFyul started from that observation: a free, honest tool that helps anyone understand what they are eating before they eat it.</p>
+          </blockquote>
+          <figcaption><span class="a-quote__av" aria-hidden="true">M</span><span><b>Mohammed</b><br>Founder of PureFyul</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="a-what" aria-labelledby="a-what-title">
+      <div class="h-wrap">
+        <div class="h-sechead rev">
+          <div>
+            <p class="h-eyebrow">What you get</p>
+            <h2 class="h-h2" id="a-what-title">What PureFyul <span class="serif c-hotdk">does for you.</span></h2>
+          </div>
+          <p>Pick a recipe type, a goal and a time of day. The rest is worked out for you.</p>
+        </div>
+        <div class="a-cards">
+          <article class="a-card rev-tilt">
+            <span class="a-card__n">01</span>
+            <h3>Recipes in grams</h3>
+            <p>Smoothies, overnight oats, breakfast bowls and energy bites, with every ingredient weighed out and a short method.</p>
+          </article>
+          <article class="a-card rev-tilt">
+            <span class="a-card__n">02</span>
+            <h3>Nutrition facts</h3>
+            <p>Calories, protein, carbs, fat, sugar and fiber, added up from the exact amounts in the recipe.</p>
+          </article>
+          <article class="a-card rev-tilt">
+            <span class="a-card__n">03</span>
+            <h3>Goals and times of day</h3>
+            <p>Six goals in the builder. Serving sizes follow the time you pick, from breakfast to bedtime.</p>
+          </article>
+          <article class="a-card rev-tilt">
+            <span class="a-card__n">04</span>
+            <h3>Personalize smoothies</h3>
+            <p>Add or remove supported ingredients, change the amounts, and see the nutrition update.</p>
+          </article>
+          <article class="a-card rev-tilt">
+            <span class="a-card__n">05</span>
+            <h3>Save and share</h3>
+            <p>Keep the recipes you like in your account and share them with a link you can turn off anytime.</p>
+          </article>
+          <article class="a-card a-card--dark rev-tilt">
+            <span class="a-card__n">06</span>
+            <h3>Free to start</h3>
+            <p>Building recipes is free. Pro adds saving, sharing and the weekly meal planner.</p>
+            <a class="h-btn h-btn--hot h-btn--sm" href="/app">Open the builder <span class="arr" aria-hidden="true">&rarr;</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="a-trust" aria-labelledby="a-trust-title">
+      <div class="h-wrap">
+        <div class="a-trust__box rev-clip">
+          <div class="h-blob" aria-hidden="true" style="width:360px;height:360px;background:#FF6B3D;opacity:.2;top:-120px;right:8%"></div>
+          <div class="a-trust__head">
+            <p class="h-eyebrow">Your data and our numbers</p>
+            <h2 class="h-h2" id="a-trust-title">How PureFyul <span class="serif c-hot">handles both.</span></h2>
+          </div>
+          <div class="a-trust__cols">
+            <div>
+              <h3>Data and privacy</h3>
+              <ul>
+                <li>You keep ownership of what you submit.</li>
+                <li>Accounts use your email and sign-in details to log you in.</li>
+                <li>Basic usage and device logs help keep the site running and secure.</li>
+                <li>Cookies and advertising are explained in our <a href="/privacy">Privacy Policy</a>.</li>
+              </ul>
             </div>
-
-            <div class="about-preview-search">
-              <div class="about-preview-search-icon"></div>
-              <div class="about-preview-search-text">Search ingredients…</div>
-            </div>
-
-            <div class="about-preview-grid">
-              <div class="about-preview-card">
-                <div class="about-preview-line w60"></div>
-                <div class="about-preview-line w90"></div>
-                <div class="about-preview-bars">
-                  <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-                </div>
-              </div>
-              <div class="about-preview-card">
-                <div class="about-preview-line w70"></div>
-                <div class="about-preview-line w80"></div>
-                <div class="about-preview-tags">
-                  <span class="tag"></span><span class="tag"></span><span class="tag"></span>
-                </div>
-              </div>
-            </div>
-
-            <div class="about-preview-footer">
-              <div class="about-preview-chip"></div>
-              <div class="about-preview-chip"></div>
-              <div class="about-preview-chip"></div>
+            <div>
+              <h3>Nutrition numbers</h3>
+              <ul>
+                <li>Every recipe shows its ingredients and amounts.</li>
+                <li>Values come from a food nutrition table and are estimates.</li>
+                <li>Totals are added up from the amounts shown.</li>
+                <li>Nutrition info is educational, not medical advice. Allergies can be severe, so check labels and ask a professional when you need to.</li>
+              </ul>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-<!-- What We Do Section -->
-    <section class="about-section">
-      <h2 class="about-section-title">What we do</h2>
-
-      <div class="about-grid about-grid-three about-feature-grid">
-        <div class="about-card about-feature">
-          <div class="about-feature-top">
-            <div class="about-feature-icon" aria-hidden="true">🍃</div>
-            <h3 class="about-card-title">Smoothie nutrition</h3>
-          </div>
-          <ul class="about-bullets">
-            <li>Estimated calories, protein, carbs, and fat</li>
-            <li>Estimated sugar and fiber</li>
-            <li>Ingredient quantities in each recipe</li>
-          </ul>
-        </div>
-
-        <div class="about-card about-feature">
-          <div class="about-feature-top">
-            <div class="about-feature-icon" aria-hidden="true">🥤</div>
-            <h3 class="about-card-title">Smoothie builder</h3>
-          </div>
-          <ul class="about-bullets">
-            <li>Combine multiple ingredients</li>
-            <li>See totals for the whole recipe</li>
-            <li>Adjust quantities and review updated nutrition</li>
-          </ul>
-        </div>
-
-        <div class="about-card about-feature">
-          <div class="about-feature-top">
-            <div class="about-feature-icon" aria-hidden="true">🎯</div>
-            <h3 class="about-card-title">Health goal guidance</h3>
-          </div>
-          <ul class="about-bullets">
-            <li>Choose a health goal for your smoothie</li>
-            <li>Select a time of day for a suggested recipe</li>
-            <li>Review the suggested ingredients and nutrition</li>
-          </ul>
-        </div>
-
-        <div class="about-card about-feature">
-          <div class="about-feature-top">
-            <div class="about-feature-icon" aria-hidden="true">🔄</div>
-            <h3 class="about-card-title">Personalization</h3>
-          </div>
-          <ul class="about-bullets">
-            <li>Add or remove supported ingredients</li>
-            <li>Adjust ingredient quantities to your preferences</li>
-            <li>Review updated nutrition estimates</li>
-          </ul>
+    <section class="h-cta" aria-labelledby="a-cta-title">
+      <div class="h-wrap">
+        <div class="h-cta__box rev-zoom">
+          <div class="h-cta__ring" aria-hidden="true"></div>
+          <h2 id="a-cta-title">Try it on<br><span class="serif">your next meal.</span></h2>
+          <p>Pick a goal and a time. Your recipe is three clicks away.</p>
+          <a class="h-btn h-btn--ink" href="/app">Build a recipe free <span class="arr" aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
-    </section>
-
-<!-- How It Works Section -->
-    <section class="about-section">
-      <h2 class="about-section-title">How it works</h2>
-      <p class="about-section-subtitle">Choose a health goal and time of day, review a suggested smoothie, then personalize ingredients and quantities.</p>
-      <div class="about-steps">
-        <div class="about-step">
-          <span class="about-step-number">1</span>
-          <div class="about-step-content">
-            <strong class="about-step-title">Choose your health goal</strong>
-            <p class="about-step-text">Select a health goal to start building your smoothie.</p>
-          </div>
-        </div>
-        <div class="about-step">
-          <span class="about-step-number">2</span>
-          <div class="about-step-content">
-            <strong class="about-step-title">Select a time of day</strong>
-            <p class="about-step-text">Choose when you plan to have your smoothie.</p>
-          </div>
-        </div>
-        <div class="about-step">
-          <span class="about-step-number">3</span>
-          <div class="about-step-content">
-            <strong class="about-step-title">Review your smoothie</strong>
-            <p class="about-step-text">Review suggested ingredients, quantities, and estimated nutrition.</p>
-          </div>
-        </div>
-        <div class="about-step">
-          <span class="about-step-number">4</span>
-          <div class="about-step-content">
-            <strong class="about-step-title">Personalize your smoothie</strong>
-            <p class="about-step-text">Add or remove supported ingredients and adjust quantities to suit your preferences.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Built for Trust Section -->
-<section class="about-section about-trust">
-  <h2 class="about-section-title">Built for trust</h2>
-  <p class="about-section-subtitle">Understand how PureFyul handles account information and presents smoothie nutrition estimates.</p>
-
-  <div class="about-grid about-grid-two about-trust-grid">
-    <div class="about-card about-trust-card">
-      <div class="about-trust-head">
-        <div class="about-trust-icon" aria-hidden="true">🛡️</div>
-        <div>
-          <h3 class="about-card-title">Data and privacy</h3>
-          <p class="about-trust-sub">You retain ownership of submitted content.</p>
-        </div>
-      </div>
-
-      <ul class="about-bullets about-trust-bullets">
-        <li>Accounts use email and authentication information for sign-in.</li>
-        <li>Basic usage and device logs support operation and security.</li>
-        <li>Cookies and advertising practices are explained in our Privacy Policy.</li>
-      </ul>
-    </div>
-
-    <div class="about-card about-trust-card">
-      <div class="about-trust-head">
-        <div class="about-trust-icon" aria-hidden="true">📄</div>
-        <div>
-          <h3 class="about-card-title">Nutrition transparency</h3>
-          <p class="about-trust-sub">Understand the ingredients behind your estimates.</p>
-        </div>
-      </div>
-
-      <ul class="about-bullets about-trust-bullets">
-        <li>See the ingredients and quantities in your smoothie.</li>
-        <li>Review estimated calories, protein, carbs, fat, sugar, and fiber.</li>
-        <li>Adjust ingredient amounts and review updated estimates.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="about-trust-callout" role="note">
-    <div class="about-trust-callout-icon" aria-hidden="true">ℹ️</div>
-    <p class="about-trust-callout-text">
-      Nutrition info is educational—not medical advice. Allergies can be severe, so always double-check labels and consult a professional when needed.
-    </p>
-  </div>
-</section>
-
-<!-- Founder Section -->
-    <section class="about-section" style="background:#f8fafc;padding:3rem 1.5rem;text-align:center;">
-      <div style="max-width:580px;margin:0 auto;">
-        <p style="font-size:0.8rem;font-weight:600;letter-spacing:0.08em;color:#0EA5A4;text-transform:uppercase;margin-bottom:0.75rem;">Why we built this</p>
-        <h2 style="font-size:1.6rem;font-weight:700;color:#0f172a;margin-bottom:1rem;">Built from a real problem</h2>
-        <p style="font-size:1rem;color:#475569;line-height:1.75;">While working in a university dining hall, I saw students struggling with nutrition every day. Some had dietary restrictions. Some had health conditions. Most had no simple way to know what was actually in their food or whether it was right for them. PureFyul started from that observation — a free, honest tool that helps anyone understand what they are blending before they drink it.</p>
-        <p style="font-size:0.9rem;color:#94a3b8;margin-top:1rem;">— Mohammed, founder of PureFyul</p>
-      </div>
-    </section>
-
-<!-- CTA Section -->
-    <section class="about-cta">
-      <h2 class="about-cta-title">Start building smarter smoothies</h2>
-      <a href="/app?entry=smoothie" class="about-cta-button">Get Started</a>
     </section>
   </main>
-  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
 
-  {% include "_legal_footer.html" %}
-
-
+  {% include "_site_footer.html" %}
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=3" defer></script>
   {% include "_feedback.html" %}
 </body>
 </html>

@@ -3296,7 +3296,11 @@ def api_login():
 @app.route('/about')
 def about():
     """About page route"""
-    return render_template('about.html')
+    return render_template(
+        'about.html',
+        page_title="About PureFyul: Free Recipe Builder with Nutrition Facts",
+        meta_description="PureFyul builds smoothies, overnight oats, breakfast bowls and energy bites around your goal, with every ingredient in grams and nutrition facts added up.",
+    )
 
 @app.route('/pricing')
 def pricing():

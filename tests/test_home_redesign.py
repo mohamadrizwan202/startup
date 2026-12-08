@@ -106,3 +106,18 @@ def test_home_template_shows_signed_in_email():
     assert "Signed in as" in member
     assert "acct_email" in member
     assert "url_for('logout')" in member
+
+
+def test_about_page_uses_new_design():
+    client = appmod.app.test_client()
+    resp = client.get("/about")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "About PureFyul: Free Recipe Builder with Nutrition Facts" in html
+    assert html.count("<h1") == 1
+    assert 'class="h-hdr"' in html and 'class="h-foot"' in html
+    assert "Built from" in html and "Mohammed" in html
+    for tag in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", html):
+        if "ld+json" in tag:
+            continue
+        assert "nonce=" in tag, tag
