@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
   <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=5">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=7">
   <meta name="theme-color" content="#0B1310">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
@@ -33,40 +33,7 @@
   <a class="h-skip" href="#main">Skip to content</a>
   <div class="h-progress" aria-hidden="true"></div>
 
-  <header class="h-hdr" role="banner">
-    <div class="h-wrap h-hdr__in">
-      <a class="h-logo" href="{{ url_for('index') }}" aria-label="PureFyul home">PureFyul<i aria-hidden="true"></i></a>
-      <nav class="h-nav" aria-label="Primary">
-        <div class="h-nav__links" id="h-nav-links">
-          <a class="h-navlink" href="#types">Recipe types</a>
-          <a class="h-navlink" href="/about">About</a>
-          <a class="h-navlink" href="/pricing">Pricing</a>
-          <a class="h-navlink" href="/blog">Blog</a>
-          {% if current_user.is_authenticated %}
-          {% set acct_email = current_user.email or "" %}
-          <details class="h-acct" data-h-acct>
-            <summary class="h-acct__btn" aria-label="Account menu for {{ acct_email }}">
-              <span class="h-acct__av" aria-hidden="true">{{ (acct_email[:1] or "U")|upper }}</span>
-              <span class="h-acct__mail">{{ acct_email }}</span>
-              <span class="h-acct__car" aria-hidden="true"></span>
-            </summary>
-            <div class="h-acct__menu">
-              <p class="h-acct__who">Signed in as<br><b>{{ acct_email }}</b></p>
-              <a href="/recipes">My Recipes</a>
-              <a href="/mealplanner">Meal Planner</a>
-              <a class="h-acct__out" href="{{ url_for('logout') }}">Log out</a>
-            </div>
-          </details>
-          {% else %}
-          <a class="h-navlink" href="{{ url_for('login') }}">Log in</a>
-          <a class="h-btn h-btn--line h-btn--sm" href="{{ url_for('register') }}">Sign up</a>
-          {% endif %}
-        </div>
-        <button class="h-toggle" type="button" data-h-toggle aria-controls="h-nav-links" aria-expanded="false">Menu</button>
-        <a class="h-btn h-btn--hot h-btn--sm h-hide-sm" href="/app">Build a recipe</a>
-      </nav>
-    </div>
-  </header>
+  {% include "_site_header.html" %}
 
   <main id="main">
     <section class="h-hero" aria-labelledby="h-hero-title">
@@ -383,27 +350,7 @@
     </section>
   </main>
 
-  <footer class="h-foot" role="contentinfo">
-    <div class="h-wrap h-foot__in">
-      <div class="h-foot__brand">
-        <div class="h-foot__logo">PureFyul<span>.</span></div>
-        <p>A free recipe builder for smoothies, overnight oats, breakfast bowls and energy bites. Educational only, not medical advice.</p>
-      </div>
-      <nav aria-label="Footer">
-        <a class="h-navlink" href="/app">Recipe builder</a>
-        <a class="h-navlink" href="/pricing">Pricing</a>
-        <a class="h-navlink" href="/mealplanner">Meal planner</a>
-        <a class="h-navlink" href="/ingredients">Ingredients</a>
-        <a class="h-navlink" href="/blog">Blog</a>
-        <a class="h-navlink" href="/about">About</a>
-        <a class="h-navlink" href="{{ url_for('contact') }}">Contact</a>
-        <a class="h-navlink" href="/register">Sign up</a>
-        <a class="h-navlink" href="/privacy">Privacy</a>
-        <a class="h-navlink" href="/terms">Terms</a>
-      </nav>
-    </div>
-    <div class="h-wrap h-foot__copy">&copy; 2026 PureFyul</div>
-  </footer>
+  {% include "_site_footer.html" %}
 
   <script src="{{ url_for('static', filename='js/home.js') }}?v=3" defer></script>
   {% include "_feedback.html" %}
