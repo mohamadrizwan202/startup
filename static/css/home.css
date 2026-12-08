@@ -11,7 +11,8 @@ html{scroll-behavior:smooth}
 body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 .h-body a{color:inherit}
 .h-body img{max-width:100%}
-.h-body h1,.h-body h2,.h-body h3,.h-body p,.h-body ol,.h-body ul{margin:0}
+:where(.h-body) :where(h1,h2,h3,p,ol,ul){margin:0}
+#main{overflow-x:clip}
 .h-skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--hot);color:var(--ink);padding:10px 14px;border-radius:8px}
 .h-skip:focus{left:8px}
 .h-body :focus-visible{outline:2px solid var(--hot);outline-offset:3px}
@@ -325,7 +326,7 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .h-toggle{display:inline-block}
   .h-acct__menu{position:static;margin-top:10px;box-shadow:none}
   .h-acct__mail{max-width:220px}
-  .h-nav__links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:18px;padding:22px;background:rgba(11,19,16,.96)}
+  .h-nav__links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:18px;padding:22px 22px 28px;background:var(--ink);border-bottom:1px solid rgba(246,241,231,.12)}
   .h-nav__links.open{display:flex}
   .h-hz{height:auto}
   .h-hz__pin{position:static;height:auto;padding:90px 0}
@@ -350,4 +351,60 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .h-hz,.h-stmt{height:auto}
   .h-hz__pin,.h-stmt__pin{position:static;height:auto;padding:90px 0}
   .h-hz__track{flex-wrap:wrap;width:auto;padding:0 40px}
+}
+
+/* ---------- responsive pass ---------- */
+@media (max-width:1180px){
+  .h-chip{display:none}
+  .h-fanbox{flex-basis:340px;zoom:.82}
+}
+@media (min-width:600px) and (max-width:900px){
+  .h-h1{font-size:60px}
+  .h-h2,.h-nut .h-h2,.h-share .h-h2,.h-faq .h-h2{font-size:50px}
+  .h-stmt p.h-stmt__text{font-size:40px}
+  .h-hero__in{padding-top:130px}
+  .h-grid,.h-guides__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .h-plan{flex-basis:300px}
+}
+@media (max-width:900px){
+  /* phones and tablets: entrance motion only, no fade-out while reading */
+  .rev,.h-step{animation-name:h-in!important;animation-range:entry 0% cover 30%!important;animation-timeline:view()!important}
+  .h-hero__sub{margin-top:28px}
+  .h-hero__ctas{margin-top:30px}
+  .h-sechead{margin-bottom:34px}
+  .h-sechead > p{max-width:none}
+  .h-share__art{height:340px}
+  .h-sharecard{inset:0 20px 50px 0;padding:28px}
+  .h-sharecard__name{font-size:32px}
+  .h-faq__in,.h-how__in{gap:30px}
+  .h-faq summary{font-size:18px}
+}
+@media (max-width:599px){
+  .h-grid,.h-guides__grid{grid-template-columns:1fr}
+  .h-panel{padding:22px}
+  .h-panel__stats{gap:8px}
+  .h-panel__stats div{padding:12px 10px}
+  .h-panel__stats b{font-size:30px}
+  .h-panel__stats b em{font-size:15px}
+  .h-goal{min-height:0;gap:22px;padding:24px}
+  .h-goal__name{font-size:26px}
+  .h-plan{padding:30px}
+  .h-plan__price{font-size:54px}
+  .h-hero__ctas .h-btn{flex:1 1 auto;justify-content:center}
+  .h-foot nav{gap:16px 22px}
+}
+@media (max-width:380px){
+  .h-h1{font-size:40px}
+  .h-h2,.h-nut .h-h2,.h-share .h-h2,.h-faq .h-h2{font-size:34px}
+  .h-cta h2{font-size:44px}
+}
+@media (min-width:600px) and (max-width:900px){
+  .h-hero__in{flex-wrap:wrap;padding-bottom:110px}
+  .h-fanbox{display:block;flex:0 0 420px;height:440px;margin:0 auto;zoom:.85}
+}
+@media (max-width:900px){
+  .h-hero{align-items:flex-start}
+  .h-hero__in{padding-top:120px}
+  .h-scrollhint{display:none}
+  .h-hdr:has(.h-nav__links.open){background:var(--ink);border-color:rgba(246,241,231,.12)}
 }
