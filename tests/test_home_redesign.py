@@ -1,0 +1,92 @@
+import json
+import os
+import re
+import tempfile
+from pathlib import Path
+
+
+for key in (
+    "DATABASE_URL",
+    "DATABASE_URL_RUNTIME",
+    "DATABASE_URL_MIGRATE",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_PUBLISHABLE_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "STRIPE_PRO_MONTHLY_PRICE_ID",
+    "REDIS_URL",
+    "RENDER",
+):
+    os.environ[key] = ""
+
+os.environ["ANTHROPIC_API_KEY"] = "test-only"
+os.environ["DB_USE_RUNTIME_ROLE"] = "0"
+os.environ["RUN_SCHEMA"] = "0"
+os.environ["PF_DISABLE_RATELIMIT"] = "1"
+os.environ["ENABLE_INTERNAL_ROUTES"] = "0"
+os.environ["SECRET_KEY"] = "purefyul-home-tests-only"
+os.environ["ENVIRONMENT"] = "test"
+os.environ["FLASK_DEBUG"] = "0"
+
+import db  # noqa: E402
+
+_TEST_TMPDIR = tempfile.TemporaryDirectory()
+db.DB_PATH = Path(_TEST_TMPDIR.name) / "home_test.sqlite3"
+db.USE_POSTGRES = False
+
+import startup_recovered as appmod  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _home():
+    client = appmod.app.test_client()
+    resp = client.get("/")
+    assert resp.status_code == 200
+    return resp, resp.get_data(as_text=True)
+
+
+def test_home_renders_new_design_and_seo():
+    resp, html = _home()
+    assert "Free Recipe Builder: Smoothies, Oats, Bowls &amp; Bites | PureFyul" in html
+    assert html.count("<h1") == 1
+    for phrase in ("Smoothies,", "overnight", "energy", "built around your goal."):
+        assert phrase in html
+    assert 'href="/app"' in html
+    assert 'id="types"' in html and 'id="how"' in html and 'id="faq"' in html
+
+
+def test_home_faq_jsonld_matches_visible_faq():
+    _, html = _home()
+    blocks = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
+    faq = [json.loads(b) for b in blocks if '"FAQPage"' in b]
+    assert faq, "FAQPage JSON-LD missing"
+    data = faq[0]
+    names = [q["name"] for q in data["mainEntity"]]
+    assert len(names) == 6
+    for name in names:
+        assert f"<summary>{name}</summary>" in html
+
+
+def test_home_inline_scripts_have_nonce():
+    _, html = _home()
+    for tag in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", html):
+        assert "nonce=" in tag, tag
+
+
+def test_home_no_text_lost_to_dict_method_names():
+    _, html = _home()
+    assert "Stir everything together tonight" in html
+    assert "Oat milk 120 g" in html
+    assert "built-in method" not in html
+
+
+def test_home_assets_exist():
+    for rel in (
+        "static/css/home.css",
+        "static/js/home.js",
+        "static/fonts/home/Inter-Regular.woff",
+        "static/fonts/home/Inter-SemiBold.woff",
+        "static/fonts/home/Inter-Bold.woff",
+        "static/fonts/home/InstrumentSerif-Italic.woff",
+    ):
+        assert (ROOT / rel).is_file(), rel

@@ -2,587 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=1">
+  <meta name="theme-color" content="#0B1310">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #0f172a; }
-    .hp-container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
-    .hp-hero { background: #0EA5A4; padding: 5rem 1.5rem 6rem; text-align: center; position: relative; overflow: hidden; }
-    .hp-hero::before { content: ""; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; background: rgba(255,255,255,0.06); border-radius: 50%; }
-    .hp-hero::after { content: ""; position: absolute; bottom: -100px; left: -60px; width: 400px; height: 400px; background: rgba(255,255,255,0.04); border-radius: 50%; }
-    .hp-hero-inner { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
-    .hp-eyebrow { display: inline-block; background: rgba(255,255,255,0.18); color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 100px; margin-bottom: 1.5rem; }
-    .hp-h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 800; color: #fff; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1.25rem; }
-    .hp-lead { font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255,255,255,0.82); line-height: 1.7; max-width: 580px; margin: 0 auto 2.5rem; }
-    .hp-cta-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-    .hp-btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0.85rem 2rem; background: #fff; color: #0EA5A4; border: none; border-radius: 100px; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; box-shadow: 0 4px 20px rgba(0,0,0,0.15); transition: transform 0.15s, box-shadow 0.15s; }
-    .hp-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
-    .hp-btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0.85rem 2rem; background: rgba(255,255,255,0.15); color: #fff; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 100px; font-size: 1rem; font-weight: 600; font-family: inherit; cursor: pointer; text-decoration: none; transition: background 0.15s; }
-    .hp-btn-ghost:hover { background: rgba(255,255,255,0.25); }
-    .hp-chips { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
-    .hp-chip { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); font-size: 0.8rem; font-weight: 500; padding: 0.3rem 0.85rem; border-radius: 100px; border: 1px solid rgba(255,255,255,0.25); }
-    .hp-section { padding: 5rem 1.5rem; }
-    .hp-section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #0EA5A4; margin-bottom: 0.5rem; text-align: center; }
-    .hp-section-title { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; color: #0f172a; letter-spacing: -0.02em; text-align: center; margin-bottom: 0.75rem; }
-    .hp-section-sub { font-size: 0.95rem; color: #64748b; text-align: center; max-width: 520px; margin: 0 auto 3.5rem; line-height: 1.7; }
-    .hp-problem { background: #fff; }
-    .hp-problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
-    .hp-problem-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.75rem; }
-    .hp-problem-icon { width: 44px; height: 44px; background: #0EA5A4; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 1rem; }
-    .hp-problem-card h3 { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
-    .hp-problem-card p { font-size: 0.875rem; color: #64748b; line-height: 1.65; }
-    /* Real-product walkthrough */
-    .hp-how {
-      overflow: hidden;
-      background: #f8fafc;
-    }
-
-    .hp-walkthrough {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .hp-walkthrough-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .hp-walkthrough-tab {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      min-height: 76px;
-      padding: 0.9rem 1rem;
-      border: 1px solid #dbe4e9;
-      border-radius: 14px;
-      background: #fff;
-      color: #475569;
-      font-family: inherit;
-      text-align: left;
-      cursor: pointer;
-      transition:
-        transform 0.15s,
-        border-color 0.15s,
-        background 0.15s,
-        box-shadow 0.15s;
-    }
-
-    .hp-walkthrough-tab:hover {
-      transform: translateY(-1px);
-      border-color: rgba(14, 165, 164, 0.55);
-    }
-
-    .hp-walkthrough-tab[aria-selected="true"] {
-      border-color: #0EA5A4;
-      background: #ecfdfb;
-      color: #0f172a;
-      box-shadow: 0 8px 24px rgba(14, 165, 164, 0.12);
-    }
-
-    .hp-walkthrough-tab-number {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #e2e8f0;
-      color: #475569;
-      font-size: 0.76rem;
-      font-weight: 800;
-    }
-
-    .hp-walkthrough-tab[aria-selected="true"]
-    .hp-walkthrough-tab-number {
-      background: #0EA5A4;
-      color: #fff;
-    }
-
-    .hp-walkthrough-tab-copy {
-      min-width: 0;
-    }
-
-    .hp-walkthrough-tab-title {
-      display: block;
-      margin-bottom: 0.18rem;
-      color: inherit;
-      font-size: 0.9rem;
-      font-weight: 750;
-    }
-
-    .hp-walkthrough-tab-subtitle {
-      display: block;
-      color: #64748b;
-      font-size: 0.72rem;
-      line-height: 1.35;
-    }
-
-    .hp-walkthrough-panel {
-      display: none;
-      grid-template-columns:
-        minmax(230px, 0.36fr)
-        minmax(0, 0.64fr);
-      gap: clamp(2rem, 5vw, 4.5rem);
-      align-items: center;
-      padding: clamp(1.5rem, 4vw, 3rem);
-      border: 1px solid #dfe8ec;
-      border-radius: 24px;
-      background: #fff;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
-    }
-
-    .hp-walkthrough-panel.is-active {
-      display: grid;
-    }
-
-    .hp-walkthrough-panel-copy {
-      max-width: 350px;
-    }
-
-    .hp-walkthrough-step-label {
-      display: inline-flex;
-      align-items: center;
-      min-height: 28px;
-      margin-bottom: 0.9rem;
-      padding: 0.3rem 0.75rem;
-      border-radius: 100px;
-      background: #ecfdfb;
-      color: #0d9488;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .hp-walkthrough-panel h3 {
-      margin: 0 0 0.8rem;
-      color: #0f172a;
-      font-size: clamp(1.5rem, 3vw, 2rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.12;
-    }
-
-    .hp-walkthrough-panel p {
-      margin: 0;
-      color: #64748b;
-      font-size: 0.95rem;
-      line-height: 1.7;
-    }
-
-    .hp-walkthrough-benefit {
-      margin-top: 1.2rem;
-      padding-top: 1.2rem;
-      border-top: 1px solid #e2e8f0;
-      color: #334155;
-      font-size: 0.86rem;
-      font-weight: 650;
-      line-height: 1.55;
-    }
-
-    .hp-walkthrough-image-frame {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-      padding: 0.75rem;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      background: #f8fafc;
-      overflow: hidden;
-    }
-
-    .hp-walkthrough-image-frame picture {
-      display: block;
-      width: 100%;
-      min-width: 0;
-    }
-
-    .hp-walkthrough-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 620px;
-      object-fit: contain;
-      object-position: center top;
-      border-radius: 10px;
-    }
-
-    .hp-walkthrough-actions {
-      display: flex;
-      justify-content: center;
-      margin-top: 1.75rem;
-    }
-
-    .hp-walkthrough-cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 0.8rem 1.6rem;
-      border-radius: 100px;
-      background: #0EA5A4;
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 750;
-      text-decoration: none;
-      box-shadow: 0 10px 24px rgba(14, 165, 164, 0.2);
-      transition:
-        transform 0.15s,
-        background 0.15s,
-        box-shadow 0.15s;
-    }
-
-    .hp-walkthrough-cta:hover {
-      transform: translateY(-2px);
-      background: #0d9488;
-      box-shadow: 0 14px 30px rgba(14, 165, 164, 0.25);
-    }
-
-    @media (max-width: 800px) {
-      .hp-walkthrough-tabs {
-        grid-template-columns: 1fr;
-      }
-
-      .hp-walkthrough-tab {
-        min-height: 64px;
-      }
-
-      .hp-walkthrough-panel {
-        grid-template-columns: 1fr;
-        gap: 1.75rem;
-      }
-
-      .hp-walkthrough-panel-copy {
-        max-width: 620px;
-        margin: 0 auto;
-        text-align: center;
-      }
-
-      .hp-walkthrough-image {
-        max-height: none;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .hp-walkthrough-panel {
-        padding: 1.1rem;
-        border-radius: 18px;
-      }
-
-      .hp-walkthrough-image-frame {
-        padding: 0.4rem;
-        border-radius: 14px;
-      }
-
-      .hp-walkthrough-tab-subtitle {
-        display: none;
-      }
-    }
-    /* Real PureFyul share-result showcase */
-    .hp-share-showcase {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(
-          circle at 82% 22%,
-          rgba(14, 165, 164, 0.12),
-          transparent 32%
-        ),
-        #f5faf9;
-    }
-
-    .hp-share-shell {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 0 1.5rem;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-items: center;
-      gap: clamp(3rem, 7vw, 6rem);
-    }
-
-    .hp-share-copy {
-      max-width: 650px;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .hp-share-showcase .hp-share-details {
-      justify-content: center;
-    }
-
-    .hp-share-label {
-      margin: 0 0 0.8rem;
-      color: #0d9488;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
-    }
-
-    .hp-share-title {
-      margin: 0 0 1.15rem;
-      color: #0f172a;
-      font-size: clamp(2rem, 4.4vw, 3.15rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.06;
-    }
-
-    .hp-share-description {
-      margin: 0;
-      max-width: 470px;
-      color: #475569;
-      font-size: 1rem;
-      line-height: 1.75;
-    }
-
-    .hp-share-details {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      margin: 1.5rem 0 1.8rem;
-    }
-
-    .hp-share-detail {
-      padding: 0.45rem 0.75rem;
-      border: 1px solid rgba(14, 165, 164, 0.2);
-      border-radius: 100px;
-      background: rgba(255, 255, 255, 0.78);
-      color: #0f766e;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .hp-share-cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 0.8rem 1.55rem;
-      border-radius: 100px;
-      background: #0EA5A4;
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 750;
-      text-decoration: none;
-      box-shadow: 0 10px 24px rgba(14, 165, 164, 0.2);
-      transition:
-        transform 0.15s,
-        box-shadow 0.15s,
-        background 0.15s;
-    }
-
-    .hp-share-cta:hover {
-      transform: translateY(-2px);
-      background: #0d9488;
-      box-shadow: 0 14px 30px rgba(14, 165, 164, 0.25);
-    }
-
-    .hp-share-note {
-      margin: 0.75rem 0 0;
-      color: #64748b;
-      font-size: 0.78rem;
-      line-height: 1.5;
-    }
-
-    .hp-share-visual {
-      position: relative;
-      width: min(100%, 430px);
-      margin: 0 auto;
-      isolation: isolate;
-    }
-
-    .hp-share-visual::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 4% -7% 1%;
-      border: 1px solid rgba(14, 165, 164, 0.14);
-      border-radius: 32px;
-      background: rgba(255, 255, 255, 0.58);
-      transform: rotate(3deg);
-    }
-
-    .hp-share-card-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      border-radius: 24px;
-      box-shadow:
-        0 32px 70px rgba(15, 23, 42, 0.16),
-        0 8px 22px rgba(15, 23, 42, 0.08);
-    }
-
-    @media (max-width: 900px) {
-      .hp-share-shell {
-        grid-template-columns: 1fr;
-        gap: 3rem;
-      }
-
-      .hp-share-copy {
-        max-width: 650px;
-        text-align: center;
-        margin: 0 auto;
-      }
-
-      .hp-share-description {
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      .hp-share-details {
-        justify-content: center;
-      }
-
-      .hp-share-visual {
-        width: min(100%, 390px);
-      }
-    }
-
-    @media (max-width: 600px) {
-      .hp-share-showcase {
-        padding-top: 4rem;
-        padding-bottom: 4rem;
-      }
-
-      .hp-share-shell {
-        padding: 0;
-        gap: 2.4rem;
-      }
-
-      .hp-share-title {
-        font-size: clamp(1.85rem, 10vw, 2.45rem);
-      }
-
-      .hp-share-description {
-        font-size: 0.94rem;
-      }
-
-      .hp-share-detail {
-        font-size: 0.72rem;
-      }
-
-      .hp-share-visual {
-        width: min(100%, 330px);
-      }
-
-      .hp-share-card-image {
-        border-radius: 20px;
-      }
-    }
-
-    .hp-features { background: #fff; }
-    .hp-features-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; }
-    .hp-feature-card { border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.75rem; transition: border-color 0.15s, box-shadow 0.15s; }
-    .hp-feature-card:hover { border-color: #0EA5A4; box-shadow: 0 4px 20px rgba(14,165,164,0.1); }
-    .hp-feature-emoji { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
-    .hp-feature-card h3 { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
-    .hp-feature-card p { font-size: 0.875rem; color: #64748b; line-height: 1.65; }
-    .hp-scale-items { margin-top: 2rem; }
-    .hp-scale-item { display: flex; gap: 18px; align-items: flex-start; background: #F0FDFA; border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
-    .hp-scale-item:last-child { margin-bottom: 0; }
-    .hp-scale-icon { flex-shrink: 0; width: 44px; height: 44px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-    .hp-scale-body { min-width: 0; }
-    .hp-scale-eyebrow { font-size: 0.75rem; color: #0d9488; font-weight: 600; margin: 0 0 4px; }
-    .hp-scale-item h3 { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 0 0 6px; }
-    .hp-scale-item p { font-size: 0.9rem; color: #475569; line-height: 1.6; margin: 0; }
-    .hp-gap { background: #0EA5A4; padding: 5rem 1.5rem; }
-    .hp-gap-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
-    .hp-gap .hp-section-label { color: rgba(255,255,255,0.7); text-align: left; }
-    .hp-gap .hp-section-title { color: #fff; text-align: left; margin-bottom: 1rem; }
-    .hp-gap p { color: rgba(255,255,255,0.82); font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.85rem; }
-    .hp-gap-btn { display: inline-flex; align-items: center; padding: 0.85rem 2rem; background: #fff; color: #0EA5A4; border: none; border-radius: 100px; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; margin-top: 1rem; }
-    .hp-compare { background: rgba(255,255,255,0.95); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,0.15); }
-    .hp-compare-heading { font-size: 1.125rem; font-weight: 800; color: #0f172a; margin: 0; padding: 1.25rem; }
-    .hp-compare-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 0.75rem; padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.875rem; align-items: center; }
-    .hp-compare-row:last-child { border-bottom: none; }
-    .hp-compare-row.hdr { background: #f8fafc; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; }
-    .hp-compare-row.hdr .pf { color: #0EA5A4; }
-    .hp-compare-row.hdr .other { color: #94a3b8; }
-    .hp-feat { color: #64748b; }
-    .hp-compare .hp-ck { color: #0f766e; font-weight: 700; }
-    .hp-xx { color: #cbd5e1; }
-    .hp-cta { background: #0f172a; padding: 5rem 1.5rem; text-align: center; }
-    .hp-cta .hp-section-label { color: rgba(255,255,255,0.5); }
-    .hp-cta h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; margin-bottom: 1rem; }
-    .hp-cta p { color: rgba(255,255,255,0.65); font-size: 1rem; margin-bottom: 2.5rem; }
-    .hp-cta-btn { display: inline-flex; align-items: center; padding: 0.85rem 2rem; background: #0EA5A4; color: #fff; border: none; border-radius: 100px; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; margin: 0 0.5rem; }
-    .hp-cta-btn-ghost { display: inline-flex; align-items: center; padding: 0.85rem 2rem; background: rgba(255,255,255,0.1); color: #fff; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 100px; font-size: 1rem; font-weight: 600; text-decoration: none; margin: 0 0.5rem; }
-    footer { background: #0f172a; border-top: 1px solid rgba(255,255,255,0.08); padding: 3rem 1.5rem; }
-    .hp-footer-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; }
-    .hp-footer-logo { font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; }
-    .hp-footer-about { font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
-    .hp-footer-col h5 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); margin-bottom: 0.85rem; }
-    .hp-footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
-    .hp-footer-col a { font-size: 0.875rem; color: rgba(255,255,255,0.65); text-decoration: none; }
-    .hp-footer-col a:hover { color: #fff; }
-    .hp-footer-bottom { max-width: 1100px; margin: 2rem auto 0; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; font-size: 0.8rem; color: rgba(255,255,255,0.35); }
-    @media (max-width: 900px) {
-      .hp-problem-grid, .hp-features-grid { grid-template-columns: 1fr 1fr; }
-      .hp-gap-inner { grid-template-columns: 1fr; gap: 2rem; }
-      .hp-footer-inner { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 600px) {
-      .hp-hero { padding: 3.5rem 1.25rem 5rem; }
-      .hp-problem-grid, .hp-features-grid { grid-template-columns: 1fr; }
-      .hp-footer-inner { grid-template-columns: 1fr; }
-      .hp-footer-bottom { flex-direction: column; gap: 0.5rem; }
-    }
-
-    /* Public homepage: links to existing published guides */
-    .hp-explore { background: #f8fafc; }
-    .hp-explore-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.5rem;
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-    .hp-explore-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 1.75rem;
-    }
-    .hp-explore-card h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 1rem;
-    }
-    .hp-explore-card ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: 0.75rem;
-    }
-    .hp-explore-card a {
-      color: #0f766e;
-      font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      line-height: 1.5;
-    }
-    .hp-explore-card a:hover,
-    .hp-explore-card a:focus-visible {
-      color: #115e59;
-    }
-    @media (max-width: 700px) {
-      .hp-explore-grid { grid-template-columns: 1fr; }
-    }
-  </style>
-
 <!-- Microsoft Clarity -->
 <script nonce="{{ csp_nonce }}" type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -591,534 +17,382 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "xunbra1zht");
 </script>
-
+{%- set faqs = [
+  {"q": "Is PureFyul free?", "a": "Yes. Building recipes of every type, for every goal and time, is free. Pro adds saving, sharing and the weekly meal planner for $7.99 a month, and you can cancel anytime."},
+  {"q": "What can I make with PureFyul?", "a": "Smoothies, overnight oats, breakfast bowls and energy bites. Each type has recipes for six goals and is sized for breakfast, lunch, a snack or bedtime."},
+  {"q": "Where do the nutrition numbers come from?", "a": "Each ingredient is weighed in grams and its values come from a food nutrition table. The recipe adds them up, so the totals follow the exact amounts shown."},
+  {"q": "Do the recipes have added sugar?", "a": "No. The presets use no added sugar or syrups. Energy bites get their sweetness from dates and dried fruit."},
+  {"q": "Do I need an account?", "a": "No. You can open the builder and make recipes without signing up."},
+  {"q": "Is this medical advice?", "a": "No. PureFyul gives meal ideas and nutrition estimates for education. For a medical condition, talk to your doctor or a registered dietitian."}
+] -%}
+{%- set faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []} -%}
+{%- for f in faqs -%}{%- set _ = faq_ld["mainEntity"].append({"@type": "Question", "name": f.q, "acceptedAnswer": {"@type": "Answer", "text": f.a}}) -%}{%- endfor %}
+  <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ faq_ld|tojson }}</script>
 </head>
-<body>
-  {% include "_navbar.html" %}
+<body class="h-body">
+  <a class="h-skip" href="#main">Skip to content</a>
+  <div class="h-progress" aria-hidden="true"></div>
 
-  <section class="hp-hero">
-    <div class="hp-hero-inner">
-      <span class="hp-eyebrow">Smoothie Nutrition by Health Goal</span>
-      <h1 class="hp-h1">Not Just a Smoothie Calculator. Build Around Your Health Goals.</h1>
-      <p class="hp-lead">Choose a health goal and time of day, start with a suggested smoothie, then personalize ingredients and exact quantities. Review estimated nutrition before blending.</p>
-      <div class="hp-cta-row">
-        <a href="/app" class="hp-btn-primary">Try PureFyul Free</a>
-        <a href="#how-it-works" class="hp-btn-ghost">How it works</a>
+  <header class="h-hdr" role="banner">
+    <div class="h-wrap h-hdr__in">
+      <a class="h-logo" href="{{ url_for('index') }}" aria-label="PureFyul home">PureFyul<i aria-hidden="true"></i></a>
+      <nav class="h-nav" aria-label="Primary">
+        <div class="h-nav__links" id="h-nav-links">
+          <a class="h-navlink" href="#types">Recipe types</a>
+          <a class="h-navlink" href="/about">About</a>
+          <a class="h-navlink" href="/pricing">Pricing</a>
+          <a class="h-navlink" href="/blog">Blog</a>
+          {% if current_user.is_authenticated %}
+          <a class="h-navlink" href="/recipes">My Recipes</a>
+          <a class="h-navlink" href="{{ url_for('logout') }}">Log out</a>
+          {% else %}
+          <a class="h-navlink" href="{{ url_for('login') }}">Log in</a>
+          {% endif %}
+        </div>
+        <button class="h-toggle" type="button" data-h-toggle aria-controls="h-nav-links" aria-expanded="false">Menu</button>
+        <a class="h-btn h-btn--hot h-btn--sm h-hide-sm" href="/app">Build a recipe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="h-hero" aria-labelledby="h-hero-title">
+      <div class="h-blob" aria-hidden="true" style="width:520px;height:520px;background:#FF6B3D;opacity:.28;top:-120px;right:-80px"></div>
+      <div class="h-blob" aria-hidden="true" style="width:460px;height:460px;background:#3FA36B;opacity:.3;bottom:-160px;left:-120px;animation-delay:-6s"></div>
+      <div class="h-hero__dots" aria-hidden="true"></div>
+
+      <span class="h-chip" aria-hidden="true" style="top:15%;left:58%;--py:-260px">Rolled oats <b>50 g</b></span>
+      <span class="h-chip" aria-hidden="true" style="bottom:9%;left:60%;--py:-420px">Blueberries <b>60 g</b></span>
+      <span class="h-chip" aria-hidden="true" style="top:14%;right:5%;--py:-160px">Chia seeds <b>20 g</b></span>
+      <span class="h-chip" aria-hidden="true" style="bottom:12%;right:8%;--py:-340px">Peanut butter <b>11 g</b></span>
+      <span class="h-chip" aria-hidden="true" style="top:46%;right:2%;--py:-220px">Mango <b>150 g</b></span>
+      <span class="h-chip" aria-hidden="true" style="top:80%;right:30%;--py:-300px">Kefir <b>150 g</b></span>
+
+      <div class="h-wrap h-hero__in">
+        <div class="h-hero__copy">
+          <p class="h-eyebrow h-load">Goal-based recipe builder</p>
+          <h1 class="h-h1" id="h-hero-title">
+            <span class="h-word" style="animation-delay:.05s">Smoothies,</span>
+            <span class="h-word" style="animation-delay:.12s">overnight</span>
+            <span class="h-word" style="animation-delay:.19s">oats,</span>
+            <span class="h-word" style="animation-delay:.26s">bowls</span>
+            <span class="h-word" style="animation-delay:.33s">and</span>
+            <span class="h-word" style="animation-delay:.4s">energy</span>
+            <span class="h-word" style="animation-delay:.47s">bites,</span>
+            <span class="h-word serif" style="animation-delay:.6s">built around your goal.</span>
+          </h1>
+          <p class="h-hero__sub h-load" style="animation-delay:.7s">Choose a goal and a time of day, and get a recipe in grams with its nutrition facts worked out from food nutrition data. It's free and takes three clicks.</p>
+          <div class="h-hero__ctas h-load" style="animation-delay:.82s">
+            <a class="h-btn h-btn--hot" href="/app">Build a recipe free <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="h-btn h-btn--ghost" href="#how">See how it works</a>
+          </div>
+          <p class="h-hero__note h-load" style="animation-delay:.9s">No card needed &middot; No added sugar in any preset</p>
+        </div>
+
+        <div class="h-fanbox h-load" aria-hidden="true" style="animation-delay:.35s">
+          {% set fan = [
+            {"type": "SMOOTHIE", "goal": "Skin Glow", "name": "Mango Carrot Ginger Smoothie", "kcal": 182, "p": "3 g", "f": "7 g", "items": "Mango 150 g · Orange 148 g · Carrot 44 g", "bg": "bg-peach", "r0": "-14deg", "fx": "-140px", "fy": "60px", "fr": "-28deg"},
+            {"type": "ENERGY BITES", "goal": "Energy & Stamina", "name": "Peanut Butter Oat Bites", "kcal": 186, "p": "7 g", "f": "5 g", "items": "Oats 18 g · Dates 13 g · Peanut butter 11 g", "bg": "bg-coral", "r0": "-5deg", "fx": "-40px", "fy": "120px", "fr": "-12deg"},
+            {"type": "BREAKFAST BOWL", "goal": "Gut Health", "name": "Kefir Raspberry Chia Bowl", "kcal": 362, "p": "17 g", "f": "15 g", "items": "Kefir 150 g · Raspberries 60 g · Chia 20 g", "bg": "bg-mint", "r0": "4deg", "fx": "60px", "fy": "140px", "fr": "12deg"},
+            {"type": "OVERNIGHT OATS", "goal": "Heart Support", "name": "Blueberry Flax Overnight Oats", "kcal": 419, "p": "18 g", "f": "12 g", "items": "Oat milk 120 g · Blueberries 60 g · Oats 50 g", "bg": "bg-cream", "r0": "10deg", "fx": "160px", "fy": "60px", "fr": "26deg"}
+          ] %}
+          {% for c in fan %}
+          <div class="h-fan" style="--r0:{{ c.r0 }};--fx:{{ c.fx }};--fy:{{ c.fy }};--fr:{{ c.fr }};z-index:{{ loop.index }}">
+            <div class="h-fan__card {{ c.bg }}">
+              <div class="h-fan__top"><span>{{ c.type }}</span><span>{{ c.goal }}</span></div>
+              <h3>{{ c.name }}</h3>
+              <div class="h-stats">
+                <div><b>{{ c.kcal }}</b><small>kcal</small></div>
+                <div><b>{{ c.p }}</b><small>protein</small></div>
+                <div><b>{{ c.f }}</b><small>fiber</small></div>
+              </div>
+              <p>{{ c['items'] }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
       </div>
-      <div class="hp-chips">
-        <span class="hp-chip">Editable ingredient quantities</span>
-        <span class="hp-chip">22 health goals</span>
-        <span class="hp-chip">Estimated nutrition</span>
+      <div class="h-scrollhint" aria-hidden="true">SCROLL</div>
+    </section>
+
+    {% set goal_names = ["Skin Glow", "Gut Health", "Brain Focus", "Heart Support", "Energy & Stamina", "Muscle Health"] %}
+    <div class="h-mq-row" aria-hidden="true">
+      <div class="h-mq">
+        {% for _ in range(4) %}{% for g in goal_names %}<span>{{ g }}</span>{% endfor %}{% endfor %}
       </div>
     </div>
-  </section>
 
-  <section class="hp-section hp-problem">
-    <div class="hp-container">
-      <p class="hp-section-label">Why PureFyul</p>
-      <h2 class="hp-section-title">Suggested Portions, Flexible Ingredients, Clear Estimates</h2>
-      <p class="hp-section-sub">PureFyul provides recipe starting points without locking you into fixed ingredient amounts.</p>
-      <div class="hp-problem-grid">
-        <div class="hp-problem-card">
-          <div class="hp-problem-icon">&#x1F4CA;</div>
-          <h3>Start with suggested portions</h3>
-          <p>Suggested smoothie presets include ingredient quantities you can review and change.</p>
-        </div>
-        <div class="hp-problem-card">
-          <div class="hp-problem-icon">&#x1F46A;</div>
-          <h3>Start with suggested portions</h3>
-          <p>Start with suggested ingredient quantities, then adjust them to your preferences.</p>
-        </div>
-        <div class="hp-problem-card">
-          <div class="hp-problem-icon">&#x1F3AF;</div>
-          <h3>Explore recipes by health goal</h3>
-          <p>Browse presets organized by supported health goals and review their ingredients and estimated nutrition.</p>
+    <section class="h-stmt" aria-labelledby="h-stmt-title">
+      <div class="h-stmt__pin">
+        <div class="h-wrap">
+          <h2 class="h-eyebrow" id="h-stmt-title">What PureFyul does</h2>
+          <p class="h-stmt__text"><span class="h-fill">PureFyul is a free recipe builder. You choose a goal and a time of day, and it builds a smoothie, overnight oats, a breakfast bowl or energy bites, with every ingredient weighed in grams and the nutrition facts added up for you.</span></p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="hp-section hp-how" id="how-it-works">
-    <div class="hp-container">
-      <p class="hp-section-label">See It in Action</p>
-
-      <h2 class="hp-section-title">
-        From health goal to personalized smoothie
-      </h2>
-
-      <p class="hp-section-sub">
-        Three simple steps. PureFyul handles the portion and
-        nutrition calculations for you.
-      </p>
-
-      <div class="hp-walkthrough" data-home-walkthrough>
-        <div
-          class="hp-walkthrough-tabs"
-          role="tablist"
-          aria-label="How PureFyul works"
-        >
-          <button
-            type="button"
-            class="hp-walkthrough-tab"
-            id="hp-walkthrough-tab-1"
-            role="tab"
-            aria-selected="true"
-            aria-controls="hp-walkthrough-panel-1"
-            tabindex="0"
-            data-walkthrough-tab
-          >
-            <span class="hp-walkthrough-tab-number">01</span>
-            <span class="hp-walkthrough-tab-copy">
-              <span class="hp-walkthrough-tab-title">
-                Choose your goal and time
-              </span>
-              <span class="hp-walkthrough-tab-subtitle">
-                Select a health goal and a time of day
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="hp-walkthrough-tab"
-            id="hp-walkthrough-tab-2"
-            role="tab"
-            aria-selected="false"
-            aria-controls="hp-walkthrough-panel-2"
-            tabindex="-1"
-            data-walkthrough-tab
-          >
-            <span class="hp-walkthrough-tab-number">02</span>
-            <span class="hp-walkthrough-tab-copy">
-              <span class="hp-walkthrough-tab-title">
-                Review your smoothie
-              </span>
-              <span class="hp-walkthrough-tab-subtitle">
-                See ingredients, portions, and nutrition
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="hp-walkthrough-tab"
-            id="hp-walkthrough-tab-3"
-            role="tab"
-            aria-selected="false"
-            aria-controls="hp-walkthrough-panel-3"
-            tabindex="-1"
-            data-walkthrough-tab
-          >
-            <span class="hp-walkthrough-tab-number">03</span>
-            <span class="hp-walkthrough-tab-copy">
-              <span class="hp-walkthrough-tab-title">
-                Personalization
-              </span>
-              <span class="hp-walkthrough-tab-subtitle">
-                Adjust ingredients and exact amounts
-              </span>
-            </span>
-          </button>
+    <section class="h-hz" id="types" aria-labelledby="h-types-title">
+      <div class="h-hz__pin">
+        <div class="h-wrap h-hz__head">
+          <div>
+            <p class="h-eyebrow">Recipe types</p>
+            <h2 class="h-h2" id="h-types-title">Four recipe types. <span class="serif c-hot">One builder.</span></h2>
+          </div>
+          <p>Each type has recipes for all six goals, sized for breakfast, lunch, a snack or bedtime.</p>
         </div>
-
-        <div class="hp-walkthrough-panels">
-          <article
-            class="hp-walkthrough-panel is-active"
-            id="hp-walkthrough-panel-1"
-            role="tabpanel"
-            aria-labelledby="hp-walkthrough-tab-1"
-            data-walkthrough-panel
-          >
-            <div class="hp-walkthrough-panel-copy">
-              <span class="hp-walkthrough-step-label">Step 1</span>
-              <h3>Choose your health goal and time</h3>
-              <p>
-                Select an available health goal and when you plan to have the smoothie. PureFyul uses those choices to suggest a recipe.
-              </p>
-              <div class="hp-walkthrough-benefit">
-                Your choices establish the starting point for the suggested smoothie.
-              </div>
+        <div class="h-hz__track">
+          {% set types = [
+            {"n": "01", "name": "Smoothies", "size": "1 glass", "copy": "Blend in a few minutes. Fruit, vegetables and other whole ingredients, weighed out in grams.", "ex": "Mango Carrot Ginger Smoothie", "exk": "182 kcal", "bg": "bg-peach"},
+            {"n": "02", "name": "Overnight oats", "size": "300 g meal · 150 g snack", "copy": "Stir everything together tonight, refrigerate, and breakfast is ready in the morning.", "ex": "Blueberry Flax Overnight Oats", "exk": "419 kcal", "bg": "bg-cream"},
+            {"n": "03", "name": "Breakfast bowls", "size": "300 g meal · 150 g snack", "copy": "Greek yogurt, kefir or chia pudding, topped with fruit, nuts and seeds. No cooking.", "ex": "Kefir Raspberry Chia Bowl", "exk": "362 kcal", "bg": "bg-mint"},
+            {"n": "04", "name": "Energy bites", "size": "4 bites meal · 2 bites snack", "copy": "Mix, roll into small balls and chill for 30 minutes. No baking, sweetened with dates.", "ex": "Peanut Butter Oat Bites", "exk": "186 kcal · 2 bites", "bg": "bg-coral"}
+          ] %}
+          {% for t in types %}
+          <article class="h-type h-lift {{ t.bg }}">
+            <div class="h-type__top"><span class="h-type__n" aria-hidden="true">{{ t.n }}</span><span class="h-type__size">{{ t.size }}</span></div>
+            <div>
+              <h3>{{ t.name }}</h3>
+              <p>{{ t['copy'] }}</p>
             </div>
-
-            <div class="hp-walkthrough-image-frame">
-              <picture>
-                <source media="(max-width: 600px)" srcset="{{ url_for('static', filename='images/home-walkthrough/home-walkthrough-step-1-mobile.png') }}?v=1" width="486" height="580">
-                <img
-                  class="hp-walkthrough-image"
-                  src="{{ url_for('static', filename='images/home-walkthrough/home-walkthrough-step-1.png') }}?v=2"
-                  width="1135"
-                  height="916"
-                  loading="lazy"
-                  decoding="async"
-                  alt="PureFyul health goal selection, with time-of-day options in the builder"
-              >
-              </picture>
+            <div class="h-type__ex">
+              <small>EXAMPLE</small>
+              <div><span>{{ t.ex }}</span><span>{{ t.exk }}</span></div>
             </div>
           </article>
-
-          <article
-            class="hp-walkthrough-panel"
-            id="hp-walkthrough-panel-2"
-            role="tabpanel"
-            aria-labelledby="hp-walkthrough-tab-2"
-            data-walkthrough-panel
-            hidden
-          >
-            <div class="hp-walkthrough-panel-copy">
-              <span class="hp-walkthrough-step-label">Step 2</span>
-              <h3>Review your suggested smoothie</h3>
-              <p>
-                See the estimated calories, macros, ingredient amounts, and accompanying recipe explanation.
-              </p>
-              <div class="hp-walkthrough-benefit">
-                Review the suggested recipe before deciding whether to personalize it.
-              </div>
-            </div>
-
-            <div class="hp-walkthrough-image-frame">
-              <picture>
-                <source media="(max-width: 600px)" srcset="{{ url_for('static', filename='images/home-walkthrough/home-walkthrough-step-2-mobile.png') }}?v=1" width="467" height="446">
-                <img
-                  class="hp-walkthrough-image"
-                  src="{{ url_for('static', filename='images/home-walkthrough/home-walkthrough-step-2.png') }}?v=2"
-                  width="1544"
-                  height="562"
-                  loading="lazy"
-                  decoding="async"
-                  alt="PureFyul generated smoothie showing its estimated nutrition profile"
-              >
-              </picture>
-            </div>
-          </article>
-
-          <article
-            class="hp-walkthrough-panel"
-            id="hp-walkthrough-panel-3"
-            role="tabpanel"
-            aria-labelledby="hp-walkthrough-tab-3"
-            data-walkthrough-panel
-            hidden
-          >
-            <div class="hp-walkthrough-panel-copy">
-              <span class="hp-walkthrough-step-label">Step 3</span>
-              <h3>Personalize your smoothie</h3>
-              <p>
-                Add or remove supported ingredients, or adjust exact quantities using the controls or direct entry.
-              </p>
-              <div class="hp-walkthrough-benefit">
-                Choose your ingredient amounts, then update the smoothie.
-              </div>
-            </div>
-
-            <div class="hp-walkthrough-image-frame">
-              <picture>
-                <source media="(max-width: 600px)" srcset="{{ url_for('static', filename='images/home-walkthrough/home-walkthrough-step-3-mobile.png') }}?v=1" width="488" height="765">
-                <img
-                  class="hp-walkthrough-image"
-                  src="{{ url_for('static', filename='images/home-walkthrough/home-walkthrough-step-3.png') }}?v=2"
-                  width="1226"
-                  height="1112"
-                  loading="lazy"
-                  decoding="async"
-                  alt="PureFyul ingredient personalization controls for editing quantities and adding or removing ingredients"
-              >
-              </picture>
-            </div>
-          </article>
+          {% endfor %}
+          <div class="h-hz__end">
+            <p>Every type uses the same <span class="serif c-hot">three clicks.</span></p>
+            <a class="h-btn h-btn--hot" href="/app">Open the builder <span class="arr" aria-hidden="true">&rarr;</span></a>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <div class="hp-walkthrough-actions">
-          <a class="hp-walkthrough-cta" href="/app">
-            Try PureFyul free
+    <section class="h-how" id="how" aria-labelledby="h-how-title">
+      <div class="h-wrap h-how__in">
+        <div class="h-how__side">
+          <div class="h-how__stick">
+            <p class="h-eyebrow">How it works</p>
+            <h2 class="h-h2" id="h-how-title">From goal to recipe in <span class="serif c-hotdk">three clicks.</span></h2>
+            <p class="h-lead">You can try it without signing up: pick a recipe type, pick a goal and a time, then press Build.</p>
+          </div>
+        </div>
+        <ol class="h-steps">
+          <li class="h-step">
+            <span class="h-step__dot" aria-hidden="true"></span>
+            <div>
+              <small>Step 1</small>
+              <h3>Pick a recipe type</h3>
+              <p>Smoothie, overnight oats, breakfast bowl or energy bites.</p>
+              <div class="h-tags"><span>Smoothie</span><span>Overnight oats</span><span>Bowl</span><span>Bites</span></div>
+            </div>
+          </li>
+          <li class="h-step">
+            <span class="h-step__dot" aria-hidden="true"></span>
+            <div>
+              <small>Step 2</small>
+              <h3>Pick a goal and a time</h3>
+              <p>Choose one of six goals, then breakfast, lunch, a snack or bedtime. The serving size follows the time you pick.</p>
+              <div class="h-tags"><span>Gut Health</span><span>Brain Focus</span><span>Breakfast</span><span>Snack</span></div>
+            </div>
+          </li>
+          <li class="h-step">
+            <span class="h-step__dot" aria-hidden="true"></span>
+            <div>
+              <small>Step 3</small>
+              <h3>Get your recipe</h3>
+              <p>Ingredients in grams, a short method, and nutrition facts added up for the whole recipe. Save it or share it if you like.</p>
+              <div class="h-tags"><span>Grams</span><span>Method</span><span>Nutrition facts</span></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="h-nut" aria-labelledby="h-nut-title">
+      <div class="h-wrap">
+        <div class="h-nut__box rev-clip">
+          <div class="h-blob" aria-hidden="true" style="width:380px;height:380px;background:#FF6B3D;opacity:.22;top:-120px;right:10%"></div>
+          <div class="h-nut__copy">
+            <p class="h-eyebrow">Nutrition facts</p>
+            <h2 class="h-h2" id="h-nut-title">Every recipe in grams, <span class="serif c-hot">with numbers you can check.</span></h2>
+            <p>Each ingredient's values come from a food nutrition table, and the recipe adds up calories, protein and fiber from the exact amounts shown.</p>
+          </div>
+          <div class="h-panel">
+            <div class="h-panel__top"><span>OVERNIGHT OATS · BREAKFAST</span><span>300 g</span></div>
+            <h3>Blueberry Flax Overnight Oats</h3>
+            <div class="h-panel__stats">
+              <div><b><span class="h-num" data-to="419" style="--to:419"></span></b><small>kcal</small></div>
+              <div><b><span class="h-num" data-to="18" style="--to:18"></span><em>g</em></b><small>protein</small></div>
+              <div><b><span class="h-num" data-to="12" style="--to:12"></span><em>g</em></b><small>fiber</small></div>
+            </div>
+            {% for b in [("Oat milk", 120, "100%"), ("Blueberries", 60, "50%"), ("Rolled oats", 50, "42%"), ("Greek yogurt", 50, "42%")] %}
+            <div class="h-barrow">
+              <div><span>{{ b[0] }}</span><span>{{ b[1] }} g</span></div>
+              <div class="h-bar"><i style="width:{{ b[2] }}"></i></div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="h-goals" aria-labelledby="h-goals-title">
+      <div class="h-wrap">
+        <div class="h-sechead rev">
+          <div>
+            <p class="h-eyebrow">Goals</p>
+            <h2 class="h-h2" id="h-goals-title">Recipes for <span class="serif c-hotdk">six goals.</span></h2>
+          </div>
+          <p>Each goal has its own ingredient picks across all four recipe types. If an ingredient doesn't fit a goal, it's left out.</p>
+        </div>
+        <div class="h-grid">
+          {% for g in goal_names %}
+          <a class="h-goal rev-tilt" href="/app">
+            <div class="h-goal__top"><span class="h-goal__n">0{{ loop.index }}</span><span aria-hidden="true">&nearr;</span></div>
+            <div><div class="h-goal__name">{{ g }}</div><div class="h-goal__sub">Smoothie · Oats · Bowl · Bites</div></div>
           </a>
+          {% endfor %}
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section
-    class="hp-section hp-share-showcase"
-    aria-labelledby="hp-share-title"
-  >
-    <div class="hp-share-shell">
-      <div class="hp-share-copy">
-        <p class="hp-share-label">New · Shareable smoothie results</p>
-
-        <h2 class="hp-share-title" id="hp-share-title">
-          Build it. See the details. Share the result.
-        </h2>
-
-        <p class="hp-share-description">
-          Turn your completed smoothie into a polished PureFyul card
-          showing its recipe name, timing, health goal,
-          nutrition, ingredient amounts, and insight.
-        </p>
-
-        <div class="hp-share-details" aria-label="Included result details">
-          <span class="hp-share-detail">Nutrition</span>
-          <span class="hp-share-detail">Ingredient amounts</span>
-          <span class="hp-share-detail">Health goal</span>
-        </div>
-
-        <a class="hp-share-cta" href="/app">
-          Build &amp; share your result
-        </a>
-
-        <p class="hp-share-note">
-          Generate your smoothie result and use a free account to share it.
-        </p>
-      </div>
-
-
-    </div>
-  </section>
-
-  <section class="hp-section hp-features">
-    <div class="hp-container">
-      <p class="hp-section-label">What is Inside</p>
-      <h2 class="hp-section-title">Portion and Ingredient Tools</h2>
-      <p class="hp-section-sub">Built for parents, athletes, caregivers, and anyone who takes nutrition seriously.</p>
-
-      <div class="hp-scale-items">
-        <div class="hp-scale-item hp-scale-item-age">
-          <div class="hp-scale-icon">
-            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-              <line x1="14" y1="3" x2="14" y2="25" stroke="#0EA5A4" stroke-width="1.5"/>
-              <line x1="9" y1="3" x2="19" y2="3" stroke="#0EA5A4" stroke-width="1.5"/>
-              <line x1="9" y1="9" x2="19" y2="9" stroke="#0EA5A4" stroke-width="1.5"/>
-              <line x1="9" y1="15" x2="19" y2="15" stroke="#0EA5A4" stroke-width="1.5"/>
-              <line x1="9" y1="21" x2="19" y2="21" stroke="#0EA5A4" stroke-width="1.5"/>
-              <line x1="9" y1="25" x2="19" y2="25" stroke="#0EA5A4" stroke-width="1.5"/>
-            </svg>
+    {% if popular_goals or popular_ingredients %}
+    <section class="h-guides" aria-labelledby="h-guides-title">
+      <div class="h-wrap">
+        <div class="h-sechead rev">
+          <div>
+            <p class="h-eyebrow">Guides</p>
+            <h2 class="h-h2" id="h-guides-title">Goal guides and <span class="serif c-hotdk">ingredient nutrition.</span></h2>
           </div>
-          <div class="hp-scale-body">
-            <p class="hp-scale-eyebrow">Make it your own</p>
-            <h3>Personalize your smoothie</h3>
-            <p>Start with suggested quantities. Add or remove supported ingredients and adjust their amounts.</p>
+          <p>Read about each goal and look up the nutrition of single ingredients.</p>
+        </div>
+        <div class="h-guides__grid">
+          {% if popular_goals %}
+          <div class="h-guides__card rev">
+            <h3>Goal guides</h3>
+            <ul>
+              {% for goal in popular_goals %}
+              <li><a href="{{ goal.url }}">{{ goal.name }}<span aria-hidden="true">&rarr;</span></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          {% if popular_ingredients %}
+          <div class="h-guides__card rev">
+            <h3>Ingredient nutrition</h3>
+            <ul>
+              {% for ingredient in popular_ingredients %}
+              <li><a href="{{ ingredient.url }}">{{ ingredient.name }}<span aria-hidden="true">&rarr;</span></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="h-share" aria-labelledby="h-share-title">
+      <div class="h-wrap h-share__in">
+        <div class="h-share__copy rev-l">
+          <p class="h-eyebrow">Save and share</p>
+          <h2 class="h-h2" id="h-share-title">Save your recipes and <span class="serif c-hotdk">share them with a link.</span></h2>
+          <p class="h-lead">Save any recipe to your account. Turn on a share link and send it on WhatsApp, Facebook, Pinterest or X. The link opens a clean recipe page with its nutrition facts, and you can turn it off anytime.</p>
+        </div>
+        <div class="h-share__art rev-r" aria-hidden="true">
+          <div class="h-sharecard">
+            <div class="h-sharecard__url">purefyul.com/r/kefir-raspberry-chia-bowl</div>
+            <div>
+              <div class="h-sharecard__name">Kefir Raspberry<br>Chia Bowl</div>
+              <div class="h-sharecard__pills"><span>362 kcal</span><span>17 g protein</span><span>15 g fiber</span></div>
+            </div>
+          </div>
+          <div class="h-copied"><i></i>Link copied</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="h-pricing" id="pricing" aria-labelledby="h-pricing-title">
+      <div class="h-wrap">
+        <div class="h-center rev">
+          <p class="h-eyebrow">Pricing</p>
+          <h2 class="h-h2" id="h-pricing-title">Free to build. <span class="serif c-hotdk">Pro when you want more.</span></h2>
+        </div>
+        <div class="h-plans">
+          <div class="h-plan h-lift rev-tilt">
+            <div class="h-plan__name">Free</div>
+            <div class="h-plan__price">$0</div>
+            <div class="h-plan__note">Forever</div>
+            <ul><li>All four recipe types</li><li>All six goals and times of day</li><li>Nutrition facts on every recipe</li></ul>
+            <a class="h-btn h-btn--ink h-btn--block" href="/app">Start building</a>
+          </div>
+          <div class="h-plan h-plan--pro h-lift rev-tilt">
+            <div class="h-blob" aria-hidden="true" style="width:260px;height:260px;background:#FF6B3D;opacity:.3;top:-90px;right:-60px"></div>
+            <div class="h-plan__in">
+              <div class="h-plan__name">Pro</div>
+              <div class="h-plan__price">$7.99<span> /month</span></div>
+              <div class="h-plan__note">Cancel anytime</div>
+              <ul><li>Everything in Free</li><li>Save recipes and share links</li><li>Weekly meal planner</li></ul>
+              <a class="h-btn h-btn--hot h-btn--block" href="/pricing">Go Pro</a>
+            </div>
           </div>
         </div>
-
-        <div class="hp-scale-item">
-          <div class="hp-scale-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0EA5A4" stroke-width="1.6" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5"/>
-              <line x1="15.3" y1="15.3" x2="21" y2="21"/>
-            </svg>
-          </div>
-          <div class="hp-scale-body">
-            <p class="hp-scale-eyebrow">Your smoothie result</p>
-            <h3>Review recipe details</h3>
-            <p>See your smoothie's ingredient quantities and estimated nutrition.</p>
-          </div>
-        </div>
-
       </div>
+    </section>
 
+    <section class="h-faq" id="faq" aria-labelledby="h-faq-title">
+      <div class="h-wrap h-faq__in">
+        <div class="h-faq__side rev">
+          <p class="h-eyebrow">FAQ</p>
+          <h2 class="h-h2" id="h-faq-title">Questions about <span class="serif c-hotdk">PureFyul</span></h2>
+        </div>
+        <div class="h-faq__list">
+          {% for f in faqs %}
+          <details class="rev">
+            <summary>{{ f.q }}</summary>
+            <p>{{ f.a }}</p>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="h-cta" aria-labelledby="h-cta-title">
+      <div class="h-wrap">
+        <div class="h-cta__box rev-zoom">
+          <div class="h-cta__ring" aria-hidden="true"></div>
+          <h2 id="h-cta-title">What are you<br><span class="serif">making today?</span></h2>
+          <p>Pick a goal and a time. Your recipe is three clicks away.</p>
+          <a class="h-btn h-btn--ink" href="/app">Build a recipe free <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="h-foot" role="contentinfo">
+    <div class="h-wrap h-foot__in">
+      <div class="h-foot__brand">
+        <div class="h-foot__logo">PureFyul<span>.</span></div>
+        <p>A free recipe builder for smoothies, overnight oats, breakfast bowls and energy bites. Educational only, not medical advice.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a class="h-navlink" href="/app">Recipe builder</a>
+        <a class="h-navlink" href="/pricing">Pricing</a>
+        <a class="h-navlink" href="/mealplanner">Meal planner</a>
+        <a class="h-navlink" href="/ingredients">Ingredients</a>
+        <a class="h-navlink" href="/blog">Blog</a>
+        <a class="h-navlink" href="/about">About</a>
+        <a class="h-navlink" href="{{ url_for('contact') }}">Contact</a>
+        <a class="h-navlink" href="/register">Sign up</a>
+        <a class="h-navlink" href="/privacy">Privacy</a>
+        <a class="h-navlink" href="/terms">Terms</a>
+      </nav>
     </div>
-  </section>
-
-  <section class="hp-gap">
-    <div class="hp-gap-inner">
-      <div>
-        <p class="hp-section-label">Calculator Details</p>
-        <h2 class="hp-section-title">Personalized Smoothie Recipes by Health Goal and Time of Day</h2>
-        <p>PureFyul's smoothie nutrition calculator estimates calories, protein, carbohydrates, fat, sugar, and fiber from selected ingredients and quantities. Results are estimates, not laboratory measurements.</p>
-        <p>Presets provide starting quantities. When personalizing a smoothie, you control which supported ingredients are included and the amounts used in the nutrition estimate.</p>
-        <a href="/app" class="hp-gap-btn">Try it free</a>
-      </div>
-      <div class="hp-compare">
-        <h3 class="hp-compare-heading">What PureFyul Offers</h3>
-        <div class="hp-compare-row hdr">
-          <div class="hp-feat">Feature</div>
-          <div class="pf">How it works</div>
-        </div>
-        <div class="hp-compare-row">
-          <div class="hp-feat">Suggested portions you can adjust</div>
-          <div class="hp-ck">Start with suggested ingredient quantities and choose your amounts</div>
-        </div>
-        <div class="hp-compare-row">
-          <div class="hp-feat">22 health goals</div>
-          <div class="hp-ck">Choose a health goal for smoothie recommendations</div>
-        </div>
-        <div class="hp-compare-row">
-          <div class="hp-feat">Smoothie presets</div>
-          <div class="hp-ck">Start with suggested ingredient combinations</div>
-        </div>
-        <div class="hp-compare-row">
-          <div class="hp-feat">Ingredient personalization</div>
-          <div class="hp-ck">Add, remove, and set exact ingredient quantities</div>
-        </div>
-        <div class="hp-compare-row">
-          <div class="hp-feat">Nutrition breakdown</div>
-          <div class="hp-ck">Review estimated calories, protein, carbs, fat, sugar, and fiber</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  {% if popular_goals or popular_ingredients %}
-  <section class="hp-section hp-explore" aria-labelledby="hp-explore-title">
-    <div class="hp-container">
-      <p class="hp-section-label">Explore PureFyul Guides</p>
-      <h2 class="hp-section-title" id="hp-explore-title">Explore Smoothie Health Goals and Ingredient Nutrition</h2>
-      <p class="hp-section-sub">Explore health-goal guides and individual ingredient nutrition information to help inform your smoothie choices.</p>
-
-      <div class="hp-explore-grid">
-        {% if popular_goals %}
-        <div class="hp-explore-card">
-          <h3>Smoothie Health Goals</h3>
-          <ul>
-            {% for goal in popular_goals %}
-            <li><a href="{{ goal.url }}">{{ goal.name }}</a></li>
-            {% endfor %}
-          </ul>
-        </div>
-        {% endif %}
-
-        {% if popular_ingredients %}
-        <div class="hp-explore-card">
-          <h3>Ingredient Nutrition Guides</h3>
-          <ul>
-            {% for ingredient in popular_ingredients %}
-            <li><a href="{{ ingredient.url }}">{{ ingredient.name }}</a></li>
-            {% endfor %}
-          </ul>
-        </div>
-        {% endif %}
-      </div>
-    </div>
-  </section>
-  {% endif %}
-
-  <section class="hp-cta">
-    <div class="hp-container">
-      <p class="hp-section-label">Start today</p>
-      <h2>A smoothie built around your health goals.</h2>
-      <p>Explore suggested recipes or build a smoothie using ingredients you choose.</p>
-      <div style="margin-bottom:1rem;">
-        <a href="/app" class="hp-cta-btn">Start Building Free</a>
-        <a href="/pricing" class="hp-cta-btn-ghost">View Pricing</a>
-      </div>
-      <p style="font-size:0.78rem;color:rgba(255,255,255,0.3);">Educational information only. Not medical advice. Consult a qualified professional for health concerns.</p>
-    </div>
-  </section>
-
-  <footer>
-    <div class="hp-footer-inner">
-      <div>
-        <div class="hp-footer-logo">PureFyul</div>
-        <p class="hp-footer-about">Smoothie nutrition estimates and editable ingredient amounts.</p>
-      </div>
-      <div class="hp-footer-col">
-        <h5>Product</h5>
-        <ul>
-          <li><a href="#how-it-works">How It Works</a></li>
-          <li><a href="/app">Smoothie Builder</a></li>
-          <li><a href="/pricing">Pricing</a></li>
-          <li><a href="/register">Sign Up</a></li>
-        </ul>
-      </div>
-      <div class="hp-footer-col">
-        <h5>Resources</h5>
-        <ul>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="/contact">Contact</a></li>
-        </ul>
-      </div>
-      <div class="hp-footer-col">
-        <h5>Legal</h5>
-        <ul>
-          <li><a href="/about">About</a></li>
-          <li><a href="/privacy">Privacy</a></li>
-          <li><a href="/terms">Terms</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="hp-footer-bottom">
-      <p>2026 PureFyul. All rights reserved.</p>
-      <p>Made with intention</p>
-    </div>
+    <div class="h-wrap h-foot__copy">&copy; 2026 PureFyul</div>
   </footer>
 
-  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
-  {% include "_legal_footer.html" %}
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=1" defer></script>
   {% include "_feedback.html" %}
-
-  <script
-    nonce="{{ csp_nonce }}"
-    id="hp-walkthrough-script"
-  >
-  (function () {
-    var root = document.querySelector(
-      '[data-home-walkthrough]'
-    );
-
-    if (!root) return;
-
-    var tabs = Array.from(
-      root.querySelectorAll('[data-walkthrough-tab]')
-    );
-
-    var panels = Array.from(
-      root.querySelectorAll('[data-walkthrough-panel]')
-    );
-
-    function activate(index, shouldFocus) {
-      tabs.forEach(function (tab, tabIndex) {
-        var active = tabIndex === index;
-        var panel = panels[tabIndex];
-
-        tab.setAttribute(
-          'aria-selected',
-          active ? 'true' : 'false'
-        );
-
-        tab.tabIndex = active ? 0 : -1;
-        panel.hidden = !active;
-        panel.classList.toggle('is-active', active);
-      });
-
-      if (shouldFocus) {
-        tabs[index].focus();
-      }
-    }
-
-    tabs.forEach(function (tab, index) {
-      tab.addEventListener('click', function () {
-        activate(index, false);
-      });
-
-      tab.addEventListener('keydown', function (event) {
-        var nextIndex = index;
-
-        if (event.key === 'ArrowRight') {
-          nextIndex = (index + 1) % tabs.length;
-        } else if (event.key === 'ArrowLeft') {
-          nextIndex =
-            (index - 1 + tabs.length) % tabs.length;
-        } else if (event.key === 'Home') {
-          nextIndex = 0;
-        } else if (event.key === 'End') {
-          nextIndex = tabs.length - 1;
-        } else {
-          return;
-        }
-
-        event.preventDefault();
-        activate(nextIndex, true);
-      });
-    });
-  }());
-  </script>
-
-  <script nonce="{{ csp_nonce }}">
-  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
-    a.addEventListener('click', function(e) {
-      var t = document.querySelector(a.getAttribute('href'));
-      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
-    });
-  });
-  </script>
 </body>
 </html>
