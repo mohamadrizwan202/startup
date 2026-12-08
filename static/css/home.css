@@ -470,3 +470,12 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .a-card{padding:26px}
   .a-facts li{flex:1 1 140px}
 }
+
+/* About: founder quote fills in word by word while scrolling (reverses on the way up) */
+@supports (animation-timeline: view()){
+  .a-quote blockquote{view-timeline:--a-quote block}
+  .a-fill{background:linear-gradient(90deg,var(--ink) 50%,#D5CCBA 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:h-fill linear both;animation-timeline:--a-quote;animation-range:cover 10% cover 50%}
+}
+@media (prefers-reduced-motion:reduce){
+  .a-fill{color:var(--ink)!important;background:none!important}
+}
