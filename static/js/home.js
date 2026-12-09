@@ -32,6 +32,18 @@
     });
   }
 
+  // Show / hide password fields
+  document.querySelectorAll('[data-pw-toggle]').forEach(function (btn) {
+    var input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+    if (!input) return;
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+  });
+
   var hasTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
   if (hasTimeline) return;
 

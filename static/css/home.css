@@ -502,3 +502,52 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .a-trust__cols h3{font-size:20px}
   .a-quote::before{top:-30px;left:24px;font-size:100px}
 }
+
+/* ---------- Auth pages (log in, sign up) ---------- */
+.h-body--solid .h-hdr{background:var(--ink);border-color:rgba(246,241,231,.12);padding:14px 0;animation:none}
+.au{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.au-side{position:relative;overflow:hidden;background:var(--ink);color:var(--cream);display:flex;align-items:center;padding:140px 60px 80px}
+.au-side__in{position:relative;max-width:520px;margin-left:auto}
+.au-side .h-eyebrow{color:var(--peach)}
+.au-side__title{font-size:52px;line-height:1.02;letter-spacing:-.045em;font-weight:700}
+.au-stack{position:relative;height:250px;margin-top:48px}
+.au-mini{position:absolute;width:300px;border-radius:22px;padding:22px;color:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:6px;animation:h-drift 12s ease-in-out infinite}
+.au-mini:first-child{left:0;top:0;transform:rotate(-6deg)}
+.au-mini:last-child{left:140px;top:90px;transform:rotate(5deg);animation-delay:-5s}
+.au-mini small{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.6}
+.au-mini b{font-size:20px;letter-spacing:-.02em;line-height:1.15}
+.au-mini span{font-size:13px;opacity:.75}
+.au-main{display:flex;align-items:center;justify-content:center;padding:130px 40px 70px}
+.au-card{width:100%;max-width:440px}
+.au-title{font-size:48px;letter-spacing:-.045em;font-weight:700;line-height:1}
+.au-sub{margin-top:12px;font-size:17px;color:var(--muted)}
+.au-flash{margin-top:24px;display:grid;gap:8px}
+.au-flash__msg{padding:12px 16px;border-radius:14px;font-size:15px;background:#fff;border:1px solid var(--line)}
+.au-flash__msg--error{background:#FDECE6;border-color:#F6C3B2;color:#8A2A0F}
+.au-flash__msg--success{background:#E4F4EA;border-color:#B7DEC5;color:#1F5A37}
+.au-form{margin-top:30px;display:grid;gap:20px}
+.au-field{display:grid;gap:8px}
+.au-field label{font-size:14px;font-weight:600}
+.au-field__row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.au-field input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #DCD3C2;border-radius:14px;padding:15px 16px;transition:border-color .2s,box-shadow .2s}
+.au-field input::placeholder{color:#A39B8B}
+.au-field input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(255,107,61,.18)}
+.au-pw{position:relative}
+.au-pw input{padding-right:76px}
+.au-pw__btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:8px 10px;border-radius:10px;cursor:pointer}
+.au-pw__btn:hover{background:var(--cream);color:var(--ink)}
+.au-submit{margin-top:6px;padding:16px 28px}
+.h-body .au-link{color:var(--hot-dk);font-weight:600;text-decoration:none;font-size:14px}
+.h-body .au-link:hover{text-decoration:underline}
+.au-alt{margin-top:26px;font-size:15px;color:var(--muted)}
+.au-alt .au-link{font-size:15px}
+.au-note{margin-top:6px;font-size:13px;color:var(--muted-2);line-height:1.5}
+@media (max-width:900px){
+  .au{grid-template-columns:1fr;min-height:0}
+  .au-side{padding:110px 22px 34px}
+  .au-side__in{margin:0;max-width:none}
+  .au-side__title{font-size:30px}
+  .au-stack{display:none}
+  .au-main{padding:40px 22px 70px;align-items:flex-start}
+  .au-title{font-size:38px}
+}
