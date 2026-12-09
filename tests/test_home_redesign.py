@@ -195,3 +195,19 @@ def test_contact_page_keeps_form_contract():
         if "ld+json" in tag:
             continue
         assert "nonce=" in tag, tag
+
+
+def test_blog_templates_use_shared_seo_head_only():
+    for name in ("index.html", "post.html"):
+        tpl = (ROOT / "templates" / "blog" / name).read_text()
+        assert '{% include "_seo_head.html" %}' in tpl, name
+        assert "<title>" not in tpl, name
+        assert 'name="description"' not in tpl, name
+        assert 'rel="canonical"' not in tpl, name
+        assert "onclick=" not in tpl, name
+        assert "fonts.googleapis.com" not in tpl, name
+        assert '{% include "_site_header.html" %}' in tpl, name
+    post = (ROOT / "templates" / "blog" / "post.html").read_text()
+    assert '{% set og_type = "article" %}' in post
+    assert '"@type": "Article"' in post and '"@type": "BreadcrumbList"' in post
+    assert "post.body_html | safe" in post

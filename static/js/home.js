@@ -113,6 +113,19 @@
     }, 5000);
   }
 
+  // Copy-link buttons (blog posts)
+  document.querySelectorAll('[data-copy-link]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var url = btn.getAttribute('data-copy-link');
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+      } else {
+        window.prompt('Copy this link:', url);
+      }
+    });
+  });
+
   var hasTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
   if (hasTimeline) return;
 
