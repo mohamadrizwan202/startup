@@ -44,7 +44,7 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 @keyframes h-spin{to{transform:rotate(360deg)}}
 @keyframes h-mq{to{transform:translateX(-50%)}}
 @keyframes h-pulse{50%{opacity:.35;transform:scale(1.6)}}
-@keyframes h-in{from{opacity:0;transform:translateY(70px) scale(.97);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes h-in{from{opacity:0;transform:translateY(50px) scale(.98);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 @keyframes h-out{to{opacity:0;transform:translateY(-50px) scale(.97);filter:blur(6px)}}
 @keyframes h-inL{from{opacity:0;transform:translateX(-90px) rotate(-3deg)}to{opacity:1;transform:none}}
 @keyframes h-inR{from{opacity:0;transform:translateX(90px) rotate(3deg)}to{opacity:1;transform:none}}
@@ -288,12 +288,12 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .h-hero__copy{animation:h-heroOut linear both;animation-timeline:--h-hero;animation-range:exit 0% exit 70%}
   .h-chip{animation:h-chip linear both;animation-timeline:--h-hero;animation-range:exit 0% exit 100%}
   .h-fan{animation:h-fan linear both;animation-timeline:--h-hero;animation-range:exit 0% exit 75%}
-  .rev{animation:h-in linear both,h-out linear both;animation-timeline:view(),view();animation-range:entry 0% cover 30%,exit 10% exit 100%}
-  .rev-l{animation:h-inL linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
-  .rev-r{animation:h-inR linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
-  .rev-clip{animation:h-clip linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
-  .rev-tilt{animation:h-tilt linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
-  .rev-zoom{animation:h-zoom linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  .rev{animation:h-in linear both,h-out linear both;animation-timeline:view(),view();animation-range:entry 0% entry 220px,exit 10% exit 100%}
+  .rev-l{animation:h-inL linear both;animation-timeline:view();animation-range:entry 0% entry 220px}
+  .rev-r{animation:h-inR linear both;animation-timeline:view();animation-range:entry 0% entry 220px}
+  .rev-clip{animation:h-clip linear both;animation-timeline:view();animation-range:entry 0% entry 260px}
+  .rev-tilt{animation:h-tilt linear both;animation-timeline:view();animation-range:entry 0% entry 220px}
+  .rev-zoom{animation:h-zoom linear both;animation-timeline:view();animation-range:entry 0% entry 280px}
   .h-stmt{view-timeline:--h-stmt block}
   .h-fill{background:linear-gradient(90deg,var(--ink) 50%,#CFC6B4 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:h-fill linear both;animation-timeline:--h-stmt;animation-range:contain 0% contain 100%}
   .h-hz{view-timeline:--h-hz block}
@@ -301,7 +301,7 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .h-bar i{animation:h-grow linear both;animation-timeline:view();animation-range:entry 20% cover 50%}
   .h-num{animation:h-count linear both;animation-timeline:view();animation-range:entry 10% cover 45%;counter-reset:n var(--pf-n)}
   .h-num::before{content:counter(n)}
-  .h-step{animation:h-in linear both,h-out linear both;animation-timeline:view(),view();animation-range:entry 0% cover 35%,exit 0% exit 90%}
+  .h-step{animation:h-in linear both,h-out linear both;animation-timeline:view(),view();animation-range:entry 0% entry 220px,exit 0% exit 90%}
   .h-step__dot{animation:h-dot linear both;animation-timeline:view();animation-range:cover 30% cover 45%}
 }
 
@@ -472,7 +472,7 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 /* About: founder quote fills in word by word while scrolling (reverses on the way up) */
 @supports (animation-timeline: view()){
   .a-quote blockquote{view-timeline:--a-quote block}
-  .a-fill{background:linear-gradient(90deg,var(--ink) 50%,#D5CCBA 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:h-fill linear both;animation-timeline:--a-quote;animation-range:cover 10% cover 50%}
+  .a-fill{background:linear-gradient(90deg,var(--ink) 50%,#D5CCBA 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:h-fill linear both;animation-timeline:--a-quote;animation-range:cover 5% cover 35%}
 }
 @media (prefers-reduced-motion:reduce){
   .a-fill{color:var(--ink)!important;background:none!important}
@@ -481,7 +481,7 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 /* phones and tablets: entrance motion only, no fade-out while reading (never for reduced-motion users) */
 @media (max-width:900px) and (prefers-reduced-motion:no-preference){
   @supports (animation-timeline: view()){
-    .rev,.h-step{animation:h-in linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+    .rev,.h-step{animation:h-in linear both;animation-timeline:view();animation-range:entry 0% entry 200px}
   }
 }
 
