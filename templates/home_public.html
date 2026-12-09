@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
   <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=16">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=17">
   <meta name="theme-color" content="#0B1310">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
@@ -34,6 +34,7 @@
   <div class="h-progress" aria-hidden="true"></div>
 
   {% include "_site_header.html" %}
+  {% include "_toast.html" %}
 
   <main id="main">
     <section class="h-hero" aria-labelledby="h-hero-title">
@@ -352,7 +353,7 @@
 
   {% include "_site_footer.html" %}
 
-  <script src="{{ url_for('static', filename='js/home.js') }}?v=5" defer></script>
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=6" defer></script>
   {% include "_feedback.html" %}
 </body>
 </html>

@@ -776,3 +776,12 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 @media (max-width:599px){
   .c-row{grid-template-columns:1fr}
 }
+
+/* Flash toasts (pages without their own message area) */
+.h-toasts{position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:80;display:grid;gap:8px;width:min(92vw,420px);transition:opacity .4s,transform .4s}
+.h-toasts.is-leaving{opacity:0;transform:translate(-50%,-10px)}
+.h-toast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;border-radius:16px;background:var(--cream);color:var(--ink);font-size:15px;font-weight:500;box-shadow:0 20px 40px -18px rgba(0,0,0,.45);border:1px solid var(--line);animation:h-up .45s cubic-bezier(.2,.7,.2,1) both}
+.h-toast--success{background:#E4F4EA;border-color:#B7DEC5;color:#1F5A37}
+.h-toast--error{background:#FDECE6;border-color:#F6C3B2;color:#8A2A0F}
+.h-toast__x{flex:none;background:none;border:0;font-size:22px;line-height:1;color:inherit;opacity:.6;cursor:pointer;padding:2px 6px;border-radius:8px}
+.h-toast__x:hover{opacity:1;background:rgba(11,19,16,.06)}
