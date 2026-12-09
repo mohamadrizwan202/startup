@@ -159,3 +159,18 @@ def test_register_page_keeps_form_contract(monkeypatch):
     assert "register-health-goals.js" in html
     assert 'type="submit"' in html
     assert html.count("feedback.js") == 1
+
+
+def test_pricing_page_new_design_and_seo():
+    client = appmod.app.test_client()
+    resp = client.get("/pricing")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "PureFyul Pricing: Free Recipe Builder, Pro for $7.99/month" in html
+    assert html.count("<h1") == 1
+    assert 'class="h-hdr"' in html and 'class="h-foot"' in html
+    assert "Log in to upgrade" in html
+    assert "overnight oats" in html and "energy bites" in html
+    blocks = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
+    faq = [json.loads(b) for b in blocks if '"FAQPage"' in b]
+    assert faq and len(faq[0]["mainEntity"]) == 6

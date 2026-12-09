@@ -2,230 +2,205 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/pricing.css') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=15">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+  <meta name="theme-color" content="#0B1310">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
   {% include "_adsense_head.html" %}
+  <!-- Microsoft Clarity -->
+<script nonce="{{ csp_nonce }}" type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xunbra1zht");
+</script>
+{%- set faqs = [
+  {"q": "Is the free plan really free?", "a": "Yes. The free plan has no time limit and needs no credit card. You can build smoothies, overnight oats, breakfast bowls and energy bites for any of the six goals, see the nutrition facts, and personalize smoothies."},
+  {"q": "What does Pro include?", "a": "Pro is $7.99 a month. It adds saving recipes to your account, share links for saved recipes, the weekly meal planner, and exporting recipes to Excel (.xlsx)."},
+  {"q": "Can I cancel Pro anytime?", "a": "Yes. You can cancel your Pro subscription at any time, and you won't be charged for the next billing period."},
+  {"q": "What happens to Pro after I cancel?", "a": "Pro stays active until the end of the billing period you've already paid for. Canceling does not refund unused days."},
+  {"q": "How accurate is the nutrition data?", "a": "Nutrition is worked out from ingredient data and the amounts in each recipe. Actual values can vary by brand and preparation. It is for information only, not medical advice."},
+  {"q": "How does PureFyul handle my data?", "a": "PureFyul keeps account information and basic service logs. Cookies may also be used for advertising. See our Privacy Policy for what we collect, how it is shared, and your choices."}
+] -%}
+{%- set faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []} -%}
+{%- for f in faqs -%}{%- set _ = faq_ld["mainEntity"].append({"@type": "Question", "name": f.q, "acceptedAnswer": {"@type": "Answer", "text": f.a}}) -%}{%- endfor %}
+  <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ faq_ld|tojson }}</script>
 </head>
-<body>
-  {% include "_navbar.html" %}
-  <main class="pricing-page">
+<body class="h-body">
+  <a class="h-skip" href="#main">Skip to content</a>
+  <div class="h-progress" aria-hidden="true"></div>
+  {% include "_site_header.html" %}
 
-    <!-- Hero -->
-    <section class="pricing-hero">
-      <h1 class="pricing-hero-title">Build for free. Explore Pro.</h1>
-      <p class="pricing-hero-subtitle">
-        Choose a health goal and time of day, personalize ingredients and quantities, and review estimated nutrition for free. Compare Free and Pro features below.
-      </p>
+  <main id="main">
+    <section class="h-hero h-hero--page p-hero" aria-labelledby="p-title">
+      <div class="h-blob" aria-hidden="true" style="width:520px;height:520px;background:#FF6B3D;opacity:.26;top:-160px;right:-100px"></div>
+      <div class="h-blob" aria-hidden="true" style="width:420px;height:420px;background:#3FA36B;opacity:.28;bottom:-200px;left:-120px;animation-delay:-6s"></div>
+      <div class="h-hero__dots" aria-hidden="true"></div>
+      <div class="h-wrap h-hero__in">
+        <div class="h-hero__copy p-hero__copy">
+          <p class="h-eyebrow h-load">Pricing</p>
+          <h1 class="h-h1" id="p-title">
+            <span class="h-word" style="animation-delay:.05s">Free</span>
+            <span class="h-word" style="animation-delay:.12s">to</span>
+            <span class="h-word" style="animation-delay:.19s">build.</span>
+            <span class="h-word serif" style="animation-delay:.32s">Pro when you want more.</span>
+          </h1>
+          <p class="h-hero__sub h-load" style="animation-delay:.5s">Build smoothies, overnight oats, breakfast bowls and energy bites for free. Pro is $7.99 a month and adds saved recipes, share links, the weekly meal planner and Excel export.</p>
+        </div>
+      </div>
     </section>
 
-    <!-- Pricing Cards -->
-    <section class="pricing-section">
-      <div class="pricing-cards">
-
-        <!-- Free Card -->
-        <div class="pricing-card">
-          <div class="pricing-card__header">
-            <h2 class="pricing-card__name">Free</h2>
-            <div class="pricing-card__price">
-              <span class="pricing-card__amount">$0</span>
-              <span class="pricing-card__period">forever</span>
+    <section class="p-plans" aria-label="Plans">
+      <div class="h-wrap">
+        <div class="p-grid">
+          <article class="p-card rev">
+            <div class="p-card__head">
+              <h2 class="p-card__name">Free</h2>
+              <p class="p-card__price">$0<span>forever</span></p>
+              <p class="p-card__desc">Everything you need to build a recipe around your goal.</p>
             </div>
-            <p class="pricing-card__desc">Build smoothies by health goal and time of day, then adjust ingredients and review estimated nutrition.</p>
-          </div>
-          <ul class="pricing-card__features">
-            <li class="pricing-card__feature pricing-card__feature--yes">Smoothie Builder</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Personalize Ingredients &amp; Quantities</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Estimated Nutrition</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Health Goal Guidance</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Shareable Result Cards <span aria-label="Free account required">(free account)</span></li>
-            <li class="pricing-card__feature pricing-card__feature--no">Save Recipes — Pro only</li>
-            <li class="pricing-card__feature pricing-card__feature--no">Meal Planner — Pro only</li>
-            <li class="pricing-card__feature pricing-card__feature--no">Excel export — Pro only</li>
-          </ul>
-          {% if current_user.is_authenticated %}
-          <a href="{{ url_for('app_home') }}" class="pricing-card__cta pricing-card__cta--ghost">
-            Go to App
-          </a>
-          {% else %}
-          <a href="{{ url_for('register') }}" class="pricing-card__cta pricing-card__cta--ghost">
-            Get Started Free
-          </a>
-          {% endif %}
-        </div>
-
-        <!-- Pro Card -->
-        <div class="pricing-card pricing-card--pro">
-          <div class="pricing-card__header">
-            <h2 class="pricing-card__name">Pro</h2>
-            <div class="pricing-card__price">
-              <span class="pricing-card__amount">$7.99</span>
-              <span class="pricing-card__period">/ month</span>
-            </div>
-            <p class="pricing-card__desc">For people serious about their nutrition goals.</p>
-          </div>
-          <ul class="pricing-card__features">
-            <li class="pricing-card__feature pricing-card__feature--yes">Everything in Free</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Save Recipes</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Weekly Meal Planner</li>
-            <li class="pricing-card__feature pricing-card__feature--yes">Export Recipes to Excel (.xlsx)</li>
-          </ul>
-          {% if current_user.is_authenticated %}
-            {% if not pricing_plan_available %}
-              <p class="pricing-card__note">
-                We couldn't verify your plan right now. Please try again shortly.
-              </p>
-            {% elif pricing_user_plan == 'pro' and has_stripe_billing %}
-    <form method="get" action="{{ url_for('manage_pro') }}">
-      <button type="submit" class="pricing-card__cta pricing-card__cta--pro">Manage Pro</button>
-    </form>
-{% elif pricing_user_plan == 'pro' %}
-              <p class="pricing-card__note">
-                <strong>Pro active</strong>
-              </p>
+            <ul class="p-list">
+              <li>All four recipe types: smoothies, overnight oats, breakfast bowls and energy bites</li>
+              <li>Six goals and every time of day</li>
+              <li>Nutrition facts on every recipe</li>
+              <li>Personalize smoothie ingredients and amounts</li>
+              <li>Shareable result cards <span class="p-muted">(free account)</span></li>
+            </ul>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('app_home') }}" class="h-btn h-btn--block p-btn-ghost">Go to the builder</a>
             {% else %}
-              <form method="get" action="{{ url_for('pro_checkout') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="pricing-card__cta pricing-card__cta--pro">
-                  Upgrade to Pro — $7.99/month
-                </button>
-              </form>
+            <a href="{{ url_for('register') }}" class="h-btn h-btn--block p-btn-ghost">Get started free</a>
             {% endif %}
+          </article>
+
+          <article class="p-card p-card--pro rev">
+            <div class="h-blob" aria-hidden="true" style="width:280px;height:280px;background:#FF6B3D;opacity:.3;top:-100px;right:-70px"></div>
+            <div class="p-card__in">
+              <div class="p-card__head">
+                <h2 class="p-card__name">Pro <span class="p-badge">Most features</span></h2>
+                <p class="p-card__price">$7.99<span>/ month</span></p>
+                <p class="p-card__desc">For keeping your recipes and planning your week.</p>
+              </div>
+              <ul class="p-list">
+                <li>Everything in Free</li>
+                <li>Save recipes to your account</li>
+                <li>Share saved recipes with a link</li>
+                <li>Weekly meal planner</li>
+                <li>Export recipes to Excel (.xlsx)</li>
+              </ul>
+              {% if current_user.is_authenticated %}
+                {% if not pricing_plan_available %}
+                  <p class="p-note">We couldn't verify your plan right now. Please try again shortly.</p>
+                {% elif pricing_user_plan == 'pro' and has_stripe_billing %}
+                  <form method="get" action="{{ url_for('manage_pro') }}">
+                    <button type="submit" class="h-btn h-btn--hot h-btn--block">Manage Pro</button>
+                  </form>
+                {% elif pricing_user_plan == 'pro' %}
+                  <p class="p-note"><strong>Pro active</strong></p>
+                {% else %}
+                  <form method="get" action="{{ url_for('pro_checkout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="h-btn h-btn--hot h-btn--block">Upgrade to Pro, $7.99/month</button>
+                  </form>
+                {% endif %}
+              {% else %}
+                <a href="{{ url_for('login', next=url_for('pricing')) }}" class="h-btn h-btn--hot h-btn--block">Log in to upgrade</a>
+              {% endif %}
+              {% if current_user.is_authenticated
+                    and pricing_user_plan == 'pro'
+                    and has_stripe_billing
+                    and pricing_cancel_at %}
+              <p class="p-note">
+                <strong>Pro active until {{ pricing_period_end_label or 'the end of your billing period' }}</strong><br>
+                Cancellation scheduled. No further renewal charges.
+              </p>
+              {% elif not (
+                    current_user.is_authenticated
+                    and pricing_user_plan == 'pro'
+                    and not has_stripe_billing
+                  ) %}
+              <p class="p-note">Cancel anytime. Pro stays active through the billing period you've already paid for.</p>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-compare-sec" aria-labelledby="p-compare-title">
+      <div class="h-wrap">
+        <div class="h-sechead rev">
+          <div>
+            <p class="h-eyebrow">Compare plans</p>
+            <h2 class="h-h2" id="p-compare-title">What's in <span class="serif c-hotdk">Free and Pro.</span></h2>
+          </div>
+        </div>
+        <div class="p-table rev" role="table" aria-label="Free and Pro features">
+          <div class="p-row p-row--head" role="row"><span role="columnheader">Feature</span><span role="columnheader">Free</span><span role="columnheader">Pro</span></div>
+          {% set rows = [
+            ("Smoothies, overnight oats, breakfast bowls and energy bites", "yes", "yes"),
+            ("Six goals and every time of day", "yes", "yes"),
+            ("Nutrition facts on every recipe", "yes", "yes"),
+            ("Personalize smoothies", "yes", "yes"),
+            ("Shareable result cards", "Free account", "yes"),
+            ("Save recipes", "no", "yes"),
+            ("Share links for saved recipes", "no", "yes"),
+            ("Weekly meal planner", "no", "yes"),
+            ("Export to Excel (.xlsx)", "no", "yes")
+          ] %}
+          {% for r in rows %}
+          <div class="p-row" role="row">
+            <span role="rowheader">{{ r[0] }}</span>
+            {% for v in (r[1], r[2]) %}
+            <span role="cell">{% if v == 'yes' %}<i class="p-yes" aria-label="Included"></i>{% elif v == 'no' %}<i class="p-no" aria-label="Not included"></i>{% else %}<em class="p-tag">{{ v }}</em>{% endif %}</span>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="h-faq" id="faq" aria-labelledby="p-faq-title">
+      <div class="h-wrap h-faq__in">
+        <div class="h-faq__side rev">
+          <p class="h-eyebrow">FAQ</p>
+          <h2 class="h-h2" id="p-faq-title">Questions about <span class="serif c-hotdk">plans and billing</span></h2>
+        </div>
+        <div class="h-faq__list">
+          {% for f in faqs %}
+          <details class="rev">
+            <summary>{{ f.q }}</summary>
+            <p>{{ f.a }}{% if 'Privacy Policy' in f.a %} <a href="/privacy">Read the Privacy Policy</a>.{% endif %}</p>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="h-cta" aria-labelledby="p-cta-title">
+      <div class="h-wrap">
+        <div class="h-cta__box rev-zoom">
+          <div class="h-cta__ring" aria-hidden="true"></div>
+          <h2 id="p-cta-title">Start with<br><span class="serif">the free plan.</span></h2>
+          <p>No credit card. Your first recipe is three clicks away.</p>
+          {% if current_user.is_authenticated %}
+          <a class="h-btn h-btn--ink" href="{{ url_for('app_home') }}">Go to the builder <span class="arr" aria-hidden="true">&rarr;</span></a>
           {% else %}
-          <a
-            href="{{ url_for('login', next=url_for('pricing')) }}"
-            class="pricing-card__cta pricing-card__cta--pro"
-          >
-            Log in to upgrade
-          </a>
-          {% endif %}
-          {% if current_user.is_authenticated
-                and pricing_user_plan == 'pro'
-                and has_stripe_billing
-                and pricing_cancel_at %}
-          <p class="pricing-card__note">
-            <strong>
-              Pro active until
-              {{ pricing_period_end_label or 'the end of your billing period' }}
-            </strong><br>
-            Cancellation scheduled — no further renewal charges.
-          </p>
-          {% elif not (
-                current_user.is_authenticated
-                and pricing_user_plan == 'pro'
-                and not has_stripe_billing
-              ) %}
-          <p class="pricing-card__note">
-            Cancel anytime. Pro stays active through the billing period you've already paid for.
-          </p>
+          <a class="h-btn h-btn--ink" href="{{ url_for('register') }}">Start free <span class="arr" aria-hidden="true">&rarr;</span></a>
           {% endif %}
         </div>
-
+        <p class="p-disclaimer" role="note">Information only, not medical advice. For medical decisions, talk to a qualified professional.</p>
       </div>
     </section>
-
-    <!-- Feature Comparison -->
-    <section class="pricing-section">
-      <h2 class="pricing-section-title">What's included</h2>
-      <div class="pricing-compare">
-        <div class="pricing-compare__row pricing-compare__row--header">
-          <div class="pricing-compare__feature">Feature</div>
-          <div class="pricing-compare__col">Free</div>
-          <div class="pricing-compare__col">Pro</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Smoothie Builder</div>
-          <div class="pricing-compare__col">✅</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Personalize Ingredients &amp; Quantities</div>
-          <div class="pricing-compare__col">✅</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Estimated Nutrition</div>
-          <div class="pricing-compare__col">✅</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Health Goal Guidance</div>
-          <div class="pricing-compare__col">✅</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Shareable Result Cards</div>
-          <div class="pricing-compare__col">✅ Free account</div>
-          <div class="pricing-compare__col">✅ Included</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Save Recipes</div>
-          <div class="pricing-compare__col">—</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Weekly Meal Planner</div>
-          <div class="pricing-compare__col">—</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-        <div class="pricing-compare__row">
-          <div class="pricing-compare__feature">Excel export</div>
-          <div class="pricing-compare__col">—</div>
-          <div class="pricing-compare__col">✅</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="pricing-section">
-      <h2 class="pricing-section-title">Frequently Asked Questions</h2>
-      <div class="pricing-faq">
-        <div class="pricing-faq-item">
-          <h3 class="pricing-faq-question">Is the free plan really free forever?</h3>
-          <p class="pricing-faq-answer">Yes. The free plan stays free with no time limit. You can build a smoothie around a health goal and time of day, review estimated nutrition, and personalize ingredient quantities without a credit card. Sharing a completed smoothie result requires a free account, but no payment is required.</p>
-        </div>
-        <div class="pricing-faq-item">
-          <h3 class="pricing-faq-question">Can I cancel Pro anytime?</h3>
-          <p class="pricing-faq-answer">Yes. You can cancel your Pro subscription at any time. You won't be charged for the next billing period.</p>
-        </div>
-        <div class="pricing-faq-item">
-          <h3 class="pricing-faq-question">What happens to Pro access after I cancel?</h3>
-          <p class="pricing-faq-answer">Your Pro access continues until the end of the billing period you've already paid for. Canceling does not automatically refund unused days.</p>
-        </div>
-        <div class="pricing-faq-item">
-          <h3 class="pricing-faq-question">How does PureFyul handle my data?</h3>
-          <p class="pricing-faq-answer">PureFyul collects account information and basic service logs. Cookies may also be used for advertising. We use reasonable safeguards to protect information. See our Privacy Policy for details about data collection, sharing, and your choices.</p>
-        </div>
-        <div class="pricing-faq-item">
-          <h3 class="pricing-faq-question">How accurate is the nutrition data?</h3>
-          <p class="pricing-faq-answer">Nutrition estimates are calculated using ingredient data and the quantities in your smoothie. Actual values may vary by ingredient, brand, and preparation. Results are for informational purposes, not medical advice.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Final CTA -->
-    <section class="pricing-cta">
-      <h2 class="pricing-cta-title">Ready to get started?</h2>
-      {% if current_user.is_authenticated %}
-      <a href="{{ url_for('app_home') }}" class="pricing-cta-button">Go to App</a>
-      {% else %}
-      <a href="{{ url_for('register') }}" class="pricing-cta-button">Start Free — No Credit Card</a>
-      {% endif %}
-    </section>
-
-    <!-- Disclaimer -->
-    <div class="pricing-disclaimer-card" role="note">
-      <p class="pricing-disclaimer-text">Information only — not medical advice. For medical decisions, consult a qualified professional.</p>
-    </div>
-
   </main>
 
-  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
-  {% include "_legal_footer.html" %}
+  {% include "_site_footer.html" %}
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=5" defer></script>
   {% include "_feedback.html" %}
 </body>
 </html>

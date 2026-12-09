@@ -3339,6 +3339,8 @@ def pricing():
 
     return render_template(
         'pricing.html',
+        page_title="PureFyul Pricing: Free Recipe Builder, Pro for $7.99/month",
+        meta_description="Build smoothies, overnight oats, breakfast bowls and energy bites free with nutrition facts. Pro is $7.99/month for saved recipes, share links, a meal planner and Excel export.",
         pricing_user_plan=pricing_user_plan,
         has_stripe_billing=has_stripe_billing,
         pricing_plan_available=pricing_plan_available,
