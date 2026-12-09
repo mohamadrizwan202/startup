@@ -44,6 +44,63 @@
     });
   });
 
+  // Two-step sign up (one form; step 2 hidden until step 1 is valid)
+  var su = document.querySelector('[data-su-form]');
+  if (su) {
+    su.classList.add('su-js');
+    var steps = su.querySelectorAll('[data-su-step]');
+    var progress = document.querySelector('[data-su-progress]');
+    var label = document.querySelector('[data-su-label]');
+    var title = document.querySelector('[data-su-title]');
+    var sub = document.querySelector('[data-su-sub]');
+    var err = su.querySelector('[data-su-err]');
+    var email = su.querySelector('#email');
+    var pw = su.querySelector('#password');
+    var pw2 = su.querySelector('#confirm_password');
+    var picker = su.querySelector('#account-health-goal-picker');
+    var need = Number((picker && picker.getAttribute('data-required-count')) || 6);
+    var copy = {
+      1: ['Create your account', 'Free to start. Save recipes and share them with a link.'],
+      2: ['Pick ' + need + ' goals', 'These become your goal shortlist when you are logged in.']
+    };
+    if (progress) progress.hidden = false;
+    var show = function (n) {
+      steps.forEach(function (st) { st.classList.toggle('is-active', st.getAttribute('data-su-step') === String(n)); });
+      document.body.classList.toggle('su-on-2', n === 2);
+      if (label) label.textContent = 'Step ' + n + ' of 2';
+      if (title) title.textContent = copy[n][0];
+      if (sub) sub.textContent = copy[n][1];
+      var first = su.querySelector('[data-su-step="' + n + '"] input:not([type=hidden])');
+      if (first) first.focus({ preventScroll: true });
+    };
+    var fail = function (msg, field) {
+      err.textContent = msg; err.hidden = false;
+      if (field) field.focus();
+    };
+    su.querySelector('[data-su-next]').addEventListener('click', function () {
+      err.hidden = true;
+      if (!email.value.trim() || !email.checkValidity()) return fail('Enter a valid email address.', email);
+      if (pw.value.length < 8) return fail('Use at least 8 characters for your password.', pw);
+      if (pw.value !== pw2.value) return fail('Passwords do not match.', pw2);
+      show(2);
+    });
+    su.querySelector('[data-su-back]').addEventListener('click', function () { show(1); });
+    [email, pw, pw2].forEach(function (f) {
+      f.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); su.querySelector('[data-su-next]').click(); }
+      });
+    });
+    su.addEventListener('submit', function (e) {
+      var picked = su.querySelectorAll('input[name="health_goals"]:checked').length;
+      if (picked !== need) {
+        e.preventDefault();
+        var st = document.getElementById('health-goal-selection-status');
+        if (st) { st.classList.remove('is-shake'); void st.offsetWidth; st.classList.add('is-shake'); }
+      }
+    });
+    show(1);
+  }
+
   var hasTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
   if (hasTimeline) return;
 
