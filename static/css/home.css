@@ -543,11 +543,31 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 .au-alt .au-link{font-size:15px}
 .au-note{margin-top:6px;font-size:13px;color:var(--muted-2);line-height:1.5}
 @media (max-width:900px){
-  .au{grid-template-columns:1fr;min-height:0}
-  .au-side{padding:110px 22px 34px}
+  .au{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:100vh;min-height:100svh;background:var(--ink)}
+  .au-side{padding:96px 22px 56px;display:block}
   .au-side__in{margin:0;max-width:none}
-  .au-side__title{font-size:30px}
-  .au-stack{display:none}
-  .au-main{padding:40px 22px 70px;align-items:flex-start}
-  .au-title{font-size:38px}
+  .au-side .h-eyebrow{margin-bottom:12px;font-size:12px}
+  .au-side__title{font-size:30px;line-height:1.05}
+  .au-stack{display:block;height:118px;margin-top:20px}
+  .au-mini{width:200px;padding:14px 16px;border-radius:18px;gap:3px}
+  .au-mini:last-child{left:128px;top:34px}
+  .au-mini small{font-size:9px}
+  .au-mini b{font-size:15px}
+  .au-mini span{font-size:11px}
+  .au-main{position:relative;z-index:1;margin-top:-28px;background:var(--cream);border-radius:30px 30px 0 0;padding:30px 22px 56px;align-items:flex-start;justify-content:flex-start}
+  .au-main::before{content:"";position:absolute;top:12px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:#DCD3C2}
+  .au-card{max-width:520px;margin:0 auto}
+  .au-title{font-size:30px}
+  .au-sub{margin-top:6px;font-size:15px}
+  .au-flash{margin-top:16px}
+  .au-form{margin-top:20px;gap:16px}
+  .au-field{gap:6px}
+  .au-field input{padding:13px 14px}
+  .au-submit{margin-top:4px;padding:14px 24px}
+  .au-alt{margin-top:20px;text-align:center}
+}
+@media (max-width:380px){
+  .au-mini{width:176px}
+  .au-mini:last-child{left:110px}
+}
 }
