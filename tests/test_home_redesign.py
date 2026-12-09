@@ -136,3 +136,26 @@ def test_login_page_keeps_form_contract():
     assert 'href="/forgot-password"' in html
     assert 'class="h-hdr"' in html
     assert html.count("feedback.js") == 1
+
+
+def test_register_page_keeps_form_contract(monkeypatch):
+    fake_catalog = [
+        {"value": v, "label": v}
+        for v in ("Skin Health", "Brain Health", "Heart Health", "Bone Health",
+                  "Eye Health", "Liver Health", "Joint Health", "Immune System")
+    ]
+    monkeypatch.setattr(appmod, "_get_account_health_goal_catalog", lambda *a, **k: fake_catalog)
+    client = appmod.app.test_client()
+    resp = client.get("/register")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert 'method="POST"' in html and 'action="/register"' in html
+    for name in ('name="csrf_token"', 'name="next"', 'name="email"', 'name="password"', 'name="confirm_password"'):
+        assert name in html, name
+    assert 'id="account-health-goal-picker"' in html
+    assert 'id="health-goal-selection-status"' in html
+    assert 'data-required-count="6"' in html
+    assert html.count('name="health_goals"') >= 6
+    assert "register-health-goals.js" in html
+    assert 'type="submit"' in html
+    assert html.count("feedback.js") == 1
