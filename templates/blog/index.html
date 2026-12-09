@@ -2,232 +2,121 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{{ page_title }}</title>
-  <meta name="description" content="{{ meta_description }}">
-  <link rel="canonical" href="{{ canonical_url }}">
-  <meta property="og:title" content="{{ page_title }}">
-  <meta property="og:description" content="{{ meta_description }}">
-  <meta property="og:url" content="{{ og_url }}">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="PureFyul">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=19">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+  <meta name="theme-color" content="#0B1310">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
   {% include "_adsense_head.html" %}
-  <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    :root {
-      --primary: #0EA5A4;
-      --primary-dark: #0B7F7E;
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-tertiary: #94A3B8;
-      --bg-primary: #FFFFFF;
-      --bg-secondary: #F8FAFC;
-      --bg-page: #f1f5f9;
-      --border: #E2E8F0;
-      --radius: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
-      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
-    }
-    body {
-      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.6;
-      min-height: 100vh;
-    }
-    .blog-hero {
-      background: linear-gradient(135deg, #0EA5A4 0%, #0B7F7E 50%, #087170 100%);
-      padding: 56px 20px 48px;
-      text-align: center;
-      color: #fff;
-    }
-    .blog-hero h1 {
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-    .blog-hero p {
-      font-size: clamp(0.9rem, 2vw, 1.05rem);
-      opacity: 0.88;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    .blog-filters {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 20px 16px 4px;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    .blog-filter-pill {
-      display: inline-block;
-      padding: 6px 16px;
-      border-radius: 100px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      background: var(--bg-primary);
-      color: var(--text-secondary);
-      transition: all 0.2s ease;
-    }
-    .blog-filter-pill:hover { border-color: var(--primary); color: var(--primary); }
-    .blog-filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .blog-container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 24px 16px 60px;
-    }
-    .blog-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-    .blog-card {
-      background: var(--bg-primary);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-    }
-    .blog-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-    .blog-card-image {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-    .blog-card-image-placeholder {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, rgba(14,165,164,0.1), rgba(14,165,164,0.03));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--primary);
-      font-size: 2rem;
-    }
-    .blog-card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
-    .blog-card-category {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
-    .blog-card-title { font-size: 1.15rem; font-weight: 600; line-height: 1.35; margin-bottom: 8px; }
-    .blog-card-excerpt {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-      flex: 1;
-      margin-bottom: 12px;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .blog-card-meta { font-size: 0.76rem; color: var(--text-tertiary); display: flex; align-items: center; gap: 12px; }
-    .blog-pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 40px; }
-    .blog-pagination a, .blog-pagination span {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 40px; height: 40px; border-radius: 10px; font-size: 0.88rem; font-weight: 500;
-      text-decoration: none; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-secondary);
-      transition: all 0.15s ease;
-    }
-    .blog-pagination a:hover { border-color: var(--primary); color: var(--primary); }
-    .blog-pagination .current { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .blog-empty { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
-    .blog-empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; }
-    .blog-empty h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); }
-    @media (min-width: 640px) { .blog-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 960px) {
-      .blog-grid { grid-template-columns: repeat(3, 1fr); }
-      .blog-container { padding: 32px 24px 80px; }
-    }
-  </style>
+  <!-- Microsoft Clarity -->
+<script nonce="{{ csp_nonce }}" type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xunbra1zht");
+</script>
 </head>
-<body>
-  {% include "_navbar.html" %}
-  <section class="blog-hero">
-    <h1>PureFyul Blog</h1>
-    <p>Smoothie recipes, ingredient deep-dives, and nutrition tips to help you blend smarter.</p>
-  </section>
-  <nav class="blog-filters" aria-label="Blog categories">
-    <a href="{{ url_for('blog_index') }}" class="blog-filter-pill {{ 'active' if not category_filter else '' }}">All</a>
-    {% for cat in categories %}
-    <a href="{{ url_for('blog_index', category=cat) }}" class="blog-filter-pill {{ 'active' if category_filter == cat else '' }}">{{ cat | capitalize }}</a>
-    {% endfor %}
-  </nav>
-  <main class="blog-container">
-    {% if posts %}
-    <div class="blog-grid">
-      {% for post in posts %}
-      <a href="{{ url_for('blog_post', slug=post.slug) }}" class="blog-card">
-        {% if post.cover_image_url %}
-        <img src="{{ post.cover_image_url }}" alt="{{ post.title }}" class="blog-card-image" loading="lazy">
-        {% else %}
-        <div class="blog-card-image-placeholder">🥤</div>
-        {% endif %}
-        <div class="blog-card-body">
-          <span class="blog-card-category">{{ post.category or 'General' }}</span>
-          <h2 class="blog-card-title">{{ post.title }}</h2>
-          <p class="blog-card-excerpt">{{ post.excerpt or '' }}</p>
-          <div class="blog-card-meta">
-            <span>{{ post.author or 'PureFyul Team' }}</span>
-            <span>·</span>
-            <span>{{ post.reading_time_min or 5 }} min read</span>
-            {% if post.published_at %}
-            <span>·</span>
-            <span>{{ post.published_at.strftime('%b %d, %Y') }}</span>
-            {% endif %}
-          </div>
+<body class="h-body">
+  <a class="h-skip" href="#main">Skip to content</a>
+  <div class="h-progress" aria-hidden="true"></div>
+  {% include "_site_header.html" %}
+  {% include "_toast.html" %}
+
+  <main id="main">
+    <section class="h-hero h-hero--page b-hero" aria-labelledby="b-title">
+      <div class="h-blob" aria-hidden="true" style="width:520px;height:520px;background:#FF6B3D;opacity:.26;top:-160px;right:-100px"></div>
+      <div class="h-blob" aria-hidden="true" style="width:420px;height:420px;background:#3FA36B;opacity:.28;bottom:-200px;left:-120px;animation-delay:-6s"></div>
+      <div class="h-hero__dots" aria-hidden="true"></div>
+      <div class="h-wrap h-hero__in">
+        <div class="h-hero__copy">
+          <p class="h-eyebrow h-load">Blog</p>
+          <h1 class="h-h1" id="b-title">
+            <span class="h-word" style="animation-delay:.05s">The</span>
+            <span class="h-word" style="animation-delay:.12s">PureFyul</span>
+            <span class="h-word serif" style="animation-delay:.24s">blog.</span>
+          </h1>
+          <p class="h-hero__sub h-load" style="animation-delay:.4s">Recipe ideas, ingredient guides and nutrition tips for smoothies, overnight oats, breakfast bowls and energy bites.</p>
+          <nav class="b-pills h-load" style="animation-delay:.5s" aria-label="Blog categories">
+            <a href="{{ url_for('blog_index') }}" class="b-pill{{ ' is-active' if not category_filter else '' }}"{% if not category_filter %} aria-current="page"{% endif %}>All</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('blog_index', category=cat) }}" class="b-pill{{ ' is-active' if category_filter == cat else '' }}"{% if category_filter == cat %} aria-current="page"{% endif %}>{{ cat | capitalize }}</a>
+            {% endfor %}
+          </nav>
         </div>
-      </a>
-      {% endfor %}
-    </div>
-    {% if total_pages > 1 %}
-    <nav class="blog-pagination" aria-label="Blog pagination">
-      {% if page > 1 %}
-      <a href="{{ url_for('blog_index', page=page-1, category=category_filter, tag=tag_filter) }}">←</a>
-      {% endif %}
-      {% for p in range(1, total_pages + 1) %}
-        {% if p == page %}
-        <span class="current">{{ p }}</span>
-        {% elif p <= 3 or p >= total_pages - 1 or (p >= page - 1 and p <= page + 1) %}
-        <a href="{{ url_for('blog_index', page=p, category=category_filter, tag=tag_filter) }}">{{ p }}</a>
+      </div>
+    </section>
+
+    <section class="b-list" aria-label="Posts">
+      <div class="h-wrap">
+        {% if tag_filter %}<p class="b-filter-note">Posts tagged <strong>{{ tag_filter }}</strong> · <a href="{{ url_for('blog_index') }}">Show all</a></p>{% endif %}
+        {% if posts %}
+        <div class="b-grid">
+          {% for post in posts %}
+          <a href="{{ url_for('blog_post', slug=post.slug) }}" class="b-card rev-tilt">
+            {% if post.cover_image_url %}
+            <img src="{{ post.cover_image_url }}" alt="{{ post.title }}" class="b-card__img" loading="lazy">
+            {% else %}
+            <div class="b-card__img b-card__ph b-card__ph--{{ loop.index0 % 4 }}" aria-hidden="true"><span>{{ (post.category or 'General')|capitalize }}</span></div>
+            {% endif %}
+            <div class="b-card__body">
+              <span class="b-cat">{{ post.category or 'General' }}</span>
+              <h2 class="b-card__title">{{ post.title }}</h2>
+              {% if post.excerpt %}<p class="b-card__ex">{{ post.excerpt }}</p>{% endif %}
+              <div class="b-meta">
+                <span>{{ post.reading_time_min or 5 }} min read</span>
+                {% if post.published_at %}<span aria-hidden="true">·</span><span>{{ post.published_at.strftime('%b %d, %Y') }}</span>{% endif %}
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+
+        {% if total_pages > 1 %}
+        <nav class="b-pages" aria-label="Blog pagination">
+          {% if page > 1 %}
+          <a href="{{ url_for('blog_index', page=page-1, category=category_filter, tag=tag_filter) }}" aria-label="Previous page">&larr;</a>
+          {% endif %}
+          {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="is-current" aria-current="page">{{ p }}</span>
+            {% elif p <= 3 or p >= total_pages - 1 or (p >= page - 1 and p <= page + 1) %}
+            <a href="{{ url_for('blog_index', page=p, category=category_filter, tag=tag_filter) }}">{{ p }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page < total_pages %}
+          <a href="{{ url_for('blog_index', page=page+1, category=category_filter, tag=tag_filter) }}" aria-label="Next page">&rarr;</a>
+          {% endif %}
+        </nav>
         {% endif %}
-      {% endfor %}
-      {% if page < total_pages %}
-      <a href="{{ url_for('blog_index', page=page+1, category=category_filter, tag=tag_filter) }}">→</a>
-      {% endif %}
-    </nav>
-    {% endif %}
-    {% else %}
-    <div class="blog-empty">
-      <div class="blog-empty-icon">📝</div>
-      <h2>No posts yet</h2>
-      <p>Blog posts are on the way. Check back soon!</p>
-    </div>
-    {% endif %}
+        {% else %}
+        <div class="b-empty">
+          <h2>No posts here yet</h2>
+          <p>New posts are on the way. In the meantime, build a recipe in three clicks.</p>
+          <a class="h-btn h-btn--ink" href="{{ url_for('app_home') }}">Build a recipe <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="h-cta" aria-labelledby="b-cta-title">
+      <div class="h-wrap">
+        <div class="h-cta__box rev-zoom">
+          <div class="h-cta__ring" aria-hidden="true"></div>
+          <h2 id="b-cta-title">Read it.<br><span class="serif">Then make it.</span></h2>
+          <p>Pick a goal and a time. Your recipe is three clicks away.</p>
+          <a class="h-btn h-btn--ink" href="{{ url_for('app_home') }}">Build a recipe free <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+    </section>
   </main>
-  {% include "_footer.html" ignore missing %}
+
+  {% include "_site_footer.html" %}
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=7" defer></script>
+  {% include "_feedback.html" %}
 </body>
 </html>

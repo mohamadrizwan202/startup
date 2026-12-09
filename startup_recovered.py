@@ -4550,7 +4550,7 @@ def blog_index():
     categories = ["recipes", "nutrition", "spotlights", "lifestyle"]
 
     canonical = "https://purefyul.com/blog"
-    meta_desc = "Smoothie recipes, ingredient guides, and nutrition tips from PureFyul."
+    meta_desc = "Recipe ideas, ingredient guides and nutrition tips for smoothies, overnight oats, breakfast bowls and energy bites, from PureFyul."
 
     html_out = render_template(
         "blog/index.html",
@@ -4560,7 +4560,7 @@ def blog_index():
         category_filter=category,
         tag_filter=tag,
         categories=categories,
-        page_title="Blog | PureFyul",
+        page_title="PureFyul Blog: Recipe Ideas, Ingredient Guides and Nutrition Tips",
         meta_description=meta_desc,
         canonical_url=canonical,
         og_url=canonical,
