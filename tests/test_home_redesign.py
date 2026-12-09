@@ -121,3 +121,18 @@ def test_about_page_uses_new_design():
         if "ld+json" in tag:
             continue
         assert "nonce=" in tag, tag
+
+
+def test_login_page_keeps_form_contract():
+    client = appmod.app.test_client()
+    resp = client.get("/login?next=/recipes")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert 'method="POST"' in html and 'action="/login"' in html
+    assert 'name="csrf_token"' in html
+    assert 'name="next"' in html
+    assert 'name="email"' in html and 'autocomplete="email"' in html
+    assert 'name="password"' in html and 'autocomplete="current-password"' in html
+    assert 'href="/forgot-password"' in html
+    assert 'class="h-hdr"' in html
+    assert html.count("feedback.js") == 1

@@ -2,302 +2,88 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in - PureFyul</title>
   <link rel="canonical" href="https://purefyul.com{{ request.path }}">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=13">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - PureFyul</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --primary: #0EA5A4;
-      --primary-dark: #0B7F7E;
-      --secondary: #0B7F7E;
-      --accent: #0EA5A4;
-      --success: #10b981;
-      --danger: #ef4444;
-      --text-primary: #1a202c;
-      --text-secondary: #4a5568;
-      --bg-primary: #ffffff;
-      --bg-secondary: #f7fafc;
-      --border: #e2e8f0;
-      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
-      --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.2);
-      --radius: 12px;
-      --radius-lg: 16px;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-      background: linear-gradient(135deg, #0EA5A4 0%, #0B7F7E 50%, #0EA5A4 100%);
-      background-attachment: fixed;
-      min-height: 100vh;
-      color: var(--text-primary);
-      line-height: 1.6;
-      display: block;
-      padding: 0;
-      margin: 0;
-
-    }
-
-    .auth-page {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: calc(100vh - 72px);
-      padding: 20px;
-      box-sizing: border-box;
-    }
-
-    .login-container {
-      width: 100%;
-      max-width: 450px;
-    }
-
-
-    /* Login Card */
-    .login-card {
-      background: white;
-      border-radius: var(--radius-lg);
-      padding: 40px;
-      box-shadow: var(--shadow-xl);
-      margin-bottom: 20px;
-    }
-
-    .login-card h1 {
-      font-size: 2rem;
-      color: var(--primary);
-      margin-bottom: 10px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .login-card .subtitle {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      margin-bottom: 30px;
-      text-align: center;
-    }
-
-    /* Flash Messages */
-    .flash-messages {
-      margin-bottom: 25px;
-    }
-
-    .flash-message {
-      padding: 15px 20px;
-      border-radius: var(--radius);
-      margin-bottom: 15px;
-      font-weight: 500;
-      font-size: 0.95rem;
-    }
-
-    .flash-message.success {
-      background: #d1fae5;
-      color: #065f46;
-      border-left: 4px solid var(--success);
-    }
-
-    .flash-message.error {
-      background: #fee2e2;
-      color: #991b1b;
-      border-left: 4px solid var(--danger);
-    }
-
-    .flash-message.message {
-      background: #fff8e6;
-      color: #7a5c00;
-      border-left: 4px solid #f0a500;
-    }
-
-    .flash-message.info {
-      background: #dbeafe;
-      color: #1e40af;
-      border-left: 4px solid var(--primary);
-    }
-
-    /* Form Styles */
-    .form-group {
-      margin-bottom: 25px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 1rem;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      font-family: inherit;
-      transition: all 0.2s ease;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-    }
-
-    .form-group input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-
-    .form-group input::placeholder {
-      color: var(--text-secondary);
-      opacity: 0.6;
-    }
-
-    /* Submit Button */
-    .submit-button {
-      width: 100%;
-      padding: 15px 30px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: white;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-      border: none;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: var(--shadow-lg);
-      margin-top: 10px;
-    }
-
-    .submit-button:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-xl);
-    }
-
-    .submit-button:active {
-      transform: translateY(0);
-    }
-
-    .submit-button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    /* Register Link */
-    .register-link {
-      text-align: center;
-      padding: 25px;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(10px);
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .register-link p {
-      color: white;
-      font-size: 1rem;
-      margin-bottom: 10px;
-    }
-
-    .register-link a {
-      color: white;
-      text-decoration: underline;
-      font-weight: 600;
-      transition: opacity 0.2s ease;
-    }
-
-    .register-link a:hover {
-      opacity: 0.9;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .login-card {
-        padding: 30px 25px;
-      }
-
-      .login-card h1 {
-        font-size: 1.5rem;
-      }
-    }
-  </style>
+  <meta name="theme-color" content="#0B1310">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_adsense_head.html" %}
+  <!-- Microsoft Clarity -->
+<script nonce="{{ csp_nonce }}" type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xunbra1zht");
+</script>
 </head>
-<body>
-  {% include "_navbar.html" %}
+<body class="h-body h-body--solid">
+  <a class="h-skip" href="#main">Skip to content</a>
+  {% include "_site_header.html" %}
 
-  <div class="auth-page">
-    <div class="login-container">
-    <!-- Login Card -->
-    <div class="login-card">
-      <h1>Welcome Back</h1>
-      <p class="subtitle">Sign in to your PureFyul account</p>
-      
-      <!-- Flash Messages -->
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div class="flash-messages">
+  <main id="main" class="au">
+    <aside class="au-side" aria-hidden="true">
+      <div class="h-blob" style="width:460px;height:460px;background:#FF6B3D;opacity:.26;top:-140px;right:-120px"></div>
+      <div class="h-blob" style="width:380px;height:380px;background:#3FA36B;opacity:.28;bottom:-160px;left:-100px;animation-delay:-6s"></div>
+      <div class="h-hero__dots"></div>
+      <div class="au-side__in">
+        <p class="h-eyebrow">Welcome back</p>
+        <p class="au-side__title">Your recipes are <span class="serif c-hot">right where you left them.</span></p>
+        <div class="au-stack">
+          <div class="au-mini bg-mint"><small>BREAKFAST BOWL</small><b>Kefir Raspberry Chia Bowl</b><span>362 kcal · 17 g protein</span></div>
+          <div class="au-mini bg-cream"><small>OVERNIGHT OATS</small><b>Blueberry Flax Overnight Oats</b><span>419 kcal · 18 g protein</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="au-main" aria-labelledby="au-title">
+      <div class="au-card h-load">
+        <h1 class="au-title" id="au-title">Log in</h1>
+        <p class="au-sub">Welcome back to PureFyul.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="au-flash" role="status">
             {% for category, message in messages %}
-              <div class="flash-message {{ category }}">{{ message }}</div>
+            <div class="au-flash__msg au-flash__msg--{{ category }}">{{ message }}</div>
             {% endfor %}
           </div>
-        {% endif %}
-      {% endwith %}
-      
-      <!-- Login Form -->
-      <form method="POST" action="{{ url_for('login') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-        <input type="hidden" name="next" value="{{ next_url or '' }}"/>
-        
-        <div class="form-group">
-          <label for="email">Email Address</label>
-          <input 
-            type="email" 
-            id="email" 
-            name="email" 
-            required
-            placeholder="your.email@example.com"
-            autocomplete="email"
-            value="{{ request.form.email if request.form }}"
-          >
-        </div>
-        
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input 
-            type="password" 
-            id="password" 
-            name="password" 
-            required
-            placeholder="Enter your password"
-            autocomplete="current-password"
-          >
-        </div>
-        
-        <button type="submit" class="submit-button">Sign In</button>
-        <p style="text-align:center; margin-top:1rem; font-size:0.9rem;"><a href="/forgot-password" style="color:#0EA5A4; font-weight:600; text-decoration:none;">Forgot your password?</a></p>
-      </form>
-    </div>
-    
-    <!-- Register Link -->
-    <div class="register-link">
-      <p>Don't have an account?</p>
-      <p><a href="{{ url_for('register', next=next_url) if next_url else url_for('register') }}">Create an account here</a></p>
-    </div>
-    </div>
-  </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}" class="au-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <input type="hidden" name="next" value="{{ next_url or '' }}"/>
+
+          <div class="au-field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com" value="{{ request.form.email if request.form }}">
+          </div>
+
+          <div class="au-field">
+            <div class="au-field__row">
+              <label for="password">Password</label>
+              <a class="au-link" href="/forgot-password">Forgot password?</a>
+            </div>
+            <div class="au-pw">
+              <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Your password">
+              <button type="button" class="au-pw__btn" data-pw-toggle="password" aria-controls="password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="h-btn h-btn--ink h-btn--block au-submit">Log in</button>
+        </form>
+
+        <p class="au-alt">New to PureFyul? <a class="au-link" href="{{ url_for('register', next=next_url) if next_url else url_for('register') }}">Create an account</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=4" defer></script>
   {% include "_feedback.html" %}
-  <script src="{{ url_for('static', filename='js/feedback.js') }}" defer></script>
-  {% include "_legal_footer.html" %}
-  <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
 </body>
 </html>
