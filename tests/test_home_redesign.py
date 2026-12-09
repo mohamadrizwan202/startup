@@ -174,3 +174,24 @@ def test_pricing_page_new_design_and_seo():
     blocks = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
     faq = [json.loads(b) for b in blocks if '"FAQPage"' in b]
     assert faq and len(faq[0]["mainEntity"]) == 6
+
+
+def test_contact_page_keeps_form_contract():
+    client = appmod.app.test_client()
+    resp = client.get("/contact")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "Contact PureFyul: Support, Feedback and Content Corrections" in html
+    assert html.count("<h1") == 1
+    assert 'method="POST"' in html and 'action="/contact"' in html
+    for name in ('name="csrf_token"', 'name="company"', 'name="name"', 'name="email"', 'name="subject"', 'name="message"'):
+        assert name in html, name
+    for value in ("support", "feedback", "general", "business", "other"):
+        assert f'<option value="{value}"' in html, value
+    assert 'minlength="10"' in html
+    assert "pf_contact_topic" in html
+    assert 'class="h-hdr"' in html
+    for tag in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", html):
+        if "ld+json" in tag:
+            continue
+        assert "nonce=" in tag, tag
