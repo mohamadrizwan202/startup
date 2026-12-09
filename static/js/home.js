@@ -101,6 +101,18 @@
     show(1);
   }
 
+  // Flash message toasts: dismiss on click, fade out after 5 seconds
+  var toasts = document.querySelector('[data-h-toasts]');
+  if (toasts) {
+    toasts.addEventListener('click', function (e) {
+      if (e.target.closest('[data-h-toast-x]')) e.target.closest('.h-toast').remove();
+    });
+    setTimeout(function () {
+      toasts.classList.add('is-leaving');
+      setTimeout(function () { if (toasts.parentNode) toasts.remove(); }, 400);
+    }, 5000);
+  }
+
   var hasTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
   if (hasTimeline) return;
 
