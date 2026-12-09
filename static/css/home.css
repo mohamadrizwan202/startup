@@ -752,10 +752,6 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 .c-tips{list-style:none;padding:0;margin-top:16px;display:grid;gap:10px}
 .c-tips li{position:relative;padding-left:24px;font-size:15px;line-height:1.5;color:var(--muted)}
 .c-tips li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--hot)}
-.c-tpl__head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.c-copy{background:var(--cream);border:1px solid #DCD3C2;color:var(--ink)!important;padding:8px 16px}
-.c-tpl{width:100%;margin:14px 0 8px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);background:var(--cream);border:1px dashed #D2C8B5;border-radius:14px;padding:14px;resize:none}
-.c-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .c-faq{padding:8px 28px}
 .c-faq details{border-top:1px solid #EFE8DA;padding:16px 0}
 .c-faq details:first-child{border-top:0}

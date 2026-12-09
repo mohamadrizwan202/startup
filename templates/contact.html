@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
   <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=17">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=18">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
   <meta name="theme-color" content="#0B1310">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
@@ -147,22 +147,6 @@
             </ul>
           </div>
 
-          <div class="c-card c-card--soft rev">
-            <div class="c-tpl__head">
-              <h2 class="c-side__title">Bug report template</h2>
-              <button class="h-btn h-btn--sm c-copy" type="button" id="pf_copy_btn">Copy</button>
-            </div>
-            <textarea class="c-tpl" id="pf_template" rows="8" readonly aria-label="Bug report template">URL:
-Expected:
-Happened:
-Steps to reproduce:
-Device/OS:
-Browser:
-Viewport:
-Extra notes:</textarea>
-            <div class="c-sr" aria-live="polite" id="pf_copy_live"></div>
-            <p class="au-hint">Copy it, paste it into your message and fill it in.</p>
-          </div>
 
           <div class="c-card c-card--soft c-faq rev">
             <details open>
@@ -184,37 +168,6 @@ Extra notes:</textarea>
   </main>
 
   {% include "_site_footer.html" %}
-  <script nonce="{{ csp_nonce }}">
-    (function(){
-      var t = document.getElementById('pf_template');
-      if (t) {
-        try {
-          var lines = t.value.split('\n');
-          lines[0] = 'URL: ' + window.location.href;
-          lines[4] = 'Device/OS: ' + (navigator.platform || 'Unknown');
-          lines[5] = 'Browser: ' + (navigator.userAgent || 'Unknown');
-          lines[6] = 'Viewport: ' + (window.innerWidth || '') + 'x' + (window.innerHeight || '');
-          t.value = lines.join('\n');
-        } catch (e) {}
-      }
-      var btn = document.getElementById('pf_copy_btn');
-      var live = document.getElementById('pf_copy_live');
-      function announce(msg){ if (live) live.textContent = msg; if (btn) { btn.textContent = msg === 'Template copied.' ? 'Copied' : 'Copy'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1800); } }
-      async function copyTemplate(){
-        if (!t) return;
-        try {
-          await navigator.clipboard.writeText(t.value);
-          announce('Template copied.');
-        } catch (e) {
-          t.focus(); t.select();
-          try { document.execCommand('copy'); announce('Template copied.'); }
-          catch (e2) { announce('Copy failed. Select and copy manually.'); }
-          t.setSelectionRange(0, 0);
-        }
-      }
-      if (btn) btn.addEventListener('click', copyTemplate);
-    })();
-  </script>
   <script src="{{ url_for('static', filename='js/home.js') }}?v=6" defer></script>
   {% include "_feedback.html" %}
 </body>
