@@ -138,7 +138,13 @@ def test_login_page_keeps_form_contract():
     assert html.count("feedback.js") == 1
 
 
-def test_register_page_keeps_form_contract():
+def test_register_page_keeps_form_contract(monkeypatch):
+    fake_catalog = [
+        {"value": v, "label": v}
+        for v in ("Skin Health", "Brain Health", "Heart Health", "Bone Health",
+                  "Eye Health", "Liver Health", "Joint Health", "Immune System")
+    ]
+    monkeypatch.setattr(appmod, "_get_account_health_goal_catalog", lambda *a, **k: fake_catalog)
     client = appmod.app.test_client()
     resp = client.get("/register")
     assert resp.status_code == 200
