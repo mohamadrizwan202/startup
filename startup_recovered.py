@@ -57059,7 +57059,18 @@ def _record_personalized_goal_generation(
 @app.post("/api/personalized-goal-preset")
 @login_required
 def personalized_goal_preset_api():
-    """Build or edit one explicitly personalized logged-in smoothie."""
+    """Build or edit one explicitly personalized logged-in recipe.
+
+    Smoothies by default; "format" selects overnight oats, breakfast bowls
+    or energy bites. All formats share the same free credits and Pro access.
+    """
+    from food_format_recipes import (
+        SMOOTHIE,
+        SUPPORTED_FORMATS,
+        build_personalized_food_format_recipe,
+        decode_snapshot_variant,
+        encode_snapshot_variant,
+    )
     from goal_preset_recipe import (
         GoalPresetRecipeInputError,
         build_personalized_goal_preset_recipe,
@@ -57079,6 +57090,7 @@ def personalized_goal_preset_api():
         "goal",
         "timing",
         "current_variant",
+        "format",
         "ingredients",
         "person_id",
         "personalization_id",
@@ -57124,6 +57136,13 @@ def personalized_goal_preset_api():
     timing = payload.get("timing")
     current_variant = payload.get("current_variant")
     ingredient_selections = payload.get("ingredients")
+    food_format = payload.get("format") or SMOOTHIE
+
+    if food_format not in SUPPORTED_FORMATS:
+        return jsonify({
+            "error": "invalid_request",
+            "message": "unsupported format",
+        }), 400
 
     try:
         user_id = int(current_user.id)
@@ -57236,7 +57255,7 @@ def personalized_goal_preset_api():
                 "feature": "personalized_smoothie",
                 "access": access,
                 "message": (
-                    "You have used your first 3 free personalized smoothies."
+                    "You have used your first 3 free personalized recipes."
                 ),
             }), 403
 
@@ -57279,24 +57298,48 @@ def personalized_goal_preset_api():
                 else None
             )
 
-            legacy_allowed_ids = ()
-            if (
-                existing_snapshot is not None
-                and existing_snapshot["variant"] == normalized_variant
-            ):
-                legacy_allowed_ids = tuple(
-                    selection["id"]
-                    for selection in
-                    existing_snapshot["ingredient_selections"]
+            snapshot_format = SMOOTHIE
+            snapshot_variant = None
+            if existing_snapshot is not None:
+                snapshot_format, snapshot_variant = (
+                    decode_snapshot_variant(existing_snapshot["variant"])
                 )
+                if snapshot_format != food_format:
+                    return jsonify({
+                        "error": "personalization_contract_mismatch",
+                        "message": (
+                            "This personalized recipe can only be edited "
+                            "as the same recipe type."
+                        ),
+                    }), 409
 
-            result = build_personalized_goal_preset_recipe(
-                goal=goal,
-                timing=timing,
-                variant=current_variant,
-                ingredient_selections=ingredient_selections,
-                legacy_allowed_ingredient_ids=legacy_allowed_ids,
-            )
+            if food_format == SMOOTHIE:
+                legacy_allowed_ids = ()
+                if (
+                    existing_snapshot is not None
+                    and snapshot_variant == normalized_variant
+                ):
+                    legacy_allowed_ids = tuple(
+                        selection["id"]
+                        for selection in
+                        existing_snapshot["ingredient_selections"]
+                    )
+
+                result = build_personalized_goal_preset_recipe(
+                    goal=goal,
+                    timing=timing,
+                    variant=current_variant,
+                    ingredient_selections=ingredient_selections,
+                    legacy_allowed_ingredient_ids=legacy_allowed_ids,
+                )
+            else:
+                result = build_personalized_food_format_recipe(
+                    food_format=food_format,
+                    goal=goal,
+                    timing=timing,
+                    variant=current_variant,
+                    ingredient_selections=ingredient_selections,
+                )
 
             if existing_generation is not None:
                 generation_access_type = existing_generation[
@@ -57310,14 +57353,17 @@ def personalized_goal_preset_api():
                 for item in result["ingredients"]
             ]
 
-            _persist_personalize_editor_preferences(
-                conn=conn,
-                person_id=context["person_id"],
-                goal=result["goal"],
-                timing=result["timing"],
-                variant=result["variant"],
-                ingredient_ids=selected_ingredient_ids,
-            )
+            # Preferences describe smoothie choices (removed smoothie
+            # ingredients become dislikes), so only smoothie edits update them.
+            if food_format == SMOOTHIE:
+                _persist_personalize_editor_preferences(
+                    conn=conn,
+                    person_id=context["person_id"],
+                    goal=result["goal"],
+                    timing=result["timing"],
+                    variant=result["variant"],
+                    ingredient_ids=selected_ingredient_ids,
+                )
 
             if existing_generation is None:
                 _record_personalized_goal_generation(
@@ -57346,7 +57392,9 @@ def personalized_goal_preset_api():
 
             _save_personalized_goal_recipe_snapshot(
                 generation_id=snapshot_generation["id"],
-                variant=result["variant"],
+                variant=encode_snapshot_variant(
+                    food_format, result["variant"]
+                ),
                 ingredient_selections=[
                     {
                         "id": item["id"],
@@ -57678,6 +57726,7 @@ def get_personalization_ingredient_options():
     goal = request.args.get("goal")
     timing = request.args.get("timing")
     variant = request.args.get("variant", "a")
+    food_format = request.args.get("format") or "smoothie"
 
     try:
         user_id = int(current_user.id)
@@ -57714,7 +57763,23 @@ def get_personalization_ingredient_options():
         )
 
     try:
-        result = get_options(goal=goal, timing=timing, variant=variant)
+        if food_format == "smoothie":
+            result = get_options(goal=goal, timing=timing, variant=variant)
+        else:
+            from food_format_recipes import (
+                get_format_personalization_ingredient_options,
+            )
+
+            if goal is None or timing is None:
+                raise GoalPresetRecipeInputError(
+                    "goal and timing are required for this recipe type"
+                )
+            result = get_format_personalization_ingredient_options(
+                food_format=food_format,
+                goal=goal,
+                timing=timing,
+                variant=variant,
+            )
     except GoalPresetRecipeInputError as exc:
         return jsonify({
             "error": "invalid_request",
@@ -59362,9 +59427,23 @@ def _clean_saved_recipe_name(value):
 
 def _rebuild_personalized_recipe_for_save(generation, snapshot):
     """Rebuild a personalized recipe from the server's stored snapshot."""
+    from food_format_recipes import (
+        SMOOTHIE,
+        build_personalized_food_format_recipe,
+        decode_snapshot_variant,
+    )
     from goal_preset_recipe import build_personalized_goal_preset_recipe
 
     selections = snapshot["ingredient_selections"]
+    food_format, variant = decode_snapshot_variant(snapshot["variant"])
+    if food_format != SMOOTHIE:
+        return build_personalized_food_format_recipe(
+            food_format=food_format,
+            goal=generation["goal_slug"],
+            timing=generation["timing_slug"],
+            variant=variant,
+            ingredient_selections=selections,
+        )
     return build_personalized_goal_preset_recipe(
         goal=generation["goal_slug"],
         timing=generation["timing_slug"],

@@ -71,8 +71,9 @@ def test_logged_in_personalize_editor_updates_explicit_ingredients():
         "await requestUpdate(person.id)",
         "body.recipe",
         "window.pfRestoreGoalPresetResult(",
-        "Update Smoothie",
-        "Updating your smoothie...",
+        "'Update ' +",
+        "'Updating your ' + pfGetPersonalizeRecipeNoun(recipe) + '...'",
+        "requestPayload.format",
     )
 
     for marker in required_markers:
@@ -191,8 +192,8 @@ def test_personalize_editor_shows_server_backed_credit_balance():
         "function pfRenderPersonalizeCreditStatus(",
         "function pfLoadPersonalizeCreditStatus()",
         "/api/personalized-goal-preset/access",
-        "free personalized smoothies remaining.",
-        "Unlimited personalized smoothies with Pro.",
+        "free personalized recipes remaining.",
+        "Unlimited personalized recipes with Pro.",
         "void pfLoadPersonalizeCreditStatus();",
     )
 

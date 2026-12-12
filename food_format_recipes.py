@@ -14,9 +14,15 @@ Rules for these recipes:
 
 from __future__ import annotations
 
+from copy import deepcopy
+from statistics import median
+
 from goal_preset_recipe import (
     GoalPresetRecipeInputError,
     _build_recipe_from_preset,
+    _build_scaled_weights,
+    _calculate_personalized_ingredients,
+    _normalize_personalization_selections,
     _normalize_required_slug,
 )
 
@@ -347,3 +353,289 @@ def build_food_format_recipe(*, food_format, goal, timing, variant="a") -> dict:
     recipe["method"] = _method_for(food_format, preset)
     recipe["preset_contract"]["format"] = food_format
     return recipe
+
+
+# ── Personalization for oats, bowls and bites ──────────────────────────────
+#
+# Same rules as the smoothie editor: the user edits ingredients and exact
+# amounts, nutrition is recalculated from those amounts, and the result is
+# never rescaled. Each format only offers ingredients that format's reviewed
+# recipes use, so oats get oat-friendly choices rather than smoothie ones.
+
+_FORMAT_NOUNS = {
+    OVERNIGHT_OATS: "Overnight Oats",
+    BREAKFAST_BOWL: "Bowl",
+    ENERGY_BITES: "Bites",
+}
+
+# Snapshots store "<format>/<variant>" in their existing variant column so
+# no database change is needed; smoothie snapshots keep the plain variant.
+_SNAPSHOT_VARIANT_SEPARATOR = "/"
+
+
+def encode_snapshot_variant(food_format, variant) -> str:
+    """Store the format with the variant for non-smoothie personalizations."""
+    if not food_format or food_format == SMOOTHIE:
+        return variant
+    return f"{food_format}{_SNAPSHOT_VARIANT_SEPARATOR}{variant}"
+
+
+def decode_snapshot_variant(stored) -> tuple[str, str]:
+    """Return (format, variant) from a stored snapshot variant."""
+    if isinstance(stored, str) and _SNAPSHOT_VARIANT_SEPARATOR in stored:
+        food_format, variant = stored.split(_SNAPSHOT_VARIANT_SEPARATOR, 1)
+        if food_format in _PRESETS:
+            return food_format, variant
+    return SMOOTHIE, stored
+
+
+def _require_food_format(food_format) -> dict:
+    presets = _PRESETS.get(food_format)
+    if presets is None:
+        raise GoalPresetRecipeInputError(
+            f"unsupported format: {food_format!r}"
+        )
+    return presets
+
+
+def _format_variant(variant) -> str:
+    normalized = _normalize_required_slug(variant, field="variant")
+    return normalized if normalized in _VARIANT_ORDER else "a"
+
+
+def _format_catalog_definitions(food_format) -> dict[str, dict]:
+    """Every ingredient any reviewed recipe of this format uses."""
+    definitions: dict[str, dict] = {}
+    for preset in _require_food_format(food_format).values():
+        for ingredient in preset["ingredients"]:
+            definitions.setdefault(
+                ingredient["id"],
+                {
+                    "id": ingredient["id"],
+                    "display_name": ingredient["display_name"],
+                    "nutrition_lookup_name": (
+                        ingredient["nutrition_lookup_name"]
+                    ),
+                },
+            )
+    return definitions
+
+
+def _format_goal_aligned_ids(food_format, goal) -> list[str]:
+    ids: list[str] = []
+    for (preset_goal, _), preset in sorted(
+        _require_food_format(food_format).items()
+    ):
+        if preset_goal != goal:
+            continue
+        for ingredient in preset["ingredients"]:
+            if ingredient["id"] not in ids:
+                ids.append(ingredient["id"])
+    return ids
+
+
+def _format_target_weight(food_format, timing) -> float:
+    target_weight_g = _TIMING_TARGET_WEIGHT_G[food_format].get(timing)
+    if target_weight_g is None:
+        raise GoalPresetRecipeInputError(
+            f"unsupported preset timing: {timing!r}"
+        )
+    return target_weight_g
+
+
+def _friendly_amount(value: float) -> float:
+    if value >= 25:
+        return float(max(5, round(value / 5) * 5))
+    if value >= 5:
+        return float(round(value))
+    if value >= 1:
+        return round(value, 1)
+    return round(value, 3)
+
+
+def get_format_personalization_ingredient_options(
+    *,
+    food_format,
+    goal,
+    timing,
+    variant="a",
+) -> dict:
+    """Editor catalog for one format, with starting amounts in grams.
+
+    Starting amounts come from this format's reviewed recipes at the
+    timing's portion: the current recipe first, then the same goal's other
+    recipe, then other goals. They are editable starting points only.
+    """
+    presets = _require_food_format(food_format)
+    normalized_goal = _normalize_required_slug(goal, field="goal")
+    normalized_timing = _normalize_required_slug(timing, field="timing")
+    normalized_variant = _format_variant(variant)
+    target_weight_g = _format_target_weight(food_format, normalized_timing)
+
+    def preset_amounts(preset) -> dict[str, float]:
+        weights = _build_scaled_weights(
+            preset["ingredients"], target_weight_g=target_weight_g,
+        )
+        return {
+            ingredient["id"]: float(weight)
+            for ingredient, weight in zip(
+                preset["ingredients"], weights, strict=True,
+            )
+        }
+
+    amounts: dict[str, dict] = {}
+
+    def apply(selected_presets, source):
+        observed: dict[str, list[float]] = {}
+        for preset in selected_presets:
+            for ingredient_id, value in preset_amounts(preset).items():
+                if ingredient_id not in amounts:
+                    observed.setdefault(ingredient_id, []).append(value)
+        for ingredient_id, values in observed.items():
+            amounts[ingredient_id] = {
+                "amount": _friendly_amount(float(median(values))),
+                "amount_source": source,
+            }
+
+    current = presets.get((normalized_goal, normalized_variant))
+    if current is None:
+        raise GoalPresetRecipeInputError(
+            "this recipe type is not available for this goal yet"
+        )
+    apply([current], "current_reviewed_recipe_component")
+    apply(
+        [
+            preset for (preset_goal, preset_variant), preset
+            in sorted(presets.items())
+            if preset_goal == normalized_goal
+            and preset_variant != normalized_variant
+        ],
+        "same_goal_reviewed_recipe_component",
+    )
+    apply(
+        [
+            preset for (preset_goal, _), preset in sorted(presets.items())
+            if preset_goal != normalized_goal
+        ],
+        "other_goal_reviewed_recipe_component",
+    )
+
+    ingredients = []
+    for ingredient_id, definition in sorted(
+        _format_catalog_definitions(food_format).items(),
+        key=lambda item: item[1]["display_name"],
+    ):
+        option = {
+            "id": ingredient_id,
+            "display_name": definition["display_name"],
+            "unit": "g",
+        }
+        option.update(
+            amounts.get(ingredient_id)
+            or {"amount": None, "amount_source": "manual_amount_required"}
+        )
+        ingredients.append(option)
+
+    return {
+        "format": food_format,
+        "goal": normalized_goal,
+        "goal_aligned_ingredient_ids": _format_goal_aligned_ids(
+            food_format, normalized_goal,
+        ),
+        "timing": normalized_timing,
+        "variant": normalized_variant,
+        "ingredients": ingredients,
+    }
+
+
+def build_personalized_food_format_recipe(
+    *,
+    food_format,
+    goal,
+    timing,
+    variant,
+    ingredient_selections,
+) -> dict:
+    """Build one personalized oats, bowl or bites recipe from exact amounts."""
+    presets = _require_food_format(food_format)
+    normalized_goal = _normalize_required_slug(goal, field="goal")
+    normalized_timing = _normalize_required_slug(timing, field="timing")
+    normalized_variant = _format_variant(variant)
+
+    normalized_selections = _normalize_personalization_selections(
+        ingredient_selections
+    )
+    target_weight_g = _format_target_weight(food_format, normalized_timing)
+
+    preset = presets.get((normalized_goal, normalized_variant))
+    if preset is None:
+        raise GoalPresetRecipeInputError(
+            "this recipe type is not available for this goal yet"
+        )
+
+    catalog = _format_catalog_definitions(food_format)
+    selected_ids = [selection["id"] for selection in normalized_selections]
+    unsupported = [
+        ingredient_id for ingredient_id in selected_ids
+        if ingredient_id not in catalog
+    ]
+    if unsupported:
+        raise GoalPresetRecipeInputError(
+            "ingredient is not supported for personalization: "
+            f"'{unsupported[0]}'"
+        )
+    if len(selected_ids) < 3:
+        raise GoalPresetRecipeInputError(
+            "at least 3 ingredients are required"
+        )
+
+    goal_aligned_ids = set(
+        _format_goal_aligned_ids(food_format, normalized_goal)
+    )
+    outside_goal_ids = [
+        ingredient_id for ingredient_id in selected_ids
+        if ingredient_id not in goal_aligned_ids
+    ]
+    noun = _FORMAT_NOUNS[food_format]
+    display_name = (
+        f"Custom {noun}"
+        if outside_goal_ids
+        else f"{normalized_goal.replace('-', ' ').title()} {noun}"
+    )
+
+    definitions = [deepcopy(catalog[ingredient_id]) for ingredient_id in selected_ids]
+    amounts_by_id = {
+        selection["id"]: selection["amount"]
+        for selection in normalized_selections
+    }
+    result_ingredients, result_batch = _calculate_personalized_ingredients(
+        definitions,
+        amounts_by_id,
+    )
+
+    return {
+        "goal": normalized_goal,
+        "timing": normalized_timing,
+        "variant": normalized_variant,
+        "format": food_format,
+        "method": _method_for(food_format, preset),
+        "display_name": display_name,
+        "target_weight_g": target_weight_g,
+        "ingredients": result_ingredients,
+        "batch": result_batch,
+        "portion": None,
+        "preset_contract": {
+            "personalized": True,
+            "format": food_format,
+            "uses_age": False,
+            "uses_sex": False,
+            "uses_eer": False,
+            "weight_source": "explicit_user_amounts",
+            "composition_source": "explicit_user_ingredient_amounts",
+            "timing_target_applied": False,
+            "goal_alignment": (
+                "custom" if outside_goal_ids else "goal_aligned"
+            ),
+            "outside_goal_ingredient_ids": outside_goal_ids,
+        },
+    }
