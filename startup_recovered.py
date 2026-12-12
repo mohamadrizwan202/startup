@@ -56374,12 +56374,25 @@ def build_goal_preset_api():
     from food_format_recipes import (
         SUPPORTED_FORMATS,
         build_food_format_recipe,
+        get_format_goal_slugs,
     )
 
     if requested_format not in SUPPORTED_FORMATS:
         return jsonify({
             "error": "invalid_request",
             "message": "unsupported format",
+        }), 400
+
+    # Oats, bowls and bites for saved account goals are built through
+    # /api/account-goal-preset, which checks the goal belongs to the user.
+    if (
+        requested_format != "smoothie"
+        and isinstance(goal, str)
+        and goal.strip().lower() not in get_format_goal_slugs(requested_format)
+    ):
+        return jsonify({
+            "error": "invalid_request",
+            "message": "this recipe type is not available for this goal yet",
         }), 400
 
     try:
@@ -56442,6 +56455,10 @@ def build_account_goal_preset_api():
         GoalPresetRecipeInputError,
         build_account_goal_preset_recipe,
     )
+    from food_format_recipes import (
+        SUPPORTED_FORMATS,
+        build_account_goal_food_format_recipe,
+    )
     from recipe_calculator import RecipeCalculationError
     from recipe_mass import RecipeMassResolutionError
 
@@ -56453,7 +56470,7 @@ def build_account_goal_preset_api():
             "message": "JSON object required",
         }), 400
 
-    allowed_fields = {"category_value", "timing"}
+    allowed_fields = {"category_value", "timing", "format"}
     unexpected_fields = sorted(set(payload) - allowed_fields)
 
     if unexpected_fields:
@@ -56471,6 +56488,13 @@ def build_account_goal_preset_api():
         return jsonify({
             "error": "invalid_request",
             "message": "A saved health-goal category is required.",
+        }), 400
+
+    food_format = payload.get("format") or "smoothie"
+    if food_format not in SUPPORTED_FORMATS:
+        return jsonify({
+            "error": "invalid_request",
+            "message": "unsupported format",
         }), 400
 
     try:
@@ -56506,10 +56530,17 @@ def build_account_goal_preset_api():
         conn.close()
         conn = None
 
-        result = build_account_goal_preset_recipe(
-            category_value=category_value,
-            timing=payload.get("timing"),
-        )
+        if food_format == "smoothie":
+            result = build_account_goal_preset_recipe(
+                category_value=category_value,
+                timing=payload.get("timing"),
+            )
+        else:
+            result = build_account_goal_food_format_recipe(
+                food_format=food_format,
+                category_value=category_value,
+                timing=payload.get("timing"),
+            )
         result.setdefault("preset_contract", {})[
             "selection_source"
         ] = "account_health_goal_preset"

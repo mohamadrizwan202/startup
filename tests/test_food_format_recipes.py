@@ -60,6 +60,13 @@ NUTRITION = {
     "dried mango": (319, 2.5, 78, 0.4, 2.4, 66.3, 35),
     "cashews": (553, 18, 30, 44, 3.3, 5.9, 12),
     "cinnamon": (247, 4, 81, 1.2, 53, 2.2, 10),
+    # Used by the account health-goal recipes (USDA per-100 g values).
+    "orange": (47, 0.9, 11.8, 0.1, 2.4, 9.4, 0),
+    "pineapple": (50, 0.5, 13.1, 0.1, 1.4, 9.9, 1),
+    "papaya": (43, 0.5, 10.8, 0.3, 1.7, 7.8, 8),
+    "ginger": (80, 1.8, 17.8, 0.8, 2, 1.7, 13),
+    "turmeric": (312, 9.7, 67.1, 3.3, 22.7, 3.2, 27),
+    "flax milk": (10, 0, 0.4, 1, 0, 0, 33),
 }
 
 
@@ -161,7 +168,7 @@ def test_third_smoothie_variant_wraps_to_first_oats_recipe():
 
 def test_unknown_goal_or_timing_is_rejected():
     with pytest.raises(GoalPresetRecipeInputError):
-        build_overnight_oats_recipe(goal="iron-support", timing="breakfast")
+        build_overnight_oats_recipe(goal="not-a-goal", timing="breakfast")
     with pytest.raises(GoalPresetRecipeInputError):
         build_overnight_oats_recipe(goal="skin-glow", timing="brunch")
 
@@ -265,3 +272,99 @@ def test_each_bowl_gets_the_steps_for_its_own_base():
                     food_format=food_format, goal=goal,
                     timing="breakfast", variant=variant,
                 )["method"]
+
+
+# ── Recipes for health goals saved to an account ──────────────────────────
+
+def _account_goal_slugs():
+    from account_goal_recipe_profiles import ACCOUNT_GOAL_RECIPE_PROFILES
+    return sorted({
+        profile["goal_slug"]
+        for profile in ACCOUNT_GOAL_RECIPE_PROFILES.values()
+    })
+
+
+def test_every_saved_account_goal_has_oats_bowl_and_bites():
+    from food_format_recipes import build_account_goal_food_format_recipe
+    from account_goal_recipe_profiles import ACCOUNT_GOAL_RECIPE_PROFILES
+
+    assert len(ACCOUNT_GOAL_RECIPE_PROFILES) == 22
+    for category_value, profile in ACCOUNT_GOAL_RECIPE_PROFILES.items():
+        for food_format in FORMATS:
+            recipe = build_account_goal_food_format_recipe(
+                food_format=food_format,
+                category_value=category_value,
+                timing="breakfast",
+            )
+            assert recipe["format"] == food_format
+            assert recipe["goal"] == profile["goal_slug"]
+            assert recipe["variant"] == "a"
+            contract = recipe["preset_contract"]
+            assert contract["account_goal_profile"] is True
+            assert contract["account_goal_label"] == profile["label"]
+            # Every ingredient has nutrition, so calories are never missing.
+            assert recipe["batch"]["nutrition"]["calories"] > 0
+            assert recipe["method"]
+
+
+def test_account_goal_recipes_use_ingredients_from_that_goals_pool():
+    from food_format_recipes import _ACCOUNT_GOAL_PRESETS
+    from account_goal_recipe_profiles import ACCOUNT_GOAL_RECIPE_PROFILES
+
+    pools = {
+        profile["goal_slug"]: set(profile["ingredient_pool"])
+        for profile in ACCOUNT_GOAL_RECIPE_PROFILES.values()
+    }
+    # Bites need a sticky base (dates, nut butter), so they may use base
+    # items only when a goal's pool has nothing that rolls into a bite.
+    for food_format in ("overnight-oats", "breakfast-bowl"):
+        for (goal, _variant), preset in _ACCOUNT_GOAL_PRESETS[
+            food_format
+        ].items():
+            names = {
+                item["nutrition_lookup_name"] for item in preset["ingredients"]
+            }
+            # At least one signature ingredient comes from the goal's own
+            # smoothie pool (oats, nuts and dairy bases count when listed).
+            assert names & pools[goal], (food_format, goal)
+
+
+def test_account_goal_bowls_use_a_base_with_steps():
+    from food_format_recipes import _ACCOUNT_GOAL_PRESETS
+
+    for goal, _variant in _ACCOUNT_GOAL_PRESETS["breakfast-bowl"]:
+        recipe = build_food_format_recipe(
+            food_format="breakfast-bowl", goal=goal, timing="breakfast",
+        )
+        assert recipe["method"].startswith("Top the Greek yogurt")
+
+
+def test_account_goal_names_have_no_health_claim_words():
+    from food_format_recipes import _ACCOUNT_GOAL_PRESETS
+
+    banned = ("heart", "gut", "glow", "energy", "protein", "light",
+              "detox", "boost", "cure", "immune", "thyroid", "prenatal",
+              "liver", "bone", "sugar", "vision", "stress", "weight",
+              "iron", "joint", "cholesterol", "pressure")
+    for presets in _ACCOUNT_GOAL_PRESETS.values():
+        for preset in presets.values():
+            name = preset["display_name"].lower()
+            assert not any(word in name for word in banned), name
+
+
+def test_build_another_on_an_account_goal_stays_on_its_one_recipe():
+    first = build_food_format_recipe(
+        food_format="energy-bites", goal="thyroid-support",
+        timing="afternoon-snack", variant="a",
+    )
+    second = build_food_format_recipe(
+        food_format="energy-bites", goal="thyroid-support",
+        timing="afternoon-snack", variant="b",
+    )
+    assert second["display_name"] == first["display_name"]
+    assert second["variant"] == "a"
+
+
+def test_public_goal_list_is_unchanged():
+    for food_format in FORMATS:
+        assert get_format_goal_slugs(food_format) == PUBLIC_GOALS

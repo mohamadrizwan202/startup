@@ -7823,7 +7823,7 @@
             <header class="pf-flow-hero">
               <div class="pf-flow-eyebrow">NUTRITION MADE PERSONAL</div>
               <h1 id="pf-goal-time-title">Build your smoothie</h1>
-              <p>
+              <p id="pf-goal-time-subtitle">
                 Pick a goal and time. Get a ready-to-make smoothie with exact ingredients,
                 portions, and nutrition.
               </p>
@@ -8233,6 +8233,7 @@
               '.pf-goal-choice[data-goal]'
             );
             var flowTitle = document.getElementById('pf-goal-time-title');
+            var flowSubtitle = document.getElementById('pf-goal-time-subtitle');
             var goalQuestion = document.getElementById('pf-goal-question');
             var personalizeResultButton =
               document.getElementById('pf-result-personalize');
@@ -8241,14 +8242,12 @@
               return FORMAT_COPY[format] || FORMAT_COPY.smoothie;
             }
 
-            // Smoothies use the account's saved goals when it has them.
-            // Oats, bowls and bites exist for the six public goals, so those
-            // are shown for every other format.
+            // Every recipe type uses the account's saved goals when it has
+            // them; otherwise the six public goals are shown.
             function applyFormat(format) {
               currentFormat = FORMAT_COPY[format] ? format : 'smoothie';
               var copy = formatCopy(currentFormat);
-              var useAccountGoals =
-                currentFormat === 'smoothie' && accountGoalButtons.length > 0;
+              var useAccountGoals = accountGoalButtons.length > 0;
 
               formatButtons.forEach(function(button) {
                 var isActive =
@@ -8285,6 +8284,17 @@
               });
 
               if (flowTitle) flowTitle.textContent = copy.title;
+              if (flowSubtitle) {
+                var article =
+                  currentFormat === 'smoothie' ||
+                  currentFormat === 'breakfast-bowl'
+                    ? 'a '
+                    : '';
+                flowSubtitle.textContent =
+                  'Pick a goal and time. Get ' + article + 'ready-to-make ' +
+                  copy.noun + ' with exact ingredients, portions, and ' +
+                  'nutrition.';
+              }
               if (goalQuestion) goalQuestion.textContent = copy.question;
               if (buildButton && !isBuilding) buildButton.textContent = copy.build;
               updateBuildState();
@@ -8820,7 +8830,8 @@
                 var requestBody = isAccountGoal
                   ? {
                       category_value: selectedAccountGoal,
-                      timing: selectedTime
+                      timing: selectedTime,
+                      format: currentFormat
                     }
                   : {
                       goal: selectedGoal,
