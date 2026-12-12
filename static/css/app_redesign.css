@@ -9,6 +9,39 @@
  * win over the existing inline builder styles without !important everywhere.
  */
 
+/* Self-hosted fonts (same files the homepage uses; Google Fonts is blocked by the CSP) */
+@font-face {
+  font-family: "PF Sans";
+  src: url("../fonts/home/Inter-Regular.woff") format("woff");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PF Sans";
+  src: url("../fonts/home/Inter-SemiBold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PF Sans";
+  src: url("../fonts/home/Inter-Bold.woff") format("woff");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PF Serif";
+  src: url("../fonts/home/InstrumentSerif-Italic.woff") format("woff");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --pf-cream: #F6F1E7;
   --pf-cream-2: #EFE8DA;
@@ -21,8 +54,8 @@
   --pf-peach-2: #FFF3EC;
   --pf-brown: #8A2A0F;
   --pf-disabled: #DCD3C2;
-  --pf-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --pf-serif: "Instrument Serif", Georgia, serif;
+  --pf-sans: "PF Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pf-serif: "PF Serif", "Instrument Serif", Georgia, serif;
 }
 
 /* ---------- Page frame + navbar (this page only) ---------- */
@@ -770,4 +803,92 @@ body:has(#pf-goal-time-entry) #pf-psave-overlay .pf-psave-btn--ghost {
 
 body:has(#pf-goal-time-entry) .pf-save-auth-dismiss {
   color: var(--pf-muted) !important;
+}
+
+/* ---------- Personalization editor (Edit your smoothie) ---------- */
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-section-head h3,
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-ingredient strong {
+  font-family: var(--pf-sans) !important;
+  color: var(--pf-ink) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-section-head p {
+  color: var(--pf-muted) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-ingredients {
+  border-color: var(--pf-line) !important;
+  background: #FFFFFF !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-ingredient {
+  border-color: var(--pf-cream-2) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-amount-button {
+  background: var(--pf-cream) !important;
+  color: var(--pf-ink) !important;
+  border: 1px solid var(--pf-line) !important;
+  border-radius: 999px !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-amount-button:hover {
+  background: var(--pf-peach) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-amount-input {
+  border: 1px solid var(--pf-line) !important;
+  color: var(--pf-ink) !important;
+  font-family: var(--pf-sans) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-amount-input:focus {
+  outline: 2px solid var(--pf-hot) !important;
+  outline-offset: 1px;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-amount-unit {
+  color: var(--pf-muted) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-remove {
+  color: var(--pf-brown) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-add-disclosure {
+  background: var(--pf-peach-2) !important;
+  border: 1px solid var(--pf-line) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-add-disclosure > summary,
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-add-disclosure > summary > span {
+  color: var(--pf-brown) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-add select {
+  border: 1px solid var(--pf-line) !important;
+  color: var(--pf-ink) !important;
+  background: #FFFFFF !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-add button {
+  background: var(--pf-ink) !important;
+  color: var(--pf-cream) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-add button:disabled {
+  background: var(--pf-disabled) !important;
+  color: var(--pf-muted) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-credit-status,
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay #pf-personalize-setup-status {
+  color: var(--pf-brown) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-personalize-setup-overlay .pf-personalize-setup-footer {
+  border-color: var(--pf-line) !important;
 }

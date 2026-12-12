@@ -300,36 +300,67 @@
     var format = FORMAT_ALIASES[(params.get('format') || '').toLowerCase()];
     var time = TIME_ALIASES[(params.get('time') || '').toLowerCase()] || timeSlotForNow(new Date());
     var wantsSave = params.get('save') === '1';
-
-    if (format) clickWhenReady($('.pf-format-choice[data-format="' + format + '"]', entry));
-    if (!clickWhenReady($('.pf-goal-choice[data-goal="' + goal + '"]', entry))) return;
-    clickWhenReady($('.pf-time-choice[data-time="' + time + '"]', entry));
-
-    var build = $('#pf-build-my-smoothie', entry);
-    if (!clickWhenReady(build)) return;
-
     var result = document.getElementById('pf-result-section');
     if (!result) return;
-    var done = false;
-    var observer = new MutationObserver(function () {
-      if (done || result.hidden) return;
-      done = true;
-      observer.disconnect();
+
+    var finished = false;
+    var buildClicked = false;
+    var tries = 0;
+
+    function selected(sel) {
+      var el = $(sel, entry);
+      return Boolean(el && el.classList.contains('is-selected'));
+    }
+
+    function onResult() {
+      if (finished) return;
+      finished = true;
       if (window.innerWidth < 900) {
         result.scrollIntoView({ block: 'start' });
       }
       if (wantsSave) {
         var save = document.getElementById('pf-result-save');
         if (save && !save.hidden) save.click();
+        // Remove save=1 so a refresh doesn't open the dialog again.
+        if (window.history && window.history.replaceState) {
+          params.delete('save');
+          var qs = params.toString();
+          window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+        }
       }
-      // Remove save=1 so a refresh doesn't open the dialog again.
-      if (wantsSave && window.history && window.history.replaceState) {
-        params.delete('save');
-        var qs = params.toString();
-        window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+
+    // The builder can still be starting up (or resetting its choices after
+    // loading account data) when this runs, so keep re-applying the choices
+    // until they stick, then build once.
+    function attempt() {
+      if (finished) return;
+      if (!result.hidden && buildClicked) { onResult(); return; }
+      tries += 1;
+      if (tries > 40) return; // give up after ~10s
+
+      var formatSel = '.pf-format-choice[data-format="' + format + '"]';
+      var goalSel = '.pf-goal-choice[data-goal="' + goal + '"]';
+      var timeSel = '.pf-time-choice[data-time="' + time + '"]';
+
+      if (format && !selected(formatSel)) clickWhenReady($(formatSel, entry));
+      if (!selected(goalSel)) clickWhenReady($(goalSel, entry));
+      if (!selected(timeSel)) clickWhenReady($(timeSel, entry));
+
+      var build = $('#pf-build-my-smoothie', entry);
+      var ready = selected(goalSel) && selected(timeSel) && build && !build.disabled;
+      if (ready && !buildClicked) {
+        buildClicked = true;
+        build.click();
       }
-    });
-    observer.observe(result, { attributes: true, attributeFilter: ['hidden'] });
+      setTimeout(attempt, 250);
+    }
+
+    new MutationObserver(function () {
+      if (!result.hidden && buildClicked) onResult();
+    }).observe(result, { attributes: true, attributeFilter: ['hidden'] });
+
+    attempt();
   }
 
   /* ---------- Boot ---------- */
