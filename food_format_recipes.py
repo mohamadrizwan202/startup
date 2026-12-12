@@ -92,6 +92,14 @@ _DISPLAY_NAMES = {
     "peanut butter": "Peanut Butter",
     "almond butter": "Almond Butter",
     "cinnamon": "Cinnamon",
+    # Used by the account health-goal recipes below. Each is already in a
+    # smoothie recipe for the same goal, so its nutrition row exists.
+    "orange": "Orange",
+    "pineapple": "Pineapple",
+    "papaya": "Papaya",
+    "ginger": "Fresh Ginger, Grated",
+    "turmeric": "Ground Turmeric",
+    "flax milk": "Flax Milk",
 }
 
 
@@ -267,6 +275,236 @@ _PRESETS = {
     },
 }
 
+# ── Recipes for health goals saved to an account ──────────────────────────
+#
+# The smoothie builder already offers 16 extra goals (Thyroid Support,
+# Prenatal Support, ...) to people who saved them. These are the matching
+# oats, bowls and bites, one recipe each. Every recipe is built around the
+# fruit, dairy, nut and seed items in that goal's smoothie ingredient pool
+# (account_goal_recipe_profiles.py), plus each format's usual base.
+# Same rules as above: ingredient-only names, no added sugar. Bowls all use
+# a Greek yogurt base. Goals with less sugar in mind (blood sugar, oral
+# health, weight balance) get fewer dates in their bites.
+
+_ACCOUNT_GOAL_PRESETS = {
+    OVERNIGHT_OATS: {
+        ("iron-support", "a"): _preset("Orange Almond Overnight Oats", [
+            ("oats", 50), ("soy milk", 130), ("orange", 60),
+            ("almonds", 10), ("pumpkin seeds", 10),
+        ]),
+        ("inflammation-support", "a"): _preset("Blueberry Ginger Walnut Overnight Oats", [
+            ("oats", 45), ("flax milk", 130), ("greek yogurt", 40),
+            ("blueberry", 60), ("walnuts", 10), ("ginger", 2),
+        ]),
+        ("circulation-support", "a"): _preset("Pomegranate Orange Overnight Oats", [
+            ("oats", 45), ("milk", 120), ("greek yogurt", 40),
+            ("pomegranate", 50), ("orange", 40), ("almonds", 10),
+        ]),
+        ("blood-pressure-support", "a"): _preset("Banana Walnut Overnight Oats", [
+            ("oats", 50), ("milk", 140), ("greek yogurt", 40),
+            ("banana", 60), ("walnuts", 10),
+        ]),
+        ("bone-strength", "a"): _preset("Banana Almond Chia Overnight Oats", [
+            ("oats", 45), ("milk", 140), ("greek yogurt", 60),
+            ("banana", 50), ("almonds", 10), ("chia seed", 5),
+        ]),
+        ("cholesterol-support", "a"): _preset("Pomegranate Walnut Soy Overnight Oats", [
+            ("oats", 55), ("soy milk", 140), ("pomegranate", 50),
+            ("walnuts", 10), ("flax seeds", 8),
+        ]),
+        ("oral-health", "a"): _preset("Kiwi Papaya Overnight Oats", [
+            ("oats", 45), ("milk", 120), ("greek yogurt", 50),
+            ("kiwi", 40), ("papaya", 40), ("walnuts", 8),
+        ]),
+        ("blood-sugar-support", "a"): _preset("Cinnamon Walnut Overnight Oats", [
+            ("oats", 45), ("milk", 110), ("greek yogurt", 70),
+            ("banana", 30), ("walnuts", 12), ("chia seed", 8),
+            ("cinnamon", 2),
+        ]),
+        ("vision-support", "a"): _preset("Mango Papaya Overnight Oats", [
+            ("oats", 45), ("milk", 130), ("greek yogurt", 40),
+            ("mango", 45), ("papaya", 35), ("walnuts", 8),
+        ]),
+        ("immune-support", "a"): _preset("Kiwi Orange Almond Overnight Oats", [
+            ("oats", 45), ("milk", 120), ("greek yogurt", 50),
+            ("kiwi", 40), ("orange", 40), ("almonds", 10),
+        ]),
+        ("joint-mobility", "a"): _preset("Tart Cherry Walnut Overnight Oats", [
+            ("oats", 45), ("milk", 120), ("greek yogurt", 50),
+            ("tart cherries", 50), ("walnuts", 10), ("chia seed", 5),
+        ]),
+        ("liver-support", "a"): _preset("Apple Pomegranate Overnight Oats", [
+            ("oats", 45), ("milk", 120), ("greek yogurt", 40),
+            ("apple", 50), ("pomegranate", 35), ("flax seeds", 8),
+        ]),
+        ("prenatal-support", "a"): _preset("Banana Orange Chia Overnight Oats", [
+            ("oats", 50), ("milk", 130), ("greek yogurt", 50),
+            ("banana", 45), ("orange", 40), ("chia seed", 6),
+        ]),
+        ("stress-relief", "a"): _preset("Banana Cashew Overnight Oats", [
+            ("oats", 50), ("milk", 130), ("greek yogurt", 40),
+            ("banana", 60), ("cashews", 12),
+        ]),
+        ("thyroid-support", "a"): _preset("Banana Almond Yogurt Overnight Oats", [
+            ("oats", 45), ("milk", 120), ("greek yogurt", 70),
+            ("banana", 50), ("almonds", 10),
+        ]),
+        ("weight-balance", "a"): _preset("Apple Cinnamon Yogurt Overnight Oats", [
+            ("oats", 40), ("flax milk", 120), ("greek yogurt", 70),
+            ("apple", 60), ("chia seed", 8), ("cinnamon", 2),
+        ]),
+    },
+    BREAKFAST_BOWL: {
+        ("iron-support", "a"): _preset("Orange Pumpkin Seed Yogurt Bowl", [
+            ("greek yogurt", 160), ("orange", 70), ("oats", 25),
+            ("pumpkin seeds", 12), ("almonds", 10),
+        ]),
+        ("inflammation-support", "a"): _preset("Pineapple Raspberry Turmeric Yogurt Bowl", [
+            ("greek yogurt", 160), ("pineapple", 60), ("raspberry", 30),
+            ("walnuts", 12), ("oats", 20), ("turmeric", 1),
+        ]),
+        ("circulation-support", "a"): _preset("Pomegranate Blackberry Almond Bowl", [
+            ("greek yogurt", 160), ("pomegranate", 45), ("blackberry", 45),
+            ("oats", 20), ("almonds", 12),
+        ]),
+        ("blood-pressure-support", "a"): _preset("Banana Orange Walnut Yogurt Bowl", [
+            ("greek yogurt", 160), ("banana", 50), ("orange", 40),
+            ("oats", 25), ("walnuts", 12),
+        ]),
+        ("bone-strength", "a"): _preset("Banana Almond Chia Yogurt Bowl", [
+            ("greek yogurt", 180), ("banana", 50), ("almonds", 15),
+            ("oats", 20), ("chia seed", 8),
+        ]),
+        ("cholesterol-support", "a"): _preset("Pomegranate Oat Walnut Bowl", [
+            ("greek yogurt", 150), ("oats", 30), ("pomegranate", 50),
+            ("walnuts", 12), ("flax seeds", 8),
+        ]),
+        ("oral-health", "a"): _preset("Pineapple Kiwi Yogurt Bowl", [
+            ("greek yogurt", 180), ("pineapple", 40), ("kiwi", 40),
+            ("oats", 20), ("walnuts", 10),
+        ]),
+        ("blood-sugar-support", "a"): _preset("Cinnamon Walnut Yogurt Bowl", [
+            ("greek yogurt", 190), ("walnuts", 15), ("oats", 20),
+            ("chia seed", 10), ("banana", 30), ("cinnamon", 2),
+        ]),
+        ("vision-support", "a"): _preset("Mango Kiwi Yogurt Bowl", [
+            ("greek yogurt", 170), ("mango", 50), ("kiwi", 40),
+            ("oats", 20), ("walnuts", 10),
+        ]),
+        ("immune-support", "a"): _preset("Kiwi Blueberry Almond Bowl", [
+            ("greek yogurt", 170), ("kiwi", 45), ("blueberry", 40),
+            ("oats", 20), ("almonds", 12),
+        ]),
+        ("joint-mobility", "a"): _preset("Strawberry Ginger Yogurt Bowl", [
+            ("greek yogurt", 170), ("strawberry", 50), ("blueberry", 30),
+            ("walnuts", 12), ("oats", 20), ("ginger", 2),
+        ]),
+        ("liver-support", "a"): _preset("Kiwi Pomegranate Yogurt Bowl", [
+            ("greek yogurt", 160), ("kiwi", 45), ("pomegranate", 40),
+            ("oats", 25), ("flax seeds", 8),
+        ]),
+        ("prenatal-support", "a"): _preset("Kiwi Banana Yogurt Bowl", [
+            ("greek yogurt", 180), ("kiwi", 40), ("banana", 40),
+            ("oats", 25), ("pumpkin seeds", 10),
+        ]),
+        ("stress-relief", "a"): _preset("Pomegranate Cashew Yogurt Bowl", [
+            ("greek yogurt", 170), ("pomegranate", 45), ("banana", 30),
+            ("oats", 20), ("cashews", 12),
+        ]),
+        ("thyroid-support", "a"): _preset("Banana Cashew Yogurt Bowl", [
+            ("greek yogurt", 180), ("banana", 50), ("cashews", 12),
+            ("oats", 25), ("pumpkin seeds", 8),
+        ]),
+        ("weight-balance", "a"): _preset("Apple Orange Yogurt Bowl", [
+            ("greek yogurt", 190), ("apple", 50), ("orange", 40),
+            ("oats", 15), ("chia seed", 8),
+        ]),
+    },
+    ENERGY_BITES: {
+        ("iron-support", "a"): _preset("Almond Pumpkin Seed Bites", [
+            ("oats", 30), ("almonds", 15), ("pumpkin seeds", 12),
+            ("dates", 25), ("hemp seeds", 5),
+        ]),
+        ("inflammation-support", "a"): _preset("Walnut Ginger Bites", [
+            ("oats", 30), ("walnuts", 18), ("dates", 25),
+            ("flax seeds", 6), ("ginger", 2),
+        ]),
+        ("circulation-support", "a"): _preset("Almond Ginger Date Bites", [
+            ("oats", 30), ("almonds", 18), ("dates", 25),
+            ("chia seed", 5), ("ginger", 2),
+        ]),
+        ("blood-pressure-support", "a"): _preset("Walnut Pumpkin Seed Date Bites", [
+            ("oats", 32), ("walnuts", 15), ("pumpkin seeds", 10),
+            ("dates", 25),
+        ]),
+        ("bone-strength", "a"): _preset("Almond Chia Bites", [
+            ("oats", 30), ("almond butter", 22), ("dates", 25),
+            ("chia seed", 8),
+        ]),
+        ("cholesterol-support", "a"): _preset("Walnut Oat Flax Bites", [
+            ("oats", 38), ("walnuts", 15), ("dates", 25),
+            ("flax seeds", 8),
+        ]),
+        ("oral-health", "a"): _preset("Walnut Almond Butter Bites", [
+            ("oats", 35), ("almond butter", 25), ("walnuts", 12),
+            ("dates", 15), ("chia seed", 5),
+        ]),
+        ("blood-sugar-support", "a"): _preset("Walnut Cinnamon Peanut Bites", [
+            ("oats", 32), ("peanut butter", 22), ("walnuts", 12),
+            ("dates", 15), ("chia seed", 6), ("cinnamon", 2),
+        ]),
+        ("vision-support", "a"): _preset("Mango Walnut Bites", [
+            ("oats", 30), ("walnuts", 18), ("dried mango", 20),
+            ("dates", 15), ("chia seed", 5),
+        ]),
+        ("immune-support", "a"): _preset("Almond Blueberry Bites", [
+            ("oats", 30), ("almonds", 18), ("dates", 20),
+            ("dried blueberries", 12), ("chia seed", 5),
+        ]),
+        ("joint-mobility", "a"): _preset("Walnut Turmeric Bites", [
+            ("oats", 30), ("walnuts", 18), ("dates", 25),
+            ("flax seeds", 5), ("turmeric", 1), ("cinnamon", 1),
+        ]),
+        ("liver-support", "a"): _preset("Pumpkin Seed Flax Bites", [
+            ("oats", 32), ("dates", 25), ("almond butter", 18),
+            ("pumpkin seeds", 8), ("flax seeds", 5),
+        ]),
+        ("prenatal-support", "a"): _preset("Almond Pumpkin Seed Oat Bites", [
+            ("oats", 32), ("almond butter", 20), ("dates", 25),
+            ("pumpkin seeds", 8), ("chia seed", 5),
+        ]),
+        ("stress-relief", "a"): _preset("Cashew Almond Bites", [
+            ("oats", 30), ("cashews", 18), ("almonds", 10),
+            ("dates", 25),
+        ]),
+        ("thyroid-support", "a"): _preset("Cashew Pumpkin Seed Bites", [
+            ("oats", 30), ("cashews", 18), ("dates", 25),
+            ("pumpkin seeds", 10),
+        ]),
+        ("weight-balance", "a"): _preset("Oat Chia Cinnamon Bites", [
+            ("oats", 35), ("almond butter", 18), ("dates", 22),
+            ("chia seed", 8), ("cinnamon", 2),
+        ]),
+    },
+}
+
+# Every recipe a format can build: the public six goals plus the account
+# goals. get_format_goal_slugs() still lists only the public goals.
+_ALL_PRESETS = {
+    food_format: {**_PRESETS[food_format], **_ACCOUNT_GOAL_PRESETS[food_format]}
+    for food_format in _PRESETS
+}
+
+
+def _find_preset(presets, goal, variant):
+    """Return (preset, variant). Account goals have only variant "a"."""
+    preset = presets.get((goal, variant))
+    if preset is None and variant != "a":
+        variant = "a"
+        preset = presets.get((goal, variant))
+    return preset, variant
+
+
 _VARIANT_ORDER = ("a", "b")
 
 _METHODS = {
@@ -313,7 +551,7 @@ def get_format_goal_slugs(food_format) -> tuple[str, ...]:
 
 def build_food_format_recipe(*, food_format, goal, timing, variant="a") -> dict:
     """Build one reviewed oats, bowl or bites preset at its timing weight."""
-    presets = _PRESETS.get(food_format)
+    presets = _ALL_PRESETS.get(food_format)
     if presets is None:
         raise GoalPresetRecipeInputError(
             f"unsupported format: {food_format!r}"
@@ -336,7 +574,9 @@ def build_food_format_recipe(*, food_format, goal, timing, variant="a") -> dict:
     if normalized_variant not in _VARIANT_ORDER:
         normalized_variant = "a"
 
-    preset = presets.get((normalized_goal, normalized_variant))
+    preset, normalized_variant = _find_preset(
+        presets, normalized_goal, normalized_variant
+    )
     if preset is None:
         raise GoalPresetRecipeInputError(
             "this recipe type is not available for this goal yet"
@@ -390,7 +630,7 @@ def decode_snapshot_variant(stored) -> tuple[str, str]:
 
 
 def _require_food_format(food_format) -> dict:
-    presets = _PRESETS.get(food_format)
+    presets = _ALL_PRESETS.get(food_format)
     if presets is None:
         raise GoalPresetRecipeInputError(
             f"unsupported format: {food_format!r}"
@@ -497,7 +737,9 @@ def get_format_personalization_ingredient_options(
                 "amount_source": source,
             }
 
-    current = presets.get((normalized_goal, normalized_variant))
+    current, normalized_variant = _find_preset(
+        presets, normalized_goal, normalized_variant
+    )
     if current is None:
         raise GoalPresetRecipeInputError(
             "this recipe type is not available for this goal yet"
@@ -567,7 +809,9 @@ def build_personalized_food_format_recipe(
     )
     target_weight_g = _format_target_weight(food_format, normalized_timing)
 
-    preset = presets.get((normalized_goal, normalized_variant))
+    preset, normalized_variant = _find_preset(
+        presets, normalized_goal, normalized_variant
+    )
     if preset is None:
         raise GoalPresetRecipeInputError(
             "this recipe type is not available for this goal yet"
@@ -639,3 +883,38 @@ def build_personalized_food_format_recipe(
             "outside_goal_ingredient_ids": outside_goal_ids,
         },
     }
+
+
+def build_account_goal_food_format_recipe(
+    *,
+    food_format,
+    category_value,
+    timing,
+) -> dict:
+    """Oats, bowl or bites for a health goal saved to the user's account."""
+    from account_goal_recipe_profiles import ACCOUNT_GOAL_PROFILE_VERSION
+    from goal_preset_recipe import get_account_goal_profile
+
+    if not isinstance(category_value, str):
+        raise GoalPresetRecipeInputError(
+            "account health goal must be a string"
+        )
+    profile = get_account_goal_profile(category_value)
+    if profile is None:
+        raise GoalPresetRecipeInputError(
+            f"unsupported account health goal: {category_value!r}"
+        )
+
+    recipe = build_food_format_recipe(
+        food_format=food_format,
+        goal=profile["goal_slug"],
+        timing=timing,
+        variant="a",
+    )
+    recipe["preset_contract"].update({
+        "account_goal_profile": True,
+        "account_goal_profile_version": ACCOUNT_GOAL_PROFILE_VERSION,
+        "account_goal_category_value": category_value.strip(),
+        "account_goal_label": profile["label"],
+    })
+    return recipe

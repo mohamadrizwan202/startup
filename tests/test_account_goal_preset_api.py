@@ -444,3 +444,86 @@ def test_guest_and_partial_saved_goals_render_default_cards(
             "muscle-health",
         ):
             assert f'data-goal="{public_goal}"' in html
+
+
+def test_saved_account_goal_builds_oats_bowl_and_bites(client, monkeypatch):
+    import food_format_recipes
+
+    _save_goals(_VALID_GOALS)
+    captured = []
+
+    def fake_build(*, food_format, category_value, timing):
+        captured.append((food_format, category_value, timing))
+        return {
+            "goal": _ACCOUNT_ONLY_SLUG,
+            "timing": timing,
+            "variant": "a",
+            "format": food_format,
+            "ingredients": [],
+            "batch": {"weight_g": 300.0, "nutrition": {}},
+            "preset_contract": {"account_goal_profile": True},
+        }
+
+    monkeypatch.setattr(
+        food_format_recipes,
+        "build_account_goal_food_format_recipe",
+        fake_build,
+    )
+    monkeypatch.setattr(
+        goal_preset_recipe,
+        "build_account_goal_preset_recipe",
+        lambda **_kwargs: pytest.fail("smoothie builder must not run"),
+    )
+
+    for food_format in ("overnight-oats", "breakfast-bowl", "energy-bites"):
+        response = client.post(
+            "/api/account-goal-preset",
+            json={
+                "category_value": _ACCOUNT_ONLY_CATEGORY,
+                "timing": "breakfast",
+                "format": food_format,
+            },
+        )
+        assert response.status_code == 200
+        assert response.get_json()["recipe"]["format"] == food_format
+
+    assert [item[0] for item in captured] == [
+        "overnight-oats", "breakfast-bowl", "energy-bites",
+    ]
+    assert _ledger_count() == 0
+
+
+def test_account_goal_format_is_still_owner_guarded(client, monkeypatch):
+    import food_format_recipes
+
+    _save_goals(_VALID_GOALS)
+    monkeypatch.setattr(
+        food_format_recipes,
+        "build_account_goal_food_format_recipe",
+        lambda **_kwargs: pytest.fail("builder must not run"),
+    )
+    unowned_category = next(
+        category_value
+        for category_value in ACCOUNT_GOAL_RECIPE_PROFILES
+        if category_value not in _VALID_GOALS
+    )
+
+    unowned = client.post(
+        "/api/account-goal-preset",
+        json={
+            "category_value": unowned_category,
+            "timing": "breakfast",
+            "format": "overnight-oats",
+        },
+    )
+    bad_format = client.post(
+        "/api/account-goal-preset",
+        json={
+            "category_value": _ACCOUNT_ONLY_CATEGORY,
+            "timing": "breakfast",
+            "format": "pizza",
+        },
+    )
+
+    assert unowned.status_code == 403
+    assert bad_format.status_code == 400
