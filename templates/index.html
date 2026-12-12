@@ -39,7 +39,8 @@
     }
 
     /* PF temporary Save Meal controls hidden 2026-11-15.
-       #pf-result-save is shown again, only for personalized smoothies. */
+       #pf-result-save is shown again on every goal-builder result
+       (see static/js/app_redesign.js). */
     #pf-result-save[hidden],
     #pf-result-save-btn,
     #pf-save-recipe-modal-btn,
@@ -5028,6 +5029,7 @@
   </style>
   <script src="{{ url_for('static', filename='js/security.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app_redesign.js') }}?v=1" defer></script>
   <script nonce="{{ csp_nonce }}">
     // Check session validity immediately (before page renders)
     // This runs as early as possible to catch invalidated sessions
@@ -7785,6 +7787,8 @@
 
 </style>
 
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/app_redesign.css') }}?v=1">
       <section id="pf-goal-time-entry" class="pf-goal-time-entry" style="display:block" aria-labelledby="pf-goal-time-title">
         <div class="pf-flow-shell">
 
@@ -7983,9 +7987,12 @@
                   <span class="pf-time-check" aria-hidden="true">✓</span></button>
               </div>
 
-              <button type="button" id="pf-build-my-smoothie" class="pf-build-my-smoothie" disabled>
-                Build my smoothie <span aria-hidden="true">→</span>
-              </button>
+              <div class="pf-rd-build-bar">
+                <button type="button" id="pf-build-my-smoothie" class="pf-build-my-smoothie" disabled>
+                  Build my smoothie <span aria-hidden="true">→</span>
+                </button>
+                <p id="pf-rd-build-hint" class="pf-rd-build-hint" aria-live="polite">Pick a goal first</p>
+              </div>
               <div id="pf-build-status" role="status" aria-live="polite" hidden></div>
 
               <div class="pf-flow-trust-row" aria-label="PureFyul smoothie benefits">
@@ -8008,6 +8015,12 @@
 
               </div>
             </section>
+
+            <aside class="pf-rd-placeholder" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9C2B4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.5 18h-7z"></path><path d="M6.5 8h11"></path><path d="M14 3l2-2"></path></svg>
+              <strong>Your recipe appears here</strong>
+              <span>Pick a goal and a time, then press Build. Exact grams, calories and macros in one click.</span>
+            </aside>
 
             <section id="pf-result-section" class="pf-flow-section pf-result-view" hidden>
               <div class="pf-result-topline">
@@ -8539,11 +8552,15 @@
                 buildAnotherButton.disabled = shouldHideBuildAnother;
               }
 
-              // Save is only for personalized smoothies, never base meals.
+              // Save shows on every result. Personalized smoothies use the
+              // personalized save; base recipes go through
+              // window.pfSaveBaseRecipe (static/js/app_redesign.js).
               if (resultSaveButton) {
-                resultSaveButton.hidden = !isPersonalizedRecipe;
-                resultSaveButton.disabled = !isPersonalizedRecipe;
-                resultSaveButton.textContent = 'Save smoothie';
+                resultSaveButton.hidden = false;
+                resultSaveButton.disabled = false;
+                resultSaveButton.textContent = isOtherFormat
+                  ? 'Save recipe'
+                  : 'Save smoothie';
               }
 
               var goalCopy = isOtherFormat
@@ -8959,7 +8976,12 @@
                   recipe.preset_contract.personalized
                 );
 
-                if (!isPersonalized) return;
+                if (!isPersonalized) {
+                  if (typeof window.pfSaveBaseRecipe === 'function') {
+                    window.pfSaveBaseRecipe(recipe, resultSaveButton);
+                  }
+                  return;
+                }
 
                 if (typeof window.pfOpenPersonalizedSave === 'function') {
                   window.pfOpenPersonalizedSave(recipe, resultSaveButton);
@@ -29747,7 +29769,8 @@ const batchG = (smoothieBatchMlOverride != null)
 
     <p class="pf-save-auth-plan-note">
       Your current smoothie will remain here while you
-      register or log in. Recipe saving requires Premium.
+      register or log in. Saving recipes is part of Pro
+      ($7.99/month).
     </p>
 
     <div class="pf-save-auth-actions">
@@ -30627,7 +30650,7 @@ const batchG = (smoothieBatchMlOverride != null)
       <p class="pf-save-meal-kicker">Pro feature</p>
       <h3>Save it with Pro</h3>
       <p class="pf-save-meal-copy">
-        Keep your personalized smoothies in My Recipes and make them again
+        Keep your smoothies in My Recipes and make them again
         in one tap.
       </p>
       <div class="pf-save-meal-actions">
