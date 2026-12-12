@@ -5029,7 +5029,7 @@
   </style>
   <script src="{{ url_for('static', filename='js/security.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/app_redesign.js') }}?v=1" defer></script>
+  <script src="{{ url_for('static', filename='js/app_redesign.js') }}?v=2" defer></script>
   <script nonce="{{ csp_nonce }}">
     // Check session validity immediately (before page renders)
     // This runs as early as possible to catch invalidated sessions
@@ -7787,8 +7787,7 @@
 
 </style>
 
-      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-      <link rel="stylesheet" href="{{ url_for('static', filename='css/app_redesign.css') }}?v=1">
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/app_redesign.css') }}?v=2">
       <section id="pf-goal-time-entry" class="pf-goal-time-entry" style="display:block" aria-labelledby="pf-goal-time-title">
         <div class="pf-flow-shell">
 
@@ -8539,9 +8538,9 @@
               var isOtherFormat = recipeFormat !== 'smoothie';
               var formatNoun = formatCopy(recipeFormat).noun;
 
-              // Personalization is smoothie-only for now.
+              // Personalization works for every recipe type.
               if (personalizeResultButton) {
-                personalizeResultButton.hidden = isOtherFormat;
+                personalizeResultButton.hidden = false;
               }
 
               var shouldHideBuildAnother =
@@ -10150,13 +10149,13 @@
 
       if (!access || typeof access !== 'object') {
         status.textContent =
-          'Your personalized smoothie balance is unavailable right now.';
+          'Your personalized recipe balance is unavailable right now.';
         return;
       }
 
       if (access.plan === 'pro') {
         status.textContent =
-          'Unlimited personalized smoothies with Pro.';
+          'Unlimited personalized recipes with Pro.';
         return;
       }
 
@@ -10173,12 +10172,12 @@
           remaining +
           ' of ' +
           limit +
-          ' free personalized smoothies remaining.';
+          ' free personalized recipes remaining.';
         return;
       }
 
       status.textContent =
-        'Your personalized smoothie balance is unavailable right now.';
+        'Your personalized recipe balance is unavailable right now.';
     }
 
     async function pfLoadPersonalizeCreditStatus() {
@@ -10197,7 +10196,7 @@
           !body.access
         ) {
           throw new Error(
-            'Could not load personalized smoothie balance.'
+            'Could not load personalized recipe balance.'
           );
         }
 
@@ -10382,8 +10381,30 @@
     function pfGetPersonalizeCatalogKey(recipe) {
       const goal = pfGetPersonalizeRecipeGoal(recipe);
       return goal && recipe && recipe.timing
-        ? [goal, recipe.timing, recipe.variant || 'a'].join('|')
+        ? [
+            pfGetPersonalizeRecipeFormat(recipe),
+            goal,
+            recipe.timing,
+            recipe.variant || 'a'
+          ].join('|')
         : '';
+    }
+
+    // Recipe type of the result being personalized ('smoothie' by default).
+    function pfGetPersonalizeRecipeFormat(recipe) {
+      const format = recipe && typeof recipe.format === 'string'
+        ? recipe.format
+        : '';
+      return format || 'smoothie';
+    }
+
+    // Words for the editor: "smoothie", "overnight oats", "bowl", "energy bites".
+    function pfGetPersonalizeRecipeNoun(recipe) {
+      return {
+        'overnight-oats': 'overnight oats',
+        'breakfast-bowl': 'bowl',
+        'energy-bites': 'energy bites'
+      }[pfGetPersonalizeRecipeFormat(recipe)] || 'smoothie';
     }
 
     function pfSetPersonalizeIngredientCatalog(catalog) {
@@ -10418,7 +10439,7 @@
 
         if (status) {
           status.textContent =
-            'Use Remove to take an ingredient out of your smoothie.';
+            'Use Remove to take an ingredient out of your recipe.';
         }
 
         input.focus();
@@ -10606,7 +10627,7 @@
 
             if (status) {
               status.textContent =
-                'Keep at least 3 ingredients to update this smoothie.';
+                'Keep at least 3 ingredients to update this recipe.';
             }
 
             pfRefreshPersonalizeSetupControls();
@@ -10893,7 +10914,7 @@
       };
 
       appendOptionGroup('Recommended for your goal', recommendedOptions);
-      appendOptionGroup('Other smoothie ingredients', otherOptions);
+      appendOptionGroup('Other ingredients', otherOptions);
 
       select.disabled = !availableOptions.length;
       addButton.disabled = true;
@@ -11025,6 +11046,9 @@
       const query = new URLSearchParams({ goal: recipe.goal });
       query.set('timing', recipe.timing);
       query.set('variant', recipe.variant || 'a');
+      if (pfGetPersonalizeRecipeFormat(recipe) !== 'smoothie') {
+        query.set('format', pfGetPersonalizeRecipeFormat(recipe));
+      }
 
       const request = fetch(
         '/api/personalization/ingredient-options?' +
@@ -11252,6 +11276,23 @@
         );
 
       const setupCatalogKey = pfGetPersonalizeCatalogKey(setupRecipe);
+
+      // Editor wording follows the recipe type being edited.
+      const setupNoun = pfGetPersonalizeRecipeNoun(setupRecipe);
+      const setupTitle = document.getElementById(
+        'pf-personalize-setup-title'
+      );
+      const setupDescription = document.getElementById(
+        'pf-personalize-setup-description'
+      );
+      if (setupTitle) {
+        setupTitle.textContent = 'Edit your ' + setupNoun;
+      }
+      if (setupDescription) {
+        setupDescription.textContent =
+          'Adjust ingredients and amounts, then update your ' +
+          setupNoun + '.';
+      }
       const cachedCatalog = setupCatalogKey
         ? pfPersonalizeIngredientCatalogsByGoal.get(
             setupCatalogKey
@@ -11293,7 +11334,7 @@
       if (saveButton) {
         saveButton.disabled = false;
         saveButton.textContent =
-          'Update Smoothie';
+          'Update ' + setupNoun.replace(/\b\w/g, (c) => c.toUpperCase());
       }
 
       overlay.classList.add('is-open');
@@ -11432,7 +11473,7 @@
 
       if (status) {
         status.textContent =
-          'Updating your smoothie...';
+          'Updating your ' + pfGetPersonalizeRecipeNoun(recipe) + '...';
       }
 
       try {
@@ -11443,6 +11484,11 @@
             current_variant: recipe.variant,
             ingredients: ingredientSelections
           };
+
+          if (pfGetPersonalizeRecipeFormat(recipe) !== 'smoothie') {
+            requestPayload.format =
+              pfGetPersonalizeRecipeFormat(recipe);
+          }
 
           if (personId !== null) {
             requestPayload.person_id = personId;
@@ -11519,7 +11565,9 @@
               body.message ||
               body.reason
             ) ||
-            'Could not update this smoothie right now.'
+            'Could not update this ' +
+              pfGetPersonalizeRecipeNoun(recipe) +
+              ' right now.'
           );
         }
 
@@ -11532,7 +11580,9 @@
 
         if (!restored) {
           throw new Error(
-            'The updated smoothie could not be displayed.'
+            'The updated ' +
+              pfGetPersonalizeRecipeNoun(recipe) +
+              ' could not be displayed.'
          );
         }
 
@@ -11571,13 +11621,19 @@
           status.textContent =
             error && error.message
               ? error.message
-              : 'Could not update this smoothie right now.';
+              : 'Could not update this ' +
+                pfGetPersonalizeRecipeNoun(recipe) +
+                ' right now.';
         }
 
         if (saveButton) {
           saveButton.disabled = false;
           saveButton.textContent =
-            'Update Smoothie';
+            'Update ' +
+            pfGetPersonalizeRecipeNoun(recipe).replace(
+              /\b\w/g,
+              (c) => c.toUpperCase()
+            );
         }
       }
     }
@@ -30628,15 +30684,15 @@ const batchG = (smoothieBatchMlOverride != null)
     aria-labelledby="pf-psave-title"
   >
     <div id="pf-psave-form">
-      <p class="pf-save-meal-kicker">Save smoothie</p>
-      <h3 id="pf-psave-title">Keep this smoothie</h3>
+      <p class="pf-save-meal-kicker">Save recipe</p>
+      <h3 id="pf-psave-title">Keep this recipe</h3>
       <p class="pf-save-meal-copy">
         It goes to My Recipes. Saving it again later updates the same
-        smoothie.
+        recipe.
       </p>
       <label class="pf-save-meal-label" for="pf-psave-name">Name</label>
       <input type="text" id="pf-psave-name" maxlength="80"
-             placeholder="e.g. Morning Glow Smoothie">
+             placeholder="e.g. Morning Energy Bites">
       <div id="pf-psave-error" role="alert"></div>
       <div class="pf-save-meal-actions">
         <button type="button" class="pf-psave-btn pf-psave-btn--ghost"
@@ -30650,7 +30706,7 @@ const batchG = (smoothieBatchMlOverride != null)
       <p class="pf-save-meal-kicker">Pro feature</p>
       <h3>Save it with Pro</h3>
       <p class="pf-save-meal-copy">
-        Keep your smoothies in My Recipes and make them again
+        Keep your recipes in My Recipes and make them again
         in one tap.
       </p>
       <div class="pf-save-meal-actions">
@@ -30710,7 +30766,7 @@ const batchG = (smoothieBatchMlOverride != null)
   function defaultName() {
     var title = byId('pf-result-title');
     var text = title ? title.textContent.trim() : '';
-    return text || 'My smoothie';
+    return text || 'My recipe';
   }
 
   window.pfOpenPersonalizedSave = function(recipe, button) {
@@ -30733,7 +30789,7 @@ const batchG = (smoothieBatchMlOverride != null)
     var input = byId('pf-psave-name');
     var name = input.value.replace(/\s+/g, ' ').trim();
     if (!name) {
-      setError('Give your smoothie a name.');
+      setError('Give your recipe a name.');
       input.focus();
       return;
     }
@@ -30769,7 +30825,7 @@ const batchG = (smoothieBatchMlOverride != null)
     if (response.ok && body.success) {
       if (activeButton) activeButton.textContent = 'Saved ✓';
       closeOverlay();
-      showToast(body.updated ? 'Saved smoothie updated.' : 'Saved to My Recipes.');
+      showToast(body.updated ? 'Saved recipe updated.' : 'Saved to My Recipes.');
       return;
     }
 

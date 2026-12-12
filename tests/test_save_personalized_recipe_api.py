@@ -300,3 +300,59 @@ def test_duplicate_name_on_another_smoothie_is_rejected(client):
     assert response.status_code == 409
     assert response.get_json()["error"] == "duplicate_name"
     assert len(_saved_rows()) == 1
+
+
+def test_saving_rebuilds_a_personalized_format_recipe_as_that_format(
+    monkeypatch,
+):
+    import food_format_recipes
+    import goal_preset_recipe
+
+    calls = {}
+
+    def fake_format_build(**kwargs):
+        calls["format"] = kwargs
+        return {"format": kwargs["food_format"]}
+
+    def fake_smoothie_build(**kwargs):
+        calls["smoothie"] = kwargs
+        return {"format": "smoothie"}
+
+    monkeypatch.setattr(
+        food_format_recipes,
+        "build_personalized_food_format_recipe",
+        fake_format_build,
+    )
+    monkeypatch.setattr(
+        goal_preset_recipe,
+        "build_personalized_goal_preset_recipe",
+        fake_smoothie_build,
+    )
+    selections = [
+        {"id": "oats", "amount": 16.0},
+        {"id": "walnuts", "amount": 11.0},
+        {"id": "dates", "amount": 12.0},
+    ]
+    generation = {"goal_slug": "brain-focus", "timing_slug": "morning-snack"}
+
+    recipe = appmod._rebuild_personalized_recipe_for_save(
+        generation,
+        {"variant": "energy-bites/a", "ingredient_selections": selections},
+    )
+
+    assert recipe == {"format": "energy-bites"}
+    assert calls["format"] == {
+        "food_format": "energy-bites",
+        "goal": "brain-focus",
+        "timing": "morning-snack",
+        "variant": "a",
+        "ingredient_selections": selections,
+    }
+    assert "smoothie" not in calls
+
+    smoothie = appmod._rebuild_personalized_recipe_for_save(
+        generation,
+        {"variant": "b", "ingredient_selections": selections},
+    )
+    assert smoothie == {"format": "smoothie"}
+    assert calls["smoothie"]["variant"] == "b"

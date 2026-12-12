@@ -1761,29 +1761,8 @@ def build_account_goal_preset_recipe(
 
     return result
 
-def build_personalized_goal_preset_recipe(
-    *,
-    goal,
-    timing,
-    variant,
-    ingredient_selections,
-    legacy_allowed_ingredient_ids=(),
-) -> dict:
-    """Build one Personalize editor selection from explicit user amounts."""
-
-    normalized_goal = _normalize_required_slug(
-        goal,
-        field="goal",
-    )
-    normalized_timing = _normalize_required_slug(
-        timing,
-        field="timing",
-    )
-    normalized_variant = _normalize_required_slug(
-        variant,
-        field="variant",
-    )
-
+def _normalize_personalization_selections(ingredient_selections) -> list[dict]:
+    """Validate editor selections: a list of unique {id, amount} objects."""
     if not isinstance(ingredient_selections, list):
         raise GoalPresetRecipeInputError(
             "ingredient selections must be a list"
@@ -1844,6 +1823,119 @@ def build_personalized_goal_preset_recipe(
         raise GoalPresetRecipeInputError(
             "duplicate ingredient selections are not allowed"
         )
+
+    return normalized_selections
+
+
+def _calculate_personalized_ingredients(
+    definitions: list[dict],
+    amounts_by_id: dict[str, float],
+) -> tuple[list[dict], dict]:
+    """Calculate nutrition for explicit editor amounts (grams or mL)."""
+    explicit_weights = []
+
+    for definition in definitions:
+        amount = amounts_by_id[definition["id"]]
+
+        if definition.get("display_unit", "g") == "ml":
+            weight_g = recipe_mass.convert_liquid_ml_to_grams(
+                nutrition_lookup_name=definition[
+                    "nutrition_lookup_name"
+                ],
+                volume_ml=amount,
+            )
+        else:
+            weight_g = amount
+
+        explicit_weights.append(weight_g)
+
+    recipe_inputs = [
+        {
+            "ingredient": definition["display_name"],
+            "nutrition_lookup_name": definition[
+                "nutrition_lookup_name"
+            ],
+            "amount": weight_g,
+            "unit": "g",
+        }
+        for definition, weight_g in zip(
+            definitions,
+            explicit_weights,
+            strict=True,
+        )
+    ]
+
+    calculated = recipe_calculator.calculate_recipe(
+        recipe_inputs
+    )
+
+    result_ingredients = []
+
+    for definition, weight_g, calculated_ingredient in zip(
+        definitions,
+        explicit_weights,
+        calculated["ingredients"],
+        strict=True,
+    ):
+        display_unit = definition.get("display_unit", "g")
+
+        result_ingredients.append(
+            {
+                "id": definition["id"],
+                "display_name": definition["display_name"],
+                "nutrition_lookup_name": calculated_ingredient[
+                    "nutrition_lookup_name"
+                ],
+                "nutrition_record_name": calculated_ingredient[
+                    "nutrition_record_name"
+                ],
+                "amount": amounts_by_id[definition["id"]],
+                "unit": display_unit,
+                "weight_g": calculated_ingredient["weight_g"],
+                "mass_source": calculated_ingredient["mass_source"],
+                "nutrition": calculated_ingredient["nutrition"],
+            }
+        )
+
+    result_batch = deepcopy(calculated["batch"])
+    result_batch["weight_g"] = round(
+        float(calculated["batch"]["weight_g"]),
+        3,
+    )
+
+    return result_ingredients, result_batch
+
+
+def build_personalized_goal_preset_recipe(
+    *,
+    goal,
+    timing,
+    variant,
+    ingredient_selections,
+    legacy_allowed_ingredient_ids=(),
+) -> dict:
+    """Build one Personalize editor selection from explicit user amounts."""
+
+    normalized_goal = _normalize_required_slug(
+        goal,
+        field="goal",
+    )
+    normalized_timing = _normalize_required_slug(
+        timing,
+        field="timing",
+    )
+    normalized_variant = _normalize_required_slug(
+        variant,
+        field="variant",
+    )
+
+    normalized_selections = _normalize_personalization_selections(
+        ingredient_selections
+    )
+    normalized_ingredient_ids = [
+        selection["id"]
+        for selection in normalized_selections
+    ]
 
     target_weight_g = _TIMING_TARGET_WEIGHT_G.get(
         normalized_timing
@@ -1963,75 +2055,9 @@ def build_personalized_goal_preset_recipe(
         selection["id"]: selection["amount"]
         for selection in normalized_selections
     }
-    explicit_weights = []
-
-    for definition in definitions:
-        amount = amounts_by_id[definition["id"]]
-
-        if definition.get("display_unit", "g") == "ml":
-            weight_g = recipe_mass.convert_liquid_ml_to_grams(
-                nutrition_lookup_name=definition[
-                    "nutrition_lookup_name"
-                ],
-                volume_ml=amount,
-            )
-        else:
-            weight_g = amount
-
-        explicit_weights.append(weight_g)
-
-    recipe_inputs = [
-        {
-            "ingredient": definition["display_name"],
-            "nutrition_lookup_name": definition[
-                "nutrition_lookup_name"
-            ],
-            "amount": weight_g,
-            "unit": "g",
-        }
-        for definition, weight_g in zip(
-            definitions,
-            explicit_weights,
-            strict=True,
-        )
-    ]
-
-    calculated = recipe_calculator.calculate_recipe(
-        recipe_inputs
-    )
-
-    result_ingredients = []
-
-    for definition, weight_g, calculated_ingredient in zip(
+    result_ingredients, result_batch = _calculate_personalized_ingredients(
         definitions,
-        explicit_weights,
-        calculated["ingredients"],
-        strict=True,
-    ):
-        display_unit = definition.get("display_unit", "g")
-
-        result_ingredients.append(
-            {
-                "id": definition["id"],
-                "display_name": definition["display_name"],
-                "nutrition_lookup_name": calculated_ingredient[
-                    "nutrition_lookup_name"
-                ],
-                "nutrition_record_name": calculated_ingredient[
-                    "nutrition_record_name"
-                ],
-                "amount": amounts_by_id[definition["id"]],
-                "unit": display_unit,
-                "weight_g": calculated_ingredient["weight_g"],
-                "mass_source": calculated_ingredient["mass_source"],
-                "nutrition": calculated_ingredient["nutrition"],
-            }
-        )
-
-    result_batch = deepcopy(calculated["batch"])
-    result_batch["weight_g"] = round(
-        float(calculated["batch"]["weight_g"]),
-        3,
+        amounts_by_id,
     )
 
     preset_contract = {

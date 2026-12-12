@@ -763,3 +763,146 @@ def test_personalized_goal_preset_rejects_malformed_identity_without_credit(
         "error": "invalid_personalization_id",
     }
     assert _ledger_count() == 0
+
+
+def _fake_personalized_format_recipe(monkeypatch, captured):
+    import food_format_recipes
+
+    def fake_build(
+        *,
+        food_format,
+        goal,
+        timing,
+        variant,
+        ingredient_selections,
+    ):
+        captured.update({
+            "food_format": food_format,
+            "goal": goal,
+            "timing": timing,
+            "variant": variant,
+            "ingredient_selections": [
+                dict(selection) for selection in ingredient_selections
+            ],
+        })
+        return {
+            "goal": goal,
+            "timing": timing,
+            "variant": variant,
+            "format": food_format,
+            "ingredients": [
+                {"id": selection["id"], "amount": selection["amount"]}
+                for selection in ingredient_selections
+            ],
+            "batch": {"weight_g": 280, "nutrition": {}},
+            "preset_contract": {"personalized": True, "format": food_format},
+        }
+
+    monkeypatch.setattr(
+        food_format_recipes,
+        "build_personalized_food_format_recipe",
+        fake_build,
+    )
+
+
+def _stored_snapshot_variants():
+    conn = sqlite3.connect(str(db.DB_PATH))
+    try:
+        return [
+            row[0] for row in conn.execute(
+                "SELECT variant FROM personalized_smoothie_recipe_snapshots"
+            )
+        ]
+    finally:
+        conn.close()
+
+
+OATS_SELECTIONS = [
+    {"id": "oats", "amount": 40.0},
+    {"id": "kefir", "amount": 150.0},
+    {"id": "chia-seed", "amount": 10.0},
+]
+
+
+def test_personalized_overnight_oats_use_the_format_builder_and_one_credit(
+    client,
+    monkeypatch,
+):
+    captured = {}
+    smoothie_calls = {}
+    _fake_personalized_format_recipe(monkeypatch, captured)
+    _fake_personalized_recipe(monkeypatch, smoothie_calls)
+    _create_person_with_preference()
+
+    response = client.post(
+        "/api/personalized-goal-preset",
+        json={
+            "goal": "gut-health",
+            "timing": "breakfast",
+            "current_variant": "a",
+            "format": "overnight-oats",
+            "ingredients": OATS_SELECTIONS,
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert captured["food_format"] == "overnight-oats"
+    assert captured["ingredient_selections"] == OATS_SELECTIONS
+    assert smoothie_calls == {}
+    assert body["recipe"]["format"] == "overnight-oats"
+    assert body["access"]["credit_used"] is True
+    assert _ledger_count() == 1
+    # The format is kept with the variant so saving rebuilds oats, not a smoothie.
+    assert _stored_snapshot_variants() == ["overnight-oats/a"]
+
+
+def test_personalized_recipe_cannot_switch_type_on_edit(client, monkeypatch):
+    _fake_personalized_format_recipe(monkeypatch, {})
+    _create_person_with_preference()
+    personalization_id = "3f1c2a7e-6b2d-4b8e-9a51-0c4d8e2f7a10"
+
+    first = client.post(
+        "/api/personalized-goal-preset",
+        json={
+            "goal": "gut-health",
+            "timing": "breakfast",
+            "current_variant": "a",
+            "format": "overnight-oats",
+            "personalization_id": personalization_id,
+            "ingredients": OATS_SELECTIONS,
+        },
+    )
+    assert first.status_code == 200
+
+    second = client.post(
+        "/api/personalized-goal-preset",
+        json={
+            "goal": "gut-health",
+            "timing": "breakfast",
+            "current_variant": "a",
+            "format": "breakfast-bowl",
+            "personalization_id": personalization_id,
+            "ingredients": OATS_SELECTIONS,
+        },
+    )
+    assert second.status_code == 409
+    assert second.get_json()["error"] == "personalization_contract_mismatch"
+    assert _ledger_count() == 1
+
+
+def test_personalized_goal_preset_rejects_unknown_format(client):
+    response = client.post(
+        "/api/personalized-goal-preset",
+        json={
+            "goal": "gut-health",
+            "timing": "breakfast",
+            "current_variant": "a",
+            "format": "pancakes",
+            "ingredients": OATS_SELECTIONS,
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["message"] == "unsupported format"
+    assert _ledger_count() == 0
