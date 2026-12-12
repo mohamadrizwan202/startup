@@ -1,0 +1,773 @@
+/*
+ * /app builder redesign (branch redesign/app-builder)
+ *
+ * Brings the goal -> time -> build flow in line with the homepage brand
+ * (cream, ink, orange; Inter + Instrument Serif) and makes it fit one phone
+ * screen. On desktop the builder and the result sit side by side.
+ *
+ * Selectors use a doubled id (#pf-goal-time-entry#pf-goal-time-entry) so they
+ * win over the existing inline builder styles without !important everywhere.
+ */
+
+:root {
+  --pf-cream: #F6F1E7;
+  --pf-cream-2: #EFE8DA;
+  --pf-ink: #0B1310;
+  --pf-muted: #4A544D;
+  --pf-line: #E6DECF;
+  --pf-hot: #FF6B3D;
+  --pf-hot-dk: #E2531F;
+  --pf-peach: #FDECE6;
+  --pf-peach-2: #FFF3EC;
+  --pf-brown: #8A2A0F;
+  --pf-disabled: #DCD3C2;
+  --pf-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pf-serif: "Instrument Serif", Georgia, serif;
+}
+
+/* ---------- Page frame + navbar (this page only) ---------- */
+
+body:has(#pf-goal-time-entry) {
+  background: var(--pf-cream);
+}
+
+.container:has(#pf-goal-time-entry) {
+  background: var(--pf-cream) !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-header {
+  background: var(--pf-ink) !important;
+  border-bottom: 0 !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-brand,
+body:has(#pf-goal-time-entry) .pf-brand__text {
+  color: var(--pf-cream) !important;
+  font-family: var(--pf-sans);
+}
+
+body:has(#pf-goal-time-entry) .pf-brand__text::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--pf-hot);
+}
+
+body:has(#pf-goal-time-entry) .pf-nav__link {
+  color: #C9C2B4 !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-nav__link:hover {
+  color: var(--pf-cream) !important;
+  background: transparent !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-nav__bar {
+  background: var(--pf-cream) !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-btn--primary {
+  background: var(--pf-hot) !important;
+  color: var(--pf-ink) !important;
+  border-color: var(--pf-hot) !important;
+  border-radius: 999px !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-btn--ghost {
+  background: transparent !important;
+  color: var(--pf-cream) !important;
+  border: 1px solid rgba(246, 241, 231, 0.35) !important;
+  border-radius: 999px !important;
+}
+
+/* ---------- Builder shell ---------- */
+
+#pf-goal-time-entry#pf-goal-time-entry {
+  font-family: var(--pf-sans);
+  color: var(--pf-ink);
+  background: transparent;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-shell {
+  display: block;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-rail {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 8px 120px;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-hero {
+  display: block;
+  padding: 0;
+  margin: 0 0 14px;
+  border: 0;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-eyebrow {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-hero h1 {
+  font-family: var(--pf-sans);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--pf-ink);
+  margin: 0 0 6px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-hero h1 em {
+  font-family: var(--pf-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-hero p {
+  font-family: var(--pf-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--pf-muted);
+  margin: 0;
+}
+
+/* Section headings become compact labels */
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-section,
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-picker {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-section-kicker,
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-section-copy {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-section > h2 {
+  font-family: var(--pf-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--pf-ink);
+  margin: 0 0 8px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-section > h2::before {
+  color: var(--pf-brown);
+  margin-right: 6px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-section:not(.pf-flow-time-section):not(#pf-result-section) > h2::before {
+  content: "1 ·";
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-time-section > h2::before {
+  content: "2 ·";
+}
+
+/* ---------- Recipe type: one pill switch ---------- */
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--pf-cream-2);
+  border-radius: 999px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-choice {
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pf-muted);
+  font-family: var(--pf-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-choice span {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-choice.is-selected {
+  background: #FFFFFF;
+  color: var(--pf-ink);
+  box-shadow: 0 1px 2px rgba(11, 19, 16, 0.14);
+}
+
+/* ---------- Goal cards ---------- */
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--pf-line);
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: none;
+  text-align: left;
+  color: var(--pf-ink);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice[hidden] {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice .pf-choice-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--pf-peach);
+  color: var(--pf-brown);
+  fill: var(--pf-brown);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice .pf-choice-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-choice-copy strong {
+  font-family: var(--pf-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pf-ink);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-choice-copy > span {
+  font-family: var(--pf-sans);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-choice-check,
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-check {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice.is-selected,
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice.is-selected {
+  border: 2px solid var(--pf-hot);
+  background: var(--pf-peach-2);
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice:focus-visible,
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice:focus-visible,
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-choice:focus-visible,
+#pf-goal-time-entry#pf-goal-time-entry .pf-build-my-smoothie:focus-visible {
+  outline: 3px solid var(--pf-ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Time slots ---------- */
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 58px;
+  padding: 8px 4px;
+  border: 1px solid var(--pf-line);
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: none;
+  color: var(--pf-ink);
+  text-align: center;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice .pf-time-icon {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice strong {
+  font-family: var(--pf-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pf-ink);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice > span:not(.pf-time-icon):not(.pf-time-check):not(.pf-rd-now) {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-rd-now {
+  display: block;
+  font-family: var(--pf-sans);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pf-brown);
+}
+
+/* ---------- Build button: fixed bar on phones ---------- */
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-build-my-smoothie {
+  width: 100%;
+  min-height: 54px;
+  margin: 14px 0 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pf-hot);
+  color: var(--pf-ink);
+  font-family: var(--pf-sans);
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(226, 83, 31, 0.25);
+  cursor: pointer;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-build-my-smoothie:hover:not(:disabled) {
+  background: var(--pf-hot-dk);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-build-my-smoothie:disabled {
+  background: var(--pf-disabled);
+  color: var(--pf-muted);
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-rd-build-hint {
+  margin: 6px 0 0;
+  text-align: center;
+  font-family: var(--pf-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-flow-trust-row {
+  margin-top: 10px;
+  justify-content: center;
+  font-family: var(--pf-sans);
+  font-size: 12px;
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-trust-check {
+  color: var(--pf-brown);
+  background: transparent;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry #pf-build-status {
+  font-family: var(--pf-sans);
+  font-size: 13px;
+  color: var(--pf-muted);
+  text-align: center;
+  margin-top: 8px;
+}
+
+@media (max-width: 899px) {
+  #pf-goal-time-entry#pf-goal-time-entry:not(.is-result-view) .pf-rd-build-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(246, 241, 231, 0.96);
+    border-top: 1px solid var(--pf-line);
+    backdrop-filter: blur(6px);
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry:not(.is-result-view) .pf-rd-build-bar .pf-build-my-smoothie {
+    margin: 0;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-flow-trust-row {
+    display: none;
+  }
+
+  /* No free edge for the Feedback tab on the phone builder screen;
+     it comes back on the result screen. */
+  body:has(#pf-goal-time-entry:not(.is-result-view)) .pf-feedback-widget:not(.is-open) {
+    display: none;
+  }
+
+  /* Result on phones: show the recipe first, not the builder header */
+  #pf-goal-time-entry#pf-goal-time-entry.is-result-view .pf-flow-hero,
+  #pf-goal-time-entry#pf-goal-time-entry.is-result-view .pf-format-picker {
+    display: none;
+  }
+}
+
+/* ---------- Result ---------- */
+
+#pf-goal-time-entry#pf-goal-time-entry #pf-result-section {
+  font-family: var(--pf-sans);
+  padding: 0;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-back,
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-generated {
+  font-family: var(--pf-sans);
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-back {
+  min-height: 44px;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-tag {
+  background: var(--pf-peach);
+  color: var(--pf-brown);
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--pf-sans);
+  font-weight: 600;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-heading h2 {
+  font-family: var(--pf-sans);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--pf-ink);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-heading p {
+  font-family: var(--pf-sans);
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-action {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-family: var(--pf-sans);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry #pf-result-save {
+  order: -1;
+  flex: 1 1 200px;
+  background: var(--pf-hot);
+  color: var(--pf-ink);
+  border: 0;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry #pf-result-save:hover:not(:disabled) {
+  background: var(--pf-hot-dk);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry #pf-result-save:disabled {
+  opacity: 0.7;
+}
+
+/* Lock mark for visitors who can't save yet (set by app_redesign.js) */
+body.pf-rd-save-locked #pf-goal-time-entry#pf-goal-time-entry #pf-result-save::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 8px;
+  vertical-align: -1px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry #pf-result-personalize {
+  background: transparent;
+  color: var(--pf-ink);
+  border: 1.5px solid var(--pf-ink);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-build-another {
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--pf-brown);
+  font-family: var(--pf-sans);
+  font-weight: 700;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-card {
+  background: #FFFFFF;
+  border: 1px solid var(--pf-line);
+  border-radius: 20px;
+  box-shadow: none;
+  font-family: var(--pf-sans);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-card-head h3 {
+  font-family: var(--pf-sans);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--pf-ink);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry #pf-result-calories {
+  font-family: var(--pf-sans);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--pf-ink);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-macro-protein { background: var(--pf-ink); }
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-macro-carbs { background: #C9C2B4; }
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-macro-fat { background: var(--pf-hot); }
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-macro-carbs span { color: var(--pf-ink); }
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-macro-fat span { color: var(--pf-ink); }
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-nutrient-dot-protein { background: var(--pf-ink); }
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-nutrient-dot-carbs { background: #C9C2B4; }
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-nutrient-dot-fat { background: var(--pf-hot); }
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-ingredient-amount {
+  background: var(--pf-peach);
+  color: var(--pf-brown);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-why {
+  background: var(--pf-cream);
+  border-color: var(--pf-line);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-result-why-mark {
+  background: var(--pf-peach);
+  color: var(--pf-brown);
+}
+
+/* Desktop-only placeholder (inserted by app_redesign.js) */
+#pf-goal-time-entry#pf-goal-time-entry .pf-rd-placeholder {
+  display: none;
+}
+
+/* ---------- Desktop: builder left, recipe right ---------- */
+
+@media (min-width: 900px) {
+  #pf-goal-time-entry#pf-goal-time-entry .pf-flow-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    column-gap: 36px;
+    align-items: start;
+    padding: 36px 24px 56px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-flow-main > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-flow-hero h1 {
+    font-size: 48px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-flow-hero p {
+    font-size: 17px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice {
+    min-height: 72px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-time-choice {
+    min-height: 60px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-time-choice strong {
+    font-size: 14px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-build-my-smoothie {
+    min-height: 58px;
+    font-size: 18px;
+  }
+
+  /* Right column: placeholder before the first build, then the recipe */
+  #pf-goal-time-entry#pf-goal-time-entry .pf-rd-placeholder,
+  #pf-goal-time-entry#pf-goal-time-entry #pf-result-section {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    align-self: start;
+    background: #FFFFFF;
+    border: 1px solid var(--pf-line);
+    border-radius: 28px;
+    padding: 28px;
+    box-sizing: border-box;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry:not(.is-result-view) .pf-rd-placeholder {
+    display: flex;
+    min-height: 560px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    color: var(--pf-muted);
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-rd-placeholder strong {
+    font-size: 22px;
+    color: var(--pf-ink);
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-rd-placeholder span {
+    max-width: 320px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  /* Keep the builder visible next to the result */
+  #pf-goal-time-entry#pf-goal-time-entry.is-result-view .pf-flow-hero {
+    display: block;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry.is-result-view .pf-flow-main > .pf-flow-section[hidden]:not(#pf-result-section) {
+    display: block;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry.is-result-view .pf-flow-main {
+    width: 100%;
+    max-width: 1200px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-result-back {
+    display: none;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry #pf-result-section .pf-result-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ---------- Save dialogs (sign-up prompt, Pro upgrade) in brand colours ---------- */
+
+body:has(#pf-goal-time-entry) .pf-save-auth-panel,
+body:has(#pf-goal-time-entry) #pf-psave-overlay .pf-save-meal-dialog {
+  font-family: var(--pf-sans) !important;
+  color: var(--pf-ink) !important;
+  background: #FFFFFF !important;
+  border-radius: 24px !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-title,
+body:has(#pf-goal-time-entry) #pf-psave-overlay h3 {
+  font-family: var(--pf-sans) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--pf-ink) !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-description,
+body:has(#pf-goal-time-entry) .pf-save-auth-plan-note,
+body:has(#pf-goal-time-entry) #pf-psave-overlay .pf-save-meal-copy {
+  color: var(--pf-muted) !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-plan-note {
+  background: var(--pf-cream) !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-icon {
+  background: var(--pf-peach) !important;
+  color: var(--pf-brown) !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-icon svg,
+body:has(#pf-goal-time-entry) .pf-save-auth-icon path {
+  stroke: var(--pf-brown) !important;
+}
+
+body:has(#pf-goal-time-entry) #pf-psave-overlay .pf-save-meal-kicker {
+  color: var(--pf-brown) !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-primary,
+body:has(#pf-goal-time-entry) #pf-psave-overlay .pf-psave-btn--primary {
+  background: var(--pf-hot) !important;
+  color: var(--pf-ink) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-secondary,
+body:has(#pf-goal-time-entry) #pf-psave-overlay .pf-psave-btn--ghost {
+  background: transparent !important;
+  color: var(--pf-ink) !important;
+  border: 1.5px solid var(--pf-ink) !important;
+  border-radius: 999px !important;
+}
+
+body:has(#pf-goal-time-entry) .pf-save-auth-dismiss {
+  color: var(--pf-muted) !important;
+}
