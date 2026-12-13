@@ -31,7 +31,13 @@ OVERNIGHT_OATS = "overnight-oats"
 BREAKFAST_BOWL = "breakfast-bowl"
 ENERGY_BITES = "energy-bites"
 
-SUPPORTED_FORMATS = (SMOOTHIE, OVERNIGHT_OATS, BREAKFAST_BOWL, ENERGY_BITES)
+import layer_a_presets as _layer_a
+from layer_a_presets import CHIA_PUDDING, SALAD_JAR, SMOOTHIE_BOWL, WRAP
+
+SUPPORTED_FORMATS = (
+    SMOOTHIE, OVERNIGHT_OATS, BREAKFAST_BOWL, ENERGY_BITES,
+    CHIA_PUDDING, SMOOTHIE_BOWL, SALAD_JAR, WRAP,
+)
 
 _MEAL_AND_SNACK_WEIGHTS = {
     "breakfast": 300.0,
@@ -56,6 +62,7 @@ _TIMING_TARGET_WEIGHT_G = {
     OVERNIGHT_OATS: _MEAL_AND_SNACK_WEIGHTS,
     BREAKFAST_BOWL: _MEAL_AND_SNACK_WEIGHTS,
     ENERGY_BITES: _BITES_WEIGHTS,
+    **_layer_a.TIMING_WEIGHTS,
 }
 
 _DISPLAY_NAMES = {
@@ -100,17 +107,19 @@ _DISPLAY_NAMES = {
     "ginger": "Fresh Ginger, Grated",
     "turmeric": "Ground Turmeric",
     "flax milk": "Flax Milk",
+    **_layer_a.DISPLAY_NAMES,
 }
 
 
-def _preset(display_name, items):
+def _preset(display_name, items, names=None):
+    names = names or {}
     return {
         "display_name": display_name,
         "proportion_source": "reviewed_food_format_composition",
         "ingredients": tuple(
             {
                 "id": lookup.replace(" ", "-"),
-                "display_name": _DISPLAY_NAMES[lookup],
+                "display_name": names.get(lookup) or _DISPLAY_NAMES[lookup],
                 "nutrition_lookup_name": lookup,
                 "proportion": float(grams),
             }
@@ -490,6 +499,17 @@ _ACCOUNT_GOAL_PRESETS = {
 
 # Every recipe a format can build: the public six goals plus the account
 # goals. get_format_goal_slugs() still lists only the public goals.
+# Chia pudding, smoothie bowls, salad jars and wraps (layer_a_presets.py).
+for _format in _layer_a.LAYER_A_FORMATS:
+    _PRESETS[_format] = {
+        key: _preset(name, items, _layer_a.NAME_OVERRIDES)
+        for key, (name, items) in _layer_a.PUBLIC[_format].items()
+    }
+    _ACCOUNT_GOAL_PRESETS[_format] = {
+        (goal, "a"): _preset(name, items, _layer_a.NAME_OVERRIDES)
+        for goal, (name, items) in _layer_a.ACCOUNT[_format].items()
+    }
+
 _ALL_PRESETS = {
     food_format: {**_PRESETS[food_format], **_ACCOUNT_GOAL_PRESETS[food_format]}
     for food_format in _PRESETS
@@ -516,6 +536,7 @@ _METHODS = {
         "Mix everything, roll into balls of about 22 g, and refrigerate "
         "30 minutes."
     ),
+    **_layer_a.METHODS,
 }
 
 # Bowls differ by base, so each gets the steps for its own base.
@@ -566,7 +587,9 @@ def build_food_format_recipe(*, food_format, goal, timing, variant="a") -> dict:
     )
     if target_weight_g is None:
         raise GoalPresetRecipeInputError(
-            f"unsupported preset timing: {normalized_timing!r}"
+            "this recipe type is not offered at this time of day"
+            if food_format in _layer_a.LAYER_A_FORMATS
+            else f"unsupported preset timing: {normalized_timing!r}"
         )
 
     # Smoothies have up to three variants; these formats have two. Wrap
@@ -580,6 +603,12 @@ def build_food_format_recipe(*, food_format, goal, timing, variant="a") -> dict:
     if preset is None:
         raise GoalPresetRecipeInputError(
             "this recipe type is not available for this goal yet"
+        )
+
+    if target_weight_g == _layer_a.AS_WRITTEN:
+        # Wraps are one tortilla each: keep the amounts as written.
+        target_weight_g = sum(
+            item["proportion"] for item in preset["ingredients"]
         )
 
     recipe = _build_recipe_from_preset(
@@ -606,6 +635,7 @@ _FORMAT_NOUNS = {
     OVERNIGHT_OATS: "Overnight Oats",
     BREAKFAST_BOWL: "Bowl",
     ENERGY_BITES: "Bites",
+    **_layer_a.NOUNS,
 }
 
 # Snapshots store "<format>/<variant>" in their existing variant column so
@@ -678,9 +708,18 @@ def _format_target_weight(food_format, timing) -> float:
     target_weight_g = _TIMING_TARGET_WEIGHT_G[food_format].get(timing)
     if target_weight_g is None:
         raise GoalPresetRecipeInputError(
-            f"unsupported preset timing: {timing!r}"
+            "this recipe type is not offered at this time of day"
+            if food_format in _layer_a.LAYER_A_FORMATS
+            else f"unsupported preset timing: {timing!r}"
         )
     return target_weight_g
+
+
+def _preset_target_weight(preset, target_weight_g) -> float:
+    """Wraps keep their written amounts; other types use the timing weight."""
+    if target_weight_g == _layer_a.AS_WRITTEN:
+        return float(sum(item["proportion"] for item in preset["ingredients"]))
+    return float(target_weight_g)
 
 
 def _friendly_amount(value: float) -> float:
@@ -714,7 +753,8 @@ def get_format_personalization_ingredient_options(
 
     def preset_amounts(preset) -> dict[str, float]:
         weights = _build_scaled_weights(
-            preset["ingredients"], target_weight_g=target_weight_g,
+            preset["ingredients"],
+            target_weight_g=_preset_target_weight(preset, target_weight_g),
         )
         return {
             ingredient["id"]: float(weight)
@@ -864,7 +904,7 @@ def build_personalized_food_format_recipe(
         "format": food_format,
         "method": _method_for(food_format, preset),
         "display_name": display_name,
-        "target_weight_g": target_weight_g,
+        "target_weight_g": _preset_target_weight(preset, target_weight_g),
         "ingredients": result_ingredients,
         "batch": result_batch,
         "portion": None,
@@ -918,3 +958,8 @@ def build_account_goal_food_format_recipe(
         "account_goal_label": profile["label"],
     })
     return recipe
+
+
+def get_format_timings(food_format) -> tuple[str, ...]:
+    """Meal times a recipe type is offered at (all six for older types)."""
+    return tuple(_TIMING_TARGET_WEIGHT_G.get(food_format, {}))
