@@ -356,3 +356,21 @@ def test_saving_rebuilds_a_personalized_format_recipe_as_that_format(
     )
     assert smoothie == {"format": "smoothie"}
     assert calls["smoothie"]["variant"] == "b"
+
+
+def test_saved_personalized_payload_keeps_type_and_method():
+    _ingredients, summary = appmod._saved_recipe_payload({
+        "format": "overnight-oats",
+        "method": "Stir everything together and chill overnight.",
+        "ingredients": [],
+        "batch": {"weight_g": 280, "nutrition": {"calories": 300}},
+    })
+    assert summary["recipe_format"] == "overnight-oats"
+    assert summary["method"] == "Stir everything together and chill overnight."
+
+    _ingredients, smoothie = appmod._saved_recipe_payload({
+        "ingredients": [],
+        "batch": {"weight_g": 300, "nutrition": {}},
+    })
+    assert smoothie["recipe_format"] == "smoothie"
+    assert "method" not in smoothie

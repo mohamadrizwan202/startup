@@ -5,367 +5,501 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive_overrides.css') }}">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/recipes_redesign.css') }}?v=2">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>My Saved Recipes | PureFyul</title>
+  <title>My Recipes | PureFyul</title>
   {% include "_seo_head.html" %}
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #F0F4F3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    .rp-page { min-height: 100vh; padding-bottom: 5rem; }
-    .rp-hero { background: #0EA5A4; padding: 2.5rem 2rem 3.5rem; position: relative; overflow: hidden; }
-    .rp-hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: rgba(255,255,255,0.06); border-radius: 50%; }
-    .rp-hero::after { content: ''; position: absolute; bottom: -60px; left: 30%; width: 280px; height: 280px; background: rgba(255,255,255,0.04); border-radius: 50%; }
-    .rp-hero__inner { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
-    .rp-hero__eyebrow { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 0.5rem; }
-    .rp-hero__title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700; color: #fff; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 0.5rem; }
-    .rp-hero__sub { font-size: 0.95rem; color: rgba(255,255,255,0.72); margin-bottom: 1.75rem; max-width: 420px; }
-    .rp-hero__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
-    .rp-btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0.65rem 1.35rem; background: #fff; color: #0EA5A4; border: none; border-radius: 100px; font-size: 0.88rem; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
-    .rp-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.18); }
-    .rp-btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0.65rem 1.35rem; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 100px; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; text-decoration: none; transition: background 0.15s; }
-    .rp-btn-ghost:hover { background: rgba(255,255,255,0.25); }
-    .rp-btn-empty { background: #0EA5A4; color: #fff; margin-top: 0.5rem; }
-    .rp-stats { background: #fff; border-bottom: 1px solid #E5ECEA; padding: 0.85rem 2rem; }
-    .rp-stats__inner { max-width: 1100px; margin: 0 auto; }
-    .rp-stats__count { font-size: 0.82rem; color: #6B8A87; font-weight: 500; }
-    .rp-stats__count strong { color: #0EA5A4; font-weight: 700; }
-    .upgrade-banner { background: #FFF8E6; border-bottom: 1px solid #F0D060; padding: 0.85rem 2rem; display: none; }
-    .upgrade-banner__inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-    .upgrade-banner__text { flex: 1; color: #7A5C00; font-size: 0.9rem; }
-    .upgrade-banner__btn { background: #E6A800; color: #fff; padding: 0.4rem 1rem; border-radius: 100px; font-weight: 700; font-size: 0.82rem; text-decoration: none; }
-    .rp-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6rem 1rem; gap: 1rem; color: #6B8A87; }
-    .rp-spinner { width: 32px; height: 32px; border: 3px solid #D0E8E6; border-top-color: #0EA5A4; border-radius: 50%; animation: spin 0.7s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .rp-empty { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 6rem 1.5rem; text-align: center; gap: 1rem; }
-    .rp-empty__icon { font-size: 3.5rem; line-height: 1; }
-    .rp-empty__title { font-size: 1.3rem; font-weight: 700; color: #1A3532; }
-    .rp-empty__text { font-size: 0.92rem; color: #6B8A87; max-width: 320px; line-height: 1.6; }
-    .rp-grid-wrap { max-width: 1100px; margin: 2rem auto 0; padding: 0 2rem; display: none; }
-    .rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
-    .rc { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #E5ECEA; transition: transform 0.18s, box-shadow 0.18s; }
-    .rc:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(14,165,164,0.1); }
-    .rc__accent { height: 3px; background: linear-gradient(90deg, #0EA5A4, #5ECFCE); }
-    .rc__body { padding: 1.5rem; }
-    .rc__top { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.85rem; }
-    .rc__name { font-size: 1rem; font-weight: 700; color: #1A3532; line-height: 1.3; word-break: break-word; }
-    .rc__tags { display: flex; align-items: center; justify-content: flex-start; gap: 0.4rem; flex-wrap: wrap; }
-    .rc__goal,
-    .rc__time { font-size: 0.68rem; font-weight: 600; padding: 0.22rem 0.7rem; border-radius: 100px; white-space: nowrap; flex-shrink: 0; text-transform: capitalize; letter-spacing: 0.02em; }
-    .rc__goal { background: #E8F7F7; color: #0B7F7E; }
-    .rc__time { background: #F2F6F3; color: #466255; }
-    .rc__nutrition { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
-    .rc__nut { background: #F4FAFA; border-radius: 8px; padding: 0.6rem 0.35rem; text-align: center; border: 1px solid #E8F4F4; }
-    .rc__nut-val { display: block; font-size: 1rem; font-weight: 700; color: #1A3532; line-height: 1.1; }
-    .rc__nut-unit { font-size: 0.6rem; color: #0EA5A4; font-weight: 500; margin-left: 1px; vertical-align: super; line-height: 0; }
-    .rc__nut-label { display: block; font-size: 0.6rem; color: #6B8A87; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.15rem; }
-    .rc__ings { margin-bottom: 1rem; padding: 0.85rem; background: #F8FBFB; border-radius: 10px; }
-    .rc__ings-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #9AB5B3; margin-bottom: 0.5rem; }
-    .rc__ings-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .rc__ing-pill { font-size: 0.73rem; background: #fff; color: #2D5553; padding: 0.18rem 0.65rem; border-radius: 100px; font-weight: 500; border: 1px solid #D8ECEA; letter-spacing: 0.01em; }
-    .rc__ing-amt { color: #9AB5B3; font-size: 0.65rem; }
-    .rc__notes { font-size: 0.78rem; color: #6B8A87; margin-bottom: 0.85rem; line-height: 1.5; font-style: italic; }
-    .rc__footer { display: flex; align-items: center; justify-content: space-between; padding-top: 0.85rem; margin-top: 0.25rem; border-top: 1px solid #EDF2F1; }
-    .rc__date { font-size: 0.72rem; color: #9AB5B3; }
-    .rc__delete { background: none; border: none; cursor: pointer; color: #C8D8D6; font-size: 0.75rem; font-weight: 500; font-family: inherit; padding: 0.25rem 0.5rem; border-radius: 6px; transition: color 0.15s, background 0.15s; display: flex; align-items: center; gap: 3px; letter-spacing: 0.01em; }
-    .rc__delete:hover { color: #E53E3E; background: #FFF5F5; }
-    .rp-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; }
-    .rp-modal { background: #fff; border-radius: 16px; padding: 2rem; max-width: 360px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
-    .rp-modal__icon { font-size: 2rem; margin-bottom: 0.75rem; }
-    .rp-modal__title { font-size: 1.1rem; font-weight: 700; color: #1A3532; margin-bottom: 0.4rem; }
-    .rp-modal__text { font-size: 0.88rem; color: #6B8A87; margin-bottom: 1.5rem; line-height: 1.5; }
-    .rp-modal__actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
-    .rp-modal__cancel { padding: 0.6rem 1.25rem; background: #F0F4F3; color: #2D5553; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 600; font-family: inherit; cursor: pointer; }
-    .rp-modal__cancel:hover { background: #E0ECEA; }
-    .rp-modal__delete { padding: 0.6rem 1.25rem; background: #E53E3E; color: #fff; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 700; font-family: inherit; cursor: pointer; }
-    .rp-modal__delete:hover { background: #C53030; }
-    @media (max-width: 600px) {
-      .rp-hero { padding: 2rem 1.25rem 2.75rem; }
-      .rp-grid-wrap { padding: 0 1rem; margin-top: 1.25rem; }
-      .rp-grid { grid-template-columns: 1fr; }
-      .rp-stats { padding: 0.75rem 1.25rem; }
-    }
-    .rc__actions { display: flex; gap: 0.25rem; align-items: center; }
-    .rc__share { background: none; border: none; color: #0EA5A4; font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; padding: 0.3rem 0.5rem; border-radius: 8px; }
-    .rc__share:hover { background: #E6F6F5; }
-    .rs-overlay { position: fixed; inset: 0; background: rgba(15,35,33,0.45); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 2000; }
-    .rs-overlay.is-open { display: flex; }
-    .rs-modal { background: #fff; border-radius: 18px; width: 100%; max-width: 440px; padding: 1.5rem; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
-    .rs-modal__eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #0EA5A4; margin-bottom: 0.35rem; }
-    .rs-modal__title { font-size: 1.25rem; font-weight: 700; color: #1A3532; margin-bottom: 0.35rem; }
-    .rs-modal__text { font-size: 0.88rem; color: #6B8A87; margin-bottom: 1rem; }
-    .rs-link { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .rs-link input { flex: 1; min-width: 0; padding: 0.6rem 0.75rem; border: 1px solid #D7E2E0; border-radius: 10px; font-size: 0.85rem; color: #1A3532; background: #F6FAF9; font-family: inherit; }
-    .rs-btn { padding: 0.6rem 1rem; border-radius: 10px; border: none; background: #0EA5A4; color: #fff; font-weight: 700; font-size: 0.85rem; font-family: inherit; cursor: pointer; white-space: nowrap; }
-    .rs-apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
-    .rs-app { display: block; text-align: center; padding: 0.55rem; border: 1px solid #E5ECEA; border-radius: 10px; font-size: 0.85rem; font-weight: 600; color: #1A3532; text-decoration: none; background: #fff; font-family: inherit; cursor: pointer; }
-    .rs-app:hover { border-color: #0EA5A4; color: #0B7F7E; }
-    .rs-native { grid-column: 1 / -1; display: none; }
-    .rs-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-    .rs-stop { background: none; border: none; color: #B4413A; font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; padding: 0.4rem 0; }
-    .rs-close { background: #F1F4F3; color: #1A3532; }
-    .rs-error { color: #B4413A; font-size: 0.85rem; margin-bottom: 0.75rem; display: none; }
-    body:has(.rs-overlay.is-open) .pf-feedback-widget { display: none; }
-  </style>
 </head>
 <body>
   {% include "_navbar.html" %}
-  <main class="rp-page">
-    <section class="rp-hero">
-      <div class="rp-hero__inner">
-        <p class="rp-hero__eyebrow">My Collection</p>
-        <h1 class="rp-hero__title">Saved Recipes</h1>
-        <p class="rp-hero__sub">Your personal smoothie library. Every build, saved for later.</p>
-        <div class="rp-hero__actions">
-          <a href="{{ url_for('index') }}" class="rp-btn-primary">+ Build a Smoothie</a>
-        </div>
+
+  <main class="mr-page" id="mr-page">
+    <div class="mr-head">
+      <div>
+        <h1 class="mr-title">My <em>recipes</em></h1>
+        <p class="mr-sub" id="mr-count" hidden></p>
       </div>
-    </section>
-    <div class="rp-stats" id="statsBar" style="display:none">
-      <div class="rp-stats__inner">
-        <p class="rp-stats__count"><strong id="recipeCount">0</strong> recipes saved</p>
-      </div>
+      <a href="{{ url_for('index') }}" class="mr-btn mr-btn--hot">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        Build a new recipe
+      </a>
     </div>
-    <div class="upgrade-banner" id="upgradeBanner">
-      <div class="upgrade-banner__inner">
-        <span>🔒</span>
-        <div class="upgrade-banner__text"><strong>Pro feature</strong> — Saving recipes requires a Pro plan ($7.99/month).</div>
-        <a href="{{ url_for('pricing') }}" class="upgrade-banner__btn">Upgrade</a>
-      </div>
+
+    <div class="mr-pro" id="mr-pro" hidden>
+      <p><strong>Saving recipes is part of Pro</strong> ($7.99/month). Upgrade to keep every recipe you build here.</p>
+      <a href="{{ url_for('pricing') }}" class="mr-btn mr-btn--hot">See Pro</a>
     </div>
-    <div class="rp-loading" id="recipesLoading">
-      <div class="rp-spinner"></div>
+
+    <div class="mr-chips" id="mr-chips" role="tablist" aria-label="Filter by recipe type" hidden></div>
+
+    <div class="mr-state" id="mr-loading">
+      <div class="mr-spinner" aria-hidden="true"></div>
       <p>Loading your recipes...</p>
     </div>
-    <div class="rp-empty" id="recipesEmpty">
-      <div class="rp-empty__icon">🥤</div>
-      <h2 class="rp-empty__title">No saved recipes yet</h2>
-      <p class="rp-empty__text">Build a smoothie and use Save meal to start your collection.</p>
-      <a href="{{ url_for('index') }}" class="rp-btn-primary rp-btn-empty">Build Your First Smoothie</a>
+
+    <div class="mr-state" id="mr-empty" hidden>
+      <h2>Nothing saved yet</h2>
+      <p>Build a recipe and tap Save to keep it here, with exact grams and nutrition.</p>
+      <a href="{{ url_for('index') }}" class="mr-btn mr-btn--hot">Build a recipe</a>
     </div>
-    <div class="rp-grid-wrap" id="recipesSection">
-      <div class="rp-grid" id="recipesGrid"></div>
+
+    <div class="mr-layout" id="mr-layout" hidden>
+      <div class="mr-list" id="mr-list"></div>
+
+      <section class="mr-detail" id="mr-detail" aria-label="Recipe" hidden>
+        <div class="mr-detail__bar">
+          <button type="button" class="mr-back" id="mr-back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            My recipes
+          </button>
+          <button type="button" class="mr-bar-delete" id="mr-bar-delete">Delete</button>
+        </div>
+        <div class="mr-detail__scroll" id="mr-detail-scroll">
+          <div class="mr-tags" id="mr-d-tags"></div>
+          <div>
+            <h2 class="mr-detail__name" id="mr-d-name"></h2>
+            <p class="mr-detail__yield" id="mr-d-yield"></p>
+          </div>
+          <div class="mr-box" aria-label="Nutrition">
+            <div class="mr-kcal">
+              <span><strong id="mr-d-kcal"></strong> <span>kcal</span></span>
+              <small>whole recipe</small>
+            </div>
+            <div class="mr-macros" id="mr-d-macros"></div>
+          </div>
+          <div>
+            <p class="mr-label">Ingredients</p>
+            <div class="mr-box mr-ings" id="mr-d-ings"></div>
+          </div>
+          <div>
+            <p class="mr-label">How to make it</p>
+            <div class="mr-method">
+              <span class="mr-step" aria-hidden="true">1</span>
+              <p id="mr-d-method"></p>
+            </div>
+          </div>
+        </div>
+        <div class="mr-detail__actions">
+          <button type="button" class="mr-btn mr-btn--hot" id="mr-d-share">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/></svg>
+            <span id="mr-d-share-label">Share recipe</span>
+          </button>
+          <a class="mr-btn mr-btn--line" id="mr-d-again" href="{{ url_for('index') }}">Build again</a>
+          <button type="button" class="mr-btn mr-btn--text" id="mr-d-delete">Delete</button>
+        </div>
+      </section>
     </div>
   </main>
-  <div class="rp-modal-overlay" id="deleteModal" role="dialog" aria-modal="true">
-    <div class="rp-modal">
-      <div class="rp-modal__icon">🗑️</div>
-      <h3 class="rp-modal__title">Delete this recipe?</h3>
-      <p class="rp-modal__text">This action cannot be undone. Your recipe will be permanently removed.</p>
-      <div class="rp-modal__actions">
-        <button class="rp-modal__cancel" id="cancelDelete">Keep it</button>
-        <button class="rp-modal__delete" id="confirmDelete">Yes, Delete</button>
+
+  <div class="mr-bottom-bar">
+    <a href="{{ url_for('index') }}" class="mr-btn mr-btn--hot">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      Build a new recipe
+    </a>
+  </div>
+
+  <div class="mr-overlay" id="mr-delete" role="dialog" aria-modal="true" aria-labelledby="mr-delete-title">
+    <div class="mr-dialog">
+      <h3 id="mr-delete-title">Delete this recipe?</h3>
+      <p>It will be removed from My recipes for good. Any share link stops working.</p>
+      <div class="mr-dialog__row">
+        <button type="button" class="mr-btn mr-btn--line" id="mr-delete-cancel">Keep it</button>
+        <button type="button" class="mr-btn mr-btn--danger" id="mr-delete-confirm">Delete</button>
       </div>
     </div>
   </div>
-  <div class="rs-overlay" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
-    <div class="rs-modal">
-      <p class="rs-modal__eyebrow">Share recipe</p>
-      <h3 class="rs-modal__title" id="shareTitle">Share this smoothie</h3>
-      <p class="rs-modal__text">Anyone with the link can see the recipe. Your name and email are never shown.</p>
-      <p class="rs-error" id="shareError"></p>
-      <div class="rs-link">
-        <input type="text" id="shareUrl" readonly aria-label="Share link">
-        <button type="button" class="rs-btn" id="shareCopy">Copy</button>
+
+  <div class="mr-overlay" id="mr-share" role="dialog" aria-modal="true" aria-labelledby="mr-share-title">
+    <div class="mr-dialog">
+      <h3 id="mr-share-title">Share this recipe</h3>
+      <p>Anyone with the link can see the recipe. Your name and email are never shown.</p>
+      <p class="mr-error" id="mr-share-error"></p>
+      <div class="mr-link">
+        <input type="text" id="mr-share-url" readonly aria-label="Share link">
+        <button type="button" class="mr-btn mr-btn--hot" id="mr-share-copy">Copy</button>
       </div>
-      <div class="rs-apps">
-        <button type="button" class="rs-app rs-native" id="shareNative">Share…</button>
-        <a class="rs-app" id="shareWhatsapp" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="rs-app" id="shareFacebook" target="_blank" rel="noopener">Facebook</a>
-        <a class="rs-app" id="sharePinterest" target="_blank" rel="noopener">Pinterest</a>
-        <a class="rs-app" id="shareX" target="_blank" rel="noopener">X</a>
+      <div class="mr-apps">
+        <button type="button" class="mr-app mr-app--native" id="mr-share-native">Share…</button>
+        <a class="mr-app" id="mr-share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="mr-app" id="mr-share-facebook" target="_blank" rel="noopener">Facebook</a>
+        <a class="mr-app" id="mr-share-pinterest" target="_blank" rel="noopener">Pinterest</a>
+        <a class="mr-app" id="mr-share-x" target="_blank" rel="noopener">X</a>
       </div>
-      <div class="rs-foot">
-        <button type="button" class="rs-stop" id="shareStop">Stop sharing</button>
-        <button type="button" class="rs-btn rs-close" id="shareClose">Done</button>
+      <div class="mr-dialog__row" style="justify-content: space-between">
+        <button type="button" class="mr-btn mr-btn--text" id="mr-share-stop">Stop sharing</button>
+        <button type="button" class="mr-btn mr-btn--line" id="mr-share-done">Done</button>
       </div>
     </div>
   </div>
+
   <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
   {% include "_legal_footer.html" %}
   {% include "_feedback.html" %}
   <script nonce="{{ csp_nonce }}">
-    let recipeToDelete = null;
-    async function loadRecipes() {
-      try {
-        const res = await fetch('/api/recipes');
-        if (res.status === 401 || res.redirected) { window.location.href = '/login?next=/recipes'; return; }
-        if (res.status === 403) {
-          const data = await res.json();
-          if (data.error === 'upgrade_required') { showUpgradeBanner(); hideLoading(); showEmpty(); return; }
-        }
-        const data = await res.json();
-        hideLoading();
-        if (!data.recipes || data.recipes.length === 0) { showEmpty(); return; }
-        renderRecipes(data.recipes);
-      } catch (err) { hideLoading(); showEmpty(); }
-    }
-    function renderRecipes(recipes) {
-      const emptyState = document.getElementById('recipesEmpty');
-      if (emptyState) emptyState.style.display = 'none';
+  (function () {
+    var FORMATS = {
+      'smoothie': { chip: 'Smoothies', tag: 'Smoothie', noun: 'smoothie' },
+      'overnight-oats': { chip: 'Overnight oats', tag: 'Overnight oats', noun: 'overnight oats' },
+      'breakfast-bowl': { chip: 'Bowls', tag: 'Breakfast bowl', noun: 'breakfast bowl' },
+      'energy-bites': { chip: 'Energy bites', tag: 'Energy bites', noun: 'energy bites' }
+    };
+    var ORDER = ['smoothie', 'overnight-oats', 'breakfast-bowl', 'energy-bites'];
+    var PUBLIC_GOALS = ['energy-stamina', 'gut-health', 'brain-focus', 'skin-glow', 'heart-support', 'muscle-health'];
+    var FORMAT_PARAM = { 'smoothie': 'smoothie', 'overnight-oats': 'oats', 'breakfast-bowl': 'bowl', 'energy-bites': 'bites' };
+    var ICONS = {
+      'smoothie': '<path d="M6 7h12l-1.5 13a1 1 0 0 1-1 .9h-7a1 1 0 0 1-1-.9z"/><path d="M12 7l2-4h3"/><path d="M6.6 12h10.8"/>',
+      'overnight-oats': '<rect x="6" y="8" width="12" height="13" rx="2"/><path d="M7 4h10v4H7z"/><path d="M6 14h12"/>',
+      'breakfast-bowl': '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 20h8"/><circle cx="9" cy="8" r="1.4"/><circle cx="14" cy="7" r="1.4"/>',
+      'energy-bites': '<circle cx="8" cy="14" r="4.5"/><circle cx="16" cy="14" r="4.5"/><circle cx="12" cy="7" r="3.5"/>'
+    };
+    var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B1310" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    var CHEVRON = '<svg class="mr-card__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-      const grid = document.getElementById('recipesGrid');
-      grid.innerHTML = '';
-      const countEl = document.getElementById('recipeCount');
-      if (countEl) countEl.textContent = recipes.length;
-      const statsBar = document.getElementById('statsBar');
-      if (statsBar) statsBar.style.display = 'block';
-      recipes.forEach(recipe => {
-        const nutrition = recipe.nutrition_summary || {};
-        const ingredients = recipe.ingredients || [];
-        const pillsHtml = ingredients.length ? ingredients.map(i => {
-          const name = prettyIngredient(typeof i === 'object' ? (i.name || '') : i);
-          const amt = typeof i === 'object' ? (i.amount || i.totalGrams || i.portionGrams || i.quantity || '') : '';
-          const unit = typeof i === 'object' ? (i.unit || 'g') : '';
-          return '<span class="rc__ing-pill">' + escapeHtml(name) + (amt ? ' <span class="rc__ing-amt">' + Math.round(amt) + unit + '</span>' : '') + '</span>';
-        }).join('') : '';
-        const card = document.createElement('div');
-        card.className = 'rc';
-        card.innerHTML =
-          '<div class="rc__accent"></div>' +
-          '<div class="rc__body">' +
-            '<div class="rc__top">' +
-              '<h3 class="rc__name">' + escapeHtml(recipe.name) + '</h3>' +
-              '<div class="rc__tags">' +
-                (recipe.health_goal ? '<span class="rc__goal">' + escapeHtml(prettyLabel(recipe.health_goal)) + '</span>' : '') +
-                (recipe.timing ? '<span class="rc__time">' + escapeHtml(prettyLabel(recipe.timing)) + '</span>' : '') +
-              '</div>' +
-            '</div>' +
-            '<div class="rc__nutrition">' +
-              nutBox('CAL', nutrition.calories, 'kcal') +
-              nutBox('PRO', nutrition.protein, 'g') +
-              nutBox('CARB', nutrition.carbs, 'g') +
-              nutBox('FAT', nutrition.fat, 'g') +
-            '</div>' +
-            (pillsHtml ? '<div class="rc__ings"><div class="rc__ings-label">Ingredients</div><div class="rc__ings-pills">' + pillsHtml + '</div></div>' : '') +
-            (recipe.notes && !/^\s*for:/i.test(recipe.notes) ? '<p class="rc__notes">' + escapeHtml(recipe.notes) + '</p>' : '') +
-            '<div class="rc__footer">' +
-              '<span class="rc__date">' + formatDate(recipe.created_at) + '</span>' +
-              '<div class="rc__actions">' +
-                '<button class="rc__share" data-id="' + recipe.id + '" data-name="' + escapeHtml(recipe.name) + '">' + (recipe.share_token ? '🔗 Shared' : '🔗 Share') + '</button>' +
-                '<button class="rc__delete" data-id="' + recipe.id + '">🗑 Delete</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
-        grid.appendChild(card);
+    var recipes = [];
+    var filter = 'all';
+    var openId = null;
+    var desktop = window.matchMedia('(min-width: 960px)');
+
+    function $(id) { return document.getElementById(id); }
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
-      grid.querySelectorAll('.rc__share').forEach(btn => {
-        btn.addEventListener('click', () => openShareModal(btn.dataset.id, btn.dataset.name, btn));
-      });
-      grid.querySelectorAll('.rc__delete').forEach(btn => {
-        btn.addEventListener('click', () => openDeleteModal(btn.dataset.id));
-      });
-      document.getElementById('recipesSection').style.display = 'block';
     }
-    function prettyIngredient(value) {
-      const text = String(value || '').trim();
-      if (!text || text !== text.toLowerCase()) return text;
-      return text.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    }
-    function prettyLabel(value) {
-      const text = String(value || '');
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(text)) return text;
-      return text.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    }
-    function nutBox(label, value, unit) {
-      const v = (value === undefined || value === null || value === '') ? '&mdash;' : Math.round(value) + '<span class="rc__nut-unit">' + unit + '</span>';
-      return '<div class="rc__nut"><span class="rc__nut-val">' + v + '</span><span class="rc__nut-label">' + label + '</span></div>';
-    }
-    function openDeleteModal(id) { recipeToDelete = id; document.getElementById('deleteModal').style.display = 'flex'; }
-    document.getElementById('cancelDelete').addEventListener('click', () => { document.getElementById('deleteModal').style.display = 'none'; recipeToDelete = null; });
-    document.getElementById('confirmDelete').addEventListener('click', async () => {
-      if (!recipeToDelete) return;
-      await fetch('/api/recipes/' + recipeToDelete, { method: 'DELETE' });
-      document.getElementById('deleteModal').style.display = 'none';
-      recipeToDelete = null;
-      loadRecipes();
-    });
-    let shareRecipeId = null;
-    let shareButton = null;
-    const shareModal = document.getElementById('shareModal');
     function csrfToken() {
-      const meta = document.querySelector('meta[name="csrf-token"]');
+      var meta = document.querySelector('meta[name="csrf-token"]');
       return meta ? meta.getAttribute('content') : '';
     }
-    function setShareLinks(url, name) {
-      const u = encodeURIComponent(url);
-      const text = encodeURIComponent(name + ' (smoothie recipe)');
-      document.getElementById('shareUrl').value = url;
-      document.getElementById('shareWhatsapp').href = 'https://wa.me/?text=' + text + '%20' + u;
-      document.getElementById('shareFacebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
-      document.getElementById('sharePinterest').href = 'https://pinterest.com/pin/create/button/?url=' + u + '&media=' + encodeURIComponent(url + '/card.png') + '&description=' + text;
-      document.getElementById('shareX').href = 'https://twitter.com/intent/tweet?url=' + u + '&text=' + text;
-      const nativeBtn = document.getElementById('shareNative');
-      if (navigator.share) {
-        nativeBtn.style.display = 'block';
-        nativeBtn.onclick = () => navigator.share({ title: name, url: url }).catch(() => {});
+    function slug(value) {
+      return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    function prettyLabel(value) {
+      var text = String(value || '').trim();
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(text)) return text;
+      return text.split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+    }
+    function prettyName(value) {
+      var text = String(value || '').trim();
+      if (!text || text !== text.toLowerCase()) return text;
+      return text.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
+    function num(value) {
+      var n = Number(value);
+      return isFinite(n) ? n : null;
+    }
+    function grams(value) {
+      var n = num(value);
+      if (n === null) return '—';
+      if (n >= 10) return String(Math.round(n));
+      return String(Math.round(n * 10) / 10);
+    }
+    function savedDate(str) {
+      if (!str) return '';
+      var d = new Date(String(str).replace(' ', 'T'));
+      return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+    function iconSvg(format, size) {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="#8A2A0F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[format] || ICONS.smoothie) + '</svg>';
+    }
+    function formatOf(r) { return FORMATS[r.format] ? r.format : 'smoothie'; }
+    function metaLine(r) {
+      return [prettyLabel(r.health_goal), prettyLabel(r.timing)].filter(Boolean).join(' · ');
+    }
+    function ingredientRows(r) {
+      return (r.ingredients || []).map(function (item) {
+        if (typeof item !== 'object' || !item) return { name: prettyName(item), amount: '' };
+        var amount = item.amount != null ? item.amount : (item.quantity != null ? item.quantity : item.weight_g);
+        var unit = item.unit || 'g';
+        return { name: prettyName(item.name || item.display_name || ''), amount: amount != null ? grams(amount) + ' ' + unit : '' };
+      });
+    }
+
+    function show(id, on) { $(id).hidden = !on; }
+
+    function renderChips() {
+      var present = ORDER.filter(function (f) {
+        return recipes.some(function (r) { return formatOf(r) === f; });
+      });
+      if (present.length < 2) { show('mr-chips', false); filter = 'all'; return; }
+      var chips = [['all', 'All']].concat(present.map(function (f) { return [f, FORMATS[f].chip]; }));
+      $('mr-chips').innerHTML = chips.map(function (c) {
+        return '<button type="button" role="tab" class="mr-chip" data-filter="' + c[0] + '" aria-selected="' + (filter === c[0]) + '">' + esc(c[1]) + '</button>';
+      }).join('');
+      show('mr-chips', true);
+    }
+
+    function visibleRecipes() {
+      return recipes.filter(function (r) { return filter === 'all' || formatOf(r) === filter; });
+    }
+
+    function renderList() {
+      var list = visibleRecipes();
+      $('mr-list').innerHTML = list.map(function (r) {
+        var n = r.nutrition_summary || {};
+        var kcal = num(n.calories);
+        var protein = num(n.protein);
+        return '<button type="button" class="mr-card" data-id="' + esc(r.id) + '" aria-current="' + (desktop.matches && String(r.id) === String(openId)) + '">' +
+          '<span class="mr-icon">' + iconSvg(formatOf(r), 26) + '</span>' +
+          '<span class="mr-card__body">' +
+            '<span class="mr-card__top"><span class="mr-card__name">' + esc(r.name) + '</span>' +
+              (r.edited ? '<span class="mr-badge">Edited</span>' : '') + '</span>' +
+            '<span class="mr-card__meta">' + esc(FORMATS[formatOf(r)].tag + (metaLine(r) ? ' · ' + metaLine(r) : '')) + '</span>' +
+            '<span class="mr-card__nums"><strong>' + (kcal === null ? '—' : Math.round(kcal)) + '</strong> kcal · ' +
+              (protein === null ? '—' : grams(protein)) + ' g protein</span>' +
+          '</span>' + CHEVRON +
+        '</button>';
+      }).join('');
+    }
+
+    function renderDetail(r) {
+      var n = r.nutrition_summary || {};
+      var format = formatOf(r);
+      var tags = [FORMATS[format].tag, prettyLabel(r.health_goal), prettyLabel(r.timing)].filter(Boolean);
+      if (r.edited) tags.push('Edited');
+      $('mr-d-tags').innerHTML = tags.map(function (t) { return '<span class="mr-tag">' + esc(t) + '</span>'; }).join('');
+      $('mr-d-name').textContent = r.name;
+      var weight = num(n.weight_g);
+      var parts = [];
+      if (weight !== null) parts.push(format === 'energy-bites' ? Math.round(weight) + ' g in all' : '1 serving, ' + Math.round(weight) + ' g');
+      if (savedDate(r.created_at)) parts.push('Saved ' + savedDate(r.created_at));
+      $('mr-d-yield').textContent = parts.join(' · ');
+      var kcal = num(n.calories);
+      $('mr-d-kcal').textContent = kcal === null ? '—' : Math.round(kcal);
+      $('mr-d-macros').innerHTML = [['Protein', n.protein], ['Carbs', n.carbs], ['Fat', n.fat], ['Fiber', n.fiber], ['Sugar', n.sugar]].map(function (m) {
+        var v = num(m[1]);
+        return '<div class="mr-macro"><span>' + m[0] + '</span><strong>' + (v === null ? '—' : grams(v) + ' g') + '</strong></div>';
+      }).join('');
+      $('mr-d-ings').innerHTML = ingredientRows(r).map(function (i) {
+        return '<button type="button" class="mr-ing" aria-pressed="false"><span class="mr-check">' + CHECK + '</span>' +
+          '<span class="mr-ing__name">' + esc(i.name) + '</span><span class="mr-ing__amt">' + esc(i.amount) + '</span></button>';
+      }).join('');
+      $('mr-d-method').textContent = r.method || '';
+      $('mr-d-share-label').textContent = r.share_token ? 'Shared · get link' : 'Share recipe';
+
+      var goal = slug(r.health_goal);
+      var again = '/app';
+      if (PUBLIC_GOALS.indexOf(goal) !== -1) {
+        again += '?goal=' + goal + '&format=' + FORMAT_PARAM[format];
+        var time = slug(r.timing);
+        if (time) again += '&time=' + time;
+      }
+      $('mr-d-again').href = again;
+      $('mr-detail-scroll').scrollTop = 0;
+    }
+
+    function findRecipe(id) {
+      return recipes.filter(function (r) { return String(r.id) === String(id); })[0] || null;
+    }
+
+    function openRecipe(id, push) {
+      var r = findRecipe(id);
+      if (!r) return;
+      openId = r.id;
+      renderDetail(r);
+      show('mr-detail', true);
+      renderList();
+      if (!desktop.matches) {
+        document.body.classList.add('mr-detail-open');
+        if (push !== false && location.hash !== '#recipe-' + r.id) {
+          history.pushState({ recipe: r.id }, '', '#recipe-' + r.id);
+        }
+        $('mr-back').focus();
       }
     }
-    function showShareError(message) {
-      const el = document.getElementById('shareError');
+
+    function closeRecipe() {
+      document.body.classList.remove('mr-detail-open');
+      if (desktop.matches) return;
+      show('mr-detail', false);
+      var card = document.querySelector('.mr-card[data-id="' + openId + '"]');
+      if (card) card.focus();
+    }
+
+    function syncLayout() {
+      if (desktop.matches) {
+        document.body.classList.remove('mr-detail-open');
+        var list = visibleRecipes();
+        if (!list.length) { show('mr-detail', false); return; }
+        if (!findRecipe(openId) || list.indexOf(findRecipe(openId)) === -1) openId = list[0].id;
+        renderDetail(findRecipe(openId));
+        show('mr-detail', true);
+      } else if (!document.body.classList.contains('mr-detail-open')) {
+        show('mr-detail', false);
+      }
+      renderList();
+    }
+
+    function render() {
+      show('mr-loading', false);
+      if (!recipes.length) {
+        show('mr-layout', false); show('mr-chips', false); show('mr-count', false);
+        show('mr-empty', true);
+        return;
+      }
+      show('mr-empty', false);
+      $('mr-count').textContent = recipes.length + (recipes.length === 1 ? ' saved recipe' : ' saved recipes');
+      show('mr-count', true);
+      renderChips();
+      show('mr-layout', true);
+      syncLayout();
+      var match = /^#recipe-(\d+)$/.exec(location.hash);
+      if (match && findRecipe(match[1])) openRecipe(match[1], false);
+    }
+
+    async function load() {
+      try {
+        var res = await fetch('/api/recipes', { credentials: 'same-origin' });
+        if (res.status === 401 || res.redirected) { location.href = '/login?next=/recipes'; return; }
+        if (res.status === 403) {
+          var denied = await res.json().catch(function () { return {}; });
+          if (denied.error === 'upgrade_required') show('mr-pro', true);
+          recipes = [];
+          render();
+          return;
+        }
+        var data = await res.json();
+        recipes = data.recipes || [];
+      } catch (err) {
+        recipes = [];
+      }
+      render();
+    }
+
+    $('mr-chips').addEventListener('click', function (e) {
+      var chip = e.target.closest('.mr-chip');
+      if (!chip) return;
+      filter = chip.getAttribute('data-filter');
+      renderChips();
+      syncLayout();
+    });
+
+    $('mr-list').addEventListener('click', function (e) {
+      var card = e.target.closest('.mr-card');
+      if (card) openRecipe(card.getAttribute('data-id'));
+    });
+
+    $('mr-d-ings').addEventListener('click', function (e) {
+      var row = e.target.closest('.mr-ing');
+      if (row) row.setAttribute('aria-pressed', row.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    });
+
+    $('mr-back').addEventListener('click', function () {
+      if (location.hash.indexOf('#recipe-') === 0) history.back();
+      else closeRecipe();
+    });
+
+    window.addEventListener('popstate', function () {
+      var match = /^#recipe-(\d+)$/.exec(location.hash);
+      if (match && findRecipe(match[1])) openRecipe(match[1], false);
+      else closeRecipe();
+    });
+
+    desktop.addEventListener('change', syncLayout);
+
+    // ---------- Delete ----------
+    var deleteDialog = $('mr-delete');
+    function askDelete() {
+      deleteDialog.classList.add('is-open');
+      $('mr-delete-cancel').focus();
+    }
+    $('mr-d-delete').addEventListener('click', askDelete);
+    $('mr-bar-delete').addEventListener('click', askDelete);
+    $('mr-delete-cancel').addEventListener('click', function () { deleteDialog.classList.remove('is-open'); });
+    deleteDialog.addEventListener('click', function (e) { if (e.target === deleteDialog) deleteDialog.classList.remove('is-open'); });
+    $('mr-delete-confirm').addEventListener('click', async function () {
+      if (openId == null) return;
+      var id = openId;
+      this.disabled = true;
+      try {
+        await fetch('/api/recipes/' + id, { method: 'DELETE', headers: { 'X-CSRFToken': csrfToken() } });
+      } finally {
+        this.disabled = false;
+      }
+      deleteDialog.classList.remove('is-open');
+      recipes = recipes.filter(function (r) { return String(r.id) !== String(id); });
+      openId = null;
+      if (location.hash.indexOf('#recipe-') === 0) history.replaceState(null, '', location.pathname);
+      closeRecipe();
+      render();
+    });
+
+    // ---------- Share ----------
+    var shareDialog = $('mr-share');
+    function shareError(message) {
+      var el = $('mr-share-error');
       el.textContent = message;
       el.style.display = message ? 'block' : 'none';
     }
-    async function openShareModal(id, name, btn) {
-      shareRecipeId = id;
-      shareButton = btn;
-      showShareError('');
-      document.getElementById('shareUrl').value = 'Creating link…';
-      shareModal.classList.add('is-open');
-      try {
-        const res = await fetch('/api/recipes/' + id + '/share', {
-          method: 'POST',
-          headers: { 'X-CSRFToken': csrfToken() }
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.url) throw new Error();
-        setShareLinks(data.url, name);
-        if (shareButton) shareButton.textContent = '🔗 Shared';
-      } catch (err) {
-        document.getElementById('shareUrl').value = '';
-        showShareError('Could not create the link. Please try again.');
+    function setShareLinks(url, r) {
+      var u = encodeURIComponent(url);
+      var text = encodeURIComponent(r.name + ' (' + FORMATS[formatOf(r)].noun + ' recipe on PureFyul)');
+      $('mr-share-url').value = url;
+      $('mr-share-whatsapp').href = 'https://wa.me/?text=' + text + '%20' + u;
+      $('mr-share-facebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
+      $('mr-share-pinterest').href = 'https://pinterest.com/pin/create/button/?url=' + u + '&media=' + encodeURIComponent(url + '/card.png') + '&description=' + text;
+      $('mr-share-x').href = 'https://twitter.com/intent/tweet?url=' + u + '&text=' + text;
+      var nativeBtn = $('mr-share-native');
+      if (navigator.share) {
+        nativeBtn.style.display = 'flex';
+        nativeBtn.onclick = function () { navigator.share({ title: r.name, url: url }).catch(function () {}); };
       }
     }
-    function closeShareModal() {
-      shareModal.classList.remove('is-open');
-      shareRecipeId = null;
-      shareButton = null;
-    }
-    document.getElementById('shareClose').addEventListener('click', closeShareModal);
-    shareModal.addEventListener('click', (e) => { if (e.target === shareModal) closeShareModal(); });
-    document.getElementById('shareCopy').addEventListener('click', async () => {
-      const input = document.getElementById('shareUrl');
+    $('mr-d-share').addEventListener('click', async function () {
+      var r = findRecipe(openId);
+      if (!r) return;
+      shareError('');
+      $('mr-share-url').value = 'Creating link…';
+      shareDialog.classList.add('is-open');
+      try {
+        var res = await fetch('/api/recipes/' + r.id + '/share', { method: 'POST', headers: { 'X-CSRFToken': csrfToken() } });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.url) throw new Error('share failed');
+        r.share_token = r.share_token || 'shared';
+        $('mr-d-share-label').textContent = 'Shared · get link';
+        setShareLinks(data.url, r);
+      } catch (err) {
+        $('mr-share-url').value = '';
+        shareError('Could not create the link. Please try again.');
+      }
+    });
+    $('mr-share-done').addEventListener('click', function () { shareDialog.classList.remove('is-open'); });
+    shareDialog.addEventListener('click', function (e) { if (e.target === shareDialog) shareDialog.classList.remove('is-open'); });
+    $('mr-share-copy').addEventListener('click', async function () {
+      var input = $('mr-share-url');
       if (!input.value || input.value.indexOf('http') !== 0) return;
       try { await navigator.clipboard.writeText(input.value); }
       catch (err) { input.select(); document.execCommand('copy'); }
-      const btn = document.getElementById('shareCopy');
-      btn.textContent = 'Copied ✓';
-      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+      var btn = this;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
     });
-    document.getElementById('shareStop').addEventListener('click', async () => {
-      if (!shareRecipeId) return;
+    $('mr-share-stop').addEventListener('click', async function () {
+      var r = findRecipe(openId);
+      if (!r) return;
       try {
-        const res = await fetch('/api/recipes/' + shareRecipeId + '/share', {
-          method: 'DELETE',
-          headers: { 'X-CSRFToken': csrfToken() }
-        });
-        if (!res.ok) throw new Error();
-        if (shareButton) shareButton.textContent = '🔗 Share';
-        closeShareModal();
+        var res = await fetch('/api/recipes/' + r.id + '/share', { method: 'DELETE', headers: { 'X-CSRFToken': csrfToken() } });
+        if (!res.ok) throw new Error('stop failed');
+        r.share_token = null;
+        $('mr-d-share-label').textContent = 'Share recipe';
+        shareDialog.classList.remove('is-open');
       } catch (err) {
-        showShareError('Could not stop sharing. Please try again.');
+        shareError('Could not stop sharing. Please try again.');
       }
     });
-    function showUpgradeBanner() { document.getElementById('upgradeBanner').style.display = 'block'; }
-    function hideLoading() { document.getElementById('recipesLoading').style.display = 'none'; }
-    function showEmpty() { document.getElementById('recipesEmpty').style.display = 'flex'; }
-    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function formatDate(str) {
-      if (!str) return '';
-      const d = new Date(str);
-      return isNaN(d) ? str : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-    loadRecipes();
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (shareDialog.classList.contains('is-open')) shareDialog.classList.remove('is-open');
+      else if (deleteDialog.classList.contains('is-open')) deleteDialog.classList.remove('is-open');
+      else if (document.body.classList.contains('mr-detail-open')) $('mr-back').click();
+    });
+
+    var navLink = document.querySelector('.pf-nav__link[href="/recipes"]');
+    if (navLink) navLink.setAttribute('aria-current', 'page');
+
+    load();
+  })();
   </script>
 </body>
 </html>
