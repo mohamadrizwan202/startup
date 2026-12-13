@@ -92,7 +92,7 @@ DISPLAY_NAMES = {
     "canned kidney beans": "Kidney Beans (canned, drained)",
     "canned tuna": "Light Tuna in Water (drained)",
     "edamame": "Shelled Edamame (thawed)",
-    "tofu": "Firm Tofu",
+    "tofu": "Tofu",
     "feta cheese": "Feta Cheese",
     "cottage cheese": "Cottage Cheese",
     "hummus": "Hummus",
