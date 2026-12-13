@@ -183,3 +183,44 @@ def test_save_recipe_persists_goal_and_timing(client):
     assert recipes[0]["name"] == "Gut Health Smoothie"
     assert recipes[0]["health_goal"] == "Gut Health"
     assert recipes[0]["timing"] == "Dinner"
+
+
+def test_saved_recipe_keeps_its_type_and_method(client):
+    response = client.post(
+        "/api/recipes",
+        json={
+            "name": "Energy Stamina Bites",
+            "ingredients": [{"name": "Rolled Oats", "quantity": 23, "unit": "g"}],
+            "nutrition_summary": {"calories": 205, "protein": 7.5},
+            "health_goal": "Energy & Stamina",
+            "timing": "Afternoon Snack",
+            "format": "energy-bites",
+            "method": "  Mix everything,\n roll into balls.  ",
+        },
+    )
+    assert response.status_code == 200
+
+    recipe = client.get("/api/recipes").get_json()["recipes"][0]
+    assert recipe["format"] == "energy-bites"
+    assert recipe["method"] == "Mix everything, roll into balls."
+    assert recipe["edited"] is False
+    assert recipe["nutrition_summary"]["calories"] == 205
+
+
+def test_unknown_type_is_ignored_and_old_recipes_get_a_guess(client):
+    client.post(
+        "/api/recipes",
+        json={"name": "Gut Health Overnight Oats", "format": "pizza"},
+    )
+    client.post("/api/recipes", json={"name": "Morning Glow Smoothie"})
+
+    recipes = {
+        r["name"]: r for r in client.get("/api/recipes").get_json()["recipes"]
+    }
+    oats = recipes["Gut Health Overnight Oats"]
+    smoothie = recipes["Morning Glow Smoothie"]
+    assert oats["format"] == "overnight-oats"
+    assert "recipe_format" not in oats["nutrition_summary"]
+    assert oats["method"].startswith("Stir everything together")
+    assert smoothie["format"] == "smoothie"
+    assert smoothie["method"].startswith("Add everything to a blender")

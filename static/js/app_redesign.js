@@ -186,7 +186,7 @@
   function recipeName(recipe) {
     var title = document.getElementById('pf-result-title');
     var text = title ? title.textContent.trim() : '';
-    return text || (recipe && recipe.display_name) || 'My smoothie';
+    return text || (recipe && recipe.display_name) || 'My recipe';
   }
 
   function chipText(id) {
@@ -215,7 +215,9 @@
       },
       health_goal: chipText('pf-result-goal-chip') || recipe.goal || '',
       timing: chipText('pf-result-time-chip') || recipe.timing || '',
-      notes: 'Built with the PureFyul goal builder'
+      notes: 'Built with the PureFyul goal builder',
+      format: recipe.format || 'smoothie',
+      method: recipe.method || ''
     };
 
     var original = button.textContent;

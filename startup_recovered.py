@@ -59051,6 +59051,71 @@ def replace_web_person_ingredient_preferences(person_id):
 
 # ── SAVED RECIPES ─────────────────────────────────────────────────────────────
 
+# Saved recipes keep their recipe type and "how to make it" step inside
+# nutrition_summary (a JSON column), so no table change is needed.
+_SAVED_RECIPE_FORMATS = (
+    "smoothie", "overnight-oats", "breakfast-bowl", "energy-bites",
+)
+_DEFAULT_SAVED_RECIPE_METHODS = {
+    "smoothie": (
+        "Add everything to a blender and blend until smooth, about 45 "
+        "seconds. Add a splash of water if it is too thick."
+    ),
+    "overnight-oats": (
+        "Stir everything together in a jar, cover, and refrigerate "
+        "overnight (at least 6 hours)."
+    ),
+    "breakfast-bowl": "Add the toppings to the base and eat right away.",
+    "energy-bites": (
+        "Mix everything, roll into small balls, and refrigerate for "
+        "30 minutes."
+    ),
+}
+
+
+def _clean_saved_recipe_format(value):
+    value = value.strip().lower() if isinstance(value, str) else ""
+    return value if value in _SAVED_RECIPE_FORMATS else None
+
+
+def _clean_saved_recipe_method(value):
+    if not isinstance(value, str):
+        return None
+    value = " ".join(value.split())
+    return value[:600] or None
+
+
+def _guess_saved_recipe_format(name):
+    """Recipe type for recipes saved before the type was stored."""
+    text = (name or "").lower()
+    if "oats" in text:
+        return "overnight-oats"
+    if "bowl" in text:
+        return "breakfast-bowl"
+    if "bites" in text:
+        return "energy-bites"
+    return "smoothie"
+
+
+def _describe_saved_recipe(recipe):
+    """Add format, method and edited to one saved recipe row."""
+    summary = recipe.get("nutrition_summary")
+    if not isinstance(summary, dict):
+        summary = {}
+        recipe["nutrition_summary"] = summary
+    food_format = (
+        _clean_saved_recipe_format(summary.get("recipe_format"))
+        or _guess_saved_recipe_format(recipe.get("name"))
+    )
+    recipe["format"] = food_format
+    recipe["method"] = (
+        _clean_saved_recipe_method(summary.get("method"))
+        or _DEFAULT_SAVED_RECIPE_METHODS[food_format]
+    )
+    recipe["edited"] = bool(recipe.get("personalization_id"))
+    return recipe
+
+
 @app.route("/api/recipes", methods=["GET"])
 @login_required
 def get_recipes():
@@ -59077,7 +59142,7 @@ def get_recipes():
                 r["ingredients"] = json.loads(r["ingredients"])
             if isinstance(r.get("nutrition_summary"), str):
                 r["nutrition_summary"] = json.loads(r["nutrition_summary"] or "{}")
-            recipes.append(r)
+            recipes.append(_describe_saved_recipe(r))
         return jsonify({"recipes": recipes})
     finally:
         conn.close()
@@ -59099,6 +59164,14 @@ def save_recipe():
     name = data.get("name", "").strip()
     ingredients = data.get("ingredients", [])
     nutrition_summary = data.get("nutrition_summary", {})
+    if not isinstance(nutrition_summary, dict):
+        nutrition_summary = {}
+    recipe_format = _clean_saved_recipe_format(data.get("format"))
+    if recipe_format:
+        nutrition_summary["recipe_format"] = recipe_format
+    method = _clean_saved_recipe_method(data.get("method"))
+    if method:
+        nutrition_summary["method"] = method
     health_goal = data.get("health_goal", "")
     timing = data.get("timing", "")
     notes = data.get("notes", "")
@@ -59505,6 +59578,12 @@ def _saved_recipe_payload(recipe):
         if nutrition.get(key) is not None
     }
     summary["weight_g"] = batch.get("weight_g")
+    summary["recipe_format"] = (
+        _clean_saved_recipe_format(recipe.get("format")) or "smoothie"
+    )
+    method = _clean_saved_recipe_method(recipe.get("method"))
+    if method:
+        summary["method"] = method
     return ingredients, summary
 
 
@@ -59522,20 +59601,20 @@ def save_personalized_recipe():
     ):
         return jsonify({
             "error": "personalization_required",
-            "message": "Only personalized smoothies can be saved.",
+            "message": "Only personalized recipes can be saved.",
         }), 400
     personalization_id = personalization_id.strip()
 
     if not name:
         return jsonify({
             "error": "name_required",
-            "message": "Give your smoothie a name.",
+            "message": "Give your recipe a name.",
         }), 400
 
     if get_user_plan(current_user.id) != "pro":
         return jsonify({
             "error": "upgrade_required",
-            "message": "Saving personalized smoothies is a Pro feature.",
+            "message": "Saving personalized recipes is a Pro feature.",
         }), 403
 
     conn = db.get_conn()
@@ -59551,7 +59630,7 @@ def save_personalized_recipe():
             # Do not reveal whether another account owns this id.
             return jsonify({
                 "error": "personalization_not_found",
-                "message": "We couldn't find this personalized smoothie.",
+                "message": "We couldn't find this personalized recipe.",
             }), 404
 
         snapshot = _read_personalized_goal_recipe_snapshot(
@@ -59562,7 +59641,7 @@ def save_personalized_recipe():
             return jsonify({
                 "error": "snapshot_missing",
                 "message": (
-                    "Update this smoothie once more, then save it."
+                    "Update this recipe once more, then save it."
                 ),
             }), 409
 
@@ -59577,7 +59656,7 @@ def save_personalized_recipe():
             )
             return jsonify({
                 "error": "rebuild_failed",
-                "message": "We couldn't save this smoothie. Please try again.",
+                "message": "We couldn't save this recipe. Please try again.",
             }), 500
 
         ingredients, summary = _saved_recipe_payload(recipe)
@@ -59606,7 +59685,7 @@ def save_personalized_recipe():
             return jsonify({
                 "error": "duplicate_name",
                 "message": (
-                    f"You already have a smoothie named '{name}'. "
+                    f"You already have a recipe named '{name}'. "
                     "Please choose another name."
                 ),
             }), 409
