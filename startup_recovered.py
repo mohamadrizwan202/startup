@@ -59055,6 +59055,7 @@ def replace_web_person_ingredient_preferences(person_id):
 # nutrition_summary (a JSON column), so no table change is needed.
 _SAVED_RECIPE_FORMATS = (
     "smoothie", "overnight-oats", "breakfast-bowl", "energy-bites",
+    "chia-pudding", "smoothie-bowl", "salad-jar", "wrap",
 )
 _DEFAULT_SAVED_RECIPE_METHODS = {
     "smoothie": (
@@ -59069,6 +59070,22 @@ _DEFAULT_SAVED_RECIPE_METHODS = {
     "energy-bites": (
         "Mix everything, roll into small balls, and refrigerate for "
         "30 minutes."
+    ),
+    "chia-pudding": (
+        "Stir the chia seeds into the liquid, wait 5 minutes and stir "
+        "again. Refrigerate at least 4 hours, then add the toppings."
+    ),
+    "smoothie-bowl": (
+        "Blend the fruit with the yogurt and liquid until thick, pour into "
+        "a bowl and add the nuts and seeds on top."
+    ),
+    "salad-jar": (
+        "Layer from the bottom up: dressing, beans or protein, crunchy "
+        "vegetables, leaves on top. Eat within 2 days."
+    ),
+    "wrap": (
+        "Spread the first filling over the tortilla, add the rest down the "
+        "middle, roll up tightly and cut in half."
     ),
 }
 
@@ -59088,6 +59105,14 @@ def _clean_saved_recipe_method(value):
 def _guess_saved_recipe_format(name):
     """Recipe type for recipes saved before the type was stored."""
     text = (name or "").lower()
+    if "chia pudding" in text:
+        return "chia-pudding"
+    if "smoothie bowl" in text:
+        return "smoothie-bowl"
+    if "salad jar" in text:
+        return "salad-jar"
+    if text.endswith(" wrap") or text == "wrap":
+        return "wrap"
     if "oats" in text:
         return "overnight-oats"
     if "bowl" in text:

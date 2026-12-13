@@ -36,7 +36,11 @@
     smoothie: 'smoothie',
     oats: 'overnight-oats', 'overnight-oats': 'overnight-oats',
     bowl: 'breakfast-bowl', 'breakfast-bowl': 'breakfast-bowl',
-    bites: 'energy-bites', 'energy-bites': 'energy-bites'
+    bites: 'energy-bites', 'energy-bites': 'energy-bites',
+    chia: 'chia-pudding', 'chia-pudding': 'chia-pudding',
+    'smoothie-bowl': 'smoothie-bowl', smoothiebowl: 'smoothie-bowl',
+    salad: 'salad-jar', 'salad-jar': 'salad-jar', jar: 'salad-jar',
+    wrap: 'wrap', wraps: 'wrap'
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }

@@ -224,3 +224,12 @@ def test_unknown_type_is_ignored_and_old_recipes_get_a_guess(client):
     assert oats["method"].startswith("Stir everything together")
     assert smoothie["format"] == "smoothie"
     assert smoothie["method"].startswith("Add everything to a blender")
+
+
+def test_old_recipes_of_new_types_get_the_right_guess():
+    guess = appmod._guess_saved_recipe_format
+    assert guess("Chickpea Mango Salad Jar") == "salad-jar"
+    assert guess("Mango Coconut Chia Pudding") == "chia-pudding"
+    assert guess("Kiwi Banana Yogurt Smoothie Bowl") == "smoothie-bowl"
+    assert guess("Tuna Spinach Wrap") == "wrap"
+    assert guess("Gut Health Bowl") == "breakfast-bowl"

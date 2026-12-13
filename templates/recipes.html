@@ -142,16 +142,24 @@
       'smoothie': { chip: 'Smoothies', tag: 'Smoothie', noun: 'smoothie' },
       'overnight-oats': { chip: 'Overnight oats', tag: 'Overnight oats', noun: 'overnight oats' },
       'breakfast-bowl': { chip: 'Bowls', tag: 'Breakfast bowl', noun: 'breakfast bowl' },
-      'energy-bites': { chip: 'Energy bites', tag: 'Energy bites', noun: 'energy bites' }
+      'energy-bites': { chip: 'Energy bites', tag: 'Energy bites', noun: 'energy bites' },
+      'chia-pudding': { chip: 'Chia pudding', tag: 'Chia pudding', noun: 'chia pudding' },
+      'smoothie-bowl': { chip: 'Smoothie bowls', tag: 'Smoothie bowl', noun: 'smoothie bowl' },
+      'salad-jar': { chip: 'Salad jars', tag: 'Salad jar', noun: 'salad jar' },
+      'wrap': { chip: 'Wraps', tag: 'Wrap', noun: 'wrap' }
     };
-    var ORDER = ['smoothie', 'overnight-oats', 'breakfast-bowl', 'energy-bites'];
+    var ORDER = ['smoothie', 'smoothie-bowl', 'overnight-oats', 'chia-pudding', 'breakfast-bowl', 'energy-bites', 'salad-jar', 'wrap'];
     var PUBLIC_GOALS = ['energy-stamina', 'gut-health', 'brain-focus', 'skin-glow', 'heart-support', 'muscle-health'];
-    var FORMAT_PARAM = { 'smoothie': 'smoothie', 'overnight-oats': 'oats', 'breakfast-bowl': 'bowl', 'energy-bites': 'bites' };
+    var FORMAT_PARAM = { 'smoothie': 'smoothie', 'overnight-oats': 'oats', 'breakfast-bowl': 'bowl', 'energy-bites': 'bites', 'chia-pudding': 'chia-pudding', 'smoothie-bowl': 'smoothie-bowl', 'salad-jar': 'salad-jar', 'wrap': 'wrap' };
     var ICONS = {
       'smoothie': '<path d="M6 7h12l-1.5 13a1 1 0 0 1-1 .9h-7a1 1 0 0 1-1-.9z"/><path d="M12 7l2-4h3"/><path d="M6.6 12h10.8"/>',
       'overnight-oats': '<rect x="6" y="8" width="12" height="13" rx="2"/><path d="M7 4h10v4H7z"/><path d="M6 14h12"/>',
       'breakfast-bowl': '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 20h8"/><circle cx="9" cy="8" r="1.4"/><circle cx="14" cy="7" r="1.4"/>',
-      'energy-bites': '<circle cx="8" cy="14" r="4.5"/><circle cx="16" cy="14" r="4.5"/><circle cx="12" cy="7" r="3.5"/>'
+      'energy-bites': '<circle cx="8" cy="14" r="4.5"/><circle cx="16" cy="14" r="4.5"/><circle cx="12" cy="7" r="3.5"/>',
+      'chia-pudding': '<path d="M7 5h10l-1 15a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z"/><path d="M9 12h.01M12 14h.01M15 11h.01M11 17h.01M14 17h.01"/>',
+      'smoothie-bowl': '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M7 11c1-3 3-4 5-2s4 1 5-1"/><path d="M8 20h8"/>',
+      'salad-jar': '<path d="M7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M6 4h12v3H6z"/><path d="M7 12h10M7 16h10"/>',
+      'wrap': '<path d="M4 15c0-5 4-9 9-9h3a4 4 0 0 1 0 8H9"/><path d="M4 15a3 3 0 0 0 6 0"/><path d="M13 10h3"/>'
     };
     var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B1310" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
     var CHEVRON = '<svg class="mr-card__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
