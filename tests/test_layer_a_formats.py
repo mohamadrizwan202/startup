@@ -56,7 +56,9 @@ def test_every_public_recipe_builds_at_every_offered_time(food_format):
                     food_format=food_format, goal=goal, timing=timing, variant=variant,
                 )
                 assert recipe["format"] == food_format
-                assert recipe["method"] == L.METHODS[food_format]
+                lookups = [i["nutrition_lookup_name"] for i in recipe["ingredients"]]
+                prep = L.prep_line(lookups)
+                assert recipe["method"] == ((prep + " ") if prep else "") + L.METHODS[food_format]
                 assert recipe["batch"]["nutrition"]["calories"] > 0
 
 
@@ -119,3 +121,21 @@ def test_salad_jar_can_be_personalized_and_offers_its_own_ingredients():
     )
     assert recipe["display_name"].endswith("Salad Jar")
     assert recipe["batch"]["weight_g"] == pytest.approx(250)
+
+
+def test_canned_items_are_named_as_bought_and_prepped_in_method():
+    import layer_a_presets as layer_a
+    from food_format_recipes import _method_for, _find_preset
+
+    for lookup in ("canned chickpeas", "canned black beans", "canned kidney beans", "canned tuna"):
+        name = layer_a.DISPLAY_NAMES[lookup].lower()
+        assert "drained" not in name and "rinse" not in name
+
+    preset = {"ingredients": ({"nutrition_lookup_name": "canned tuna"},
+                              {"nutrition_lookup_name": "canned chickpeas"},
+                              {"nutrition_lookup_name": "spinach"})}
+    method = _method_for(layer_a.SALAD_JAR, preset)
+    assert method.startswith("Drain and rinse the beans. Drain the tuna. Layer")
+
+    plain = {"ingredients": ({"nutrition_lookup_name": "spinach"},)}
+    assert _method_for(layer_a.WRAP, plain) == layer_a.METHODS[layer_a.WRAP]

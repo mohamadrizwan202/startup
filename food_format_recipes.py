@@ -561,7 +561,14 @@ def _method_for(food_format, preset):
     if food_format == BREAKFAST_BOWL:
         base = preset["ingredients"][0]["nutrition_lookup_name"]
         return _BOWL_METHODS[base]
-    return _METHODS[food_format]
+    method = _METHODS[food_format]
+    if food_format in _layer_a.LAYER_A_FORMATS:
+        prep = _layer_a.prep_line(
+            item["nutrition_lookup_name"] for item in preset["ingredients"]
+        )
+        if prep:
+            method = prep + " " + method
+    return method
 
 
 def get_format_goal_slugs(food_format) -> tuple[str, ...]:

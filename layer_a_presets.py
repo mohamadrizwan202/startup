@@ -75,6 +75,22 @@ METHODS = {
     ),
 }
 
+# Prep for canned items goes in the method, not the ingredient name, so a
+# shopping list built from ingredient names shows only what to buy.
+# Amounts are drained weights (what the nutrition values describe).
+PREP_LINES = (
+    (("canned chickpeas", "canned black beans", "canned kidney beans"),
+     "Drain and rinse the beans."),
+    (("canned tuna",), "Drain the tuna."),
+)
+
+
+def prep_line(lookup_names):
+    """One short prep sentence for the canned items a recipe uses, or ''."""
+    names = set(lookup_names)
+    return " ".join(line for items, line in PREP_LINES if names & set(items))
+
+
 NOUNS = {
     CHIA_PUDDING: "Chia Pudding",
     SMOOTHIE_BOWL: "Smoothie Bowl",
@@ -87,10 +103,10 @@ DISPLAY_NAMES = {
     "skyr": "Plain Skyr",
     "lime juice": "Lime Juice",
     "olive oil": "Extra Virgin Olive Oil",
-    "canned chickpeas": "Chickpeas (canned, drained)",
-    "canned black beans": "Black Beans (canned, drained)",
-    "canned kidney beans": "Kidney Beans (canned, drained)",
-    "canned tuna": "Light Tuna in Water (drained)",
+    "canned chickpeas": "Canned Chickpeas",
+    "canned black beans": "Canned Black Beans",
+    "canned kidney beans": "Canned Kidney Beans",
+    "canned tuna": "Canned Light Tuna (in water)",
     "edamame": "Shelled Edamame (thawed)",
     "tofu": "Tofu",
     "feta cheese": "Feta Cheese",
