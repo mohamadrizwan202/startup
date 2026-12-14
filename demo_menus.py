@@ -48,7 +48,7 @@ DISPLAY_NAMES = {
     "chia seed": "Chia seeds",
     "bread": "Sourdough bread",
     "egg": "Hard-boiled egg",
-    "acai-berry": "Açaí",
+    "acai berry": "Açaí",
     "whey protein": "Whey protein",
     "cherry tomatoes": "Cherry tomatoes",
 }
@@ -169,7 +169,7 @@ DEMOS = {
                 "kind": "Açaí bowl",
                 "note": "One sample build. Customers pick their own toppings.",
                 "ingredients": [
-                    ("acai-berry", 100),
+                    ("acai berry", 100),
                     ("banana", 60),
                     ("strawberries", 50),
                     ("blueberries", 30),
