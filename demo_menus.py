@@ -247,8 +247,8 @@ DEMOS = {
         "business": "Protein Foundry",
         "place": "Salt Lake City",
         "menu_source": "the Protein Foundry menu on its website",
-        "video_url": "",
-        "video_poster": "",
+        "video_url": "/static/video/protein-foundry-walkthrough.mp4",
+        "video_poster": "/static/video/protein-foundry-walkthrough-poster.jpg",
         "display_names": {
             "bread": "Sprouted wheat bread",
             "whey protein": "Whey protein",
@@ -355,8 +355,8 @@ DEMOS = {
         "business": "Vessel Kitchen",
         "place": "Salt Lake City",
         "menu_source": "the Vessel Kitchen menu as listed publicly online",
-        "video_url": "",
-        "video_poster": "",
+        "video_url": "/static/video/vessel-kitchen-walkthrough.mp4",
+        "video_poster": "/static/video/vessel-kitchen-walkthrough-poster.jpg",
         "display_names": {
             "chicken breast": "Roasted chicken breast",
             "sweet potato": "Sweet potato hash",
