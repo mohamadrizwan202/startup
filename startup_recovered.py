@@ -4326,7 +4326,7 @@ def business_demo(slug):
             ],
         })
 
-    add_ons = [name for name in demo_menus.ADD_ONS if name in facts]
+    add_ons = [name for name in demo_menus.add_ons_for(demo) if name in facts]
     video_kind, video_src = _demo_video_embed(demo.get("video_url"))
 
     response = make_response(render_template(
