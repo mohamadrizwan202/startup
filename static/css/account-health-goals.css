@@ -257,3 +257,82 @@ body.pf-account-health-goal-editor-open {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- PureFyul look for the goal editor ---------- */
+.pf-account-health-goal-editor {
+  background: rgba(11, 19, 16, 0.55);
+}
+
+.pf-account-health-goal-dialog {
+  background: #F6F1E7;
+  border: 1px solid #E6DECF;
+  border-radius: 24px;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.pf-account-health-goal-dialog h2 {
+  color: #0B1310;
+  font-size: 26px;
+  letter-spacing: -0.3px;
+}
+
+.pf-account-health-goal-dialog-copy,
+.pf-account-health-goal-selection-status {
+  color: #5C5A52;
+}
+
+.pf-account-health-goal-editor legend {
+  color: #8A2A0F;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.pf-account-health-goal-close {
+  background: #FFFFFF;
+  border: 1px solid #E6DECF;
+  color: #0B1310;
+}
+
+.pf-account-health-goal-option {
+  background: #FFFFFF;
+  border: 1px solid #E6DECF;
+  border-radius: 14px;
+  color: #0B1310;
+  font-weight: 600;
+}
+
+.pf-account-health-goal-option.is-selected {
+  background: #FFF3EC;
+  border: 2px solid #FF6B3D;
+  color: #0B1310;
+}
+
+.pf-account-health-goal-option.is-disabled {
+  opacity: 0.45;
+}
+
+.pf-account-health-goal-option input {
+  accent-color: #FF6B3D;
+}
+
+.pf-account-health-goal-cancel {
+  background: transparent;
+  border: 1px solid #E6DECF;
+  border-radius: 999px;
+  color: #0B1310;
+}
+
+.pf-account-health-goal-save {
+  background: #0B1310;
+  border: 1px solid #0B1310;
+  border-radius: 999px;
+  color: #FFFFFF;
+}
+
+.pf-account-health-goal-save:disabled {
+  background: #D9D2C3;
+  border-color: #D9D2C3;
+  color: #6B675E;
+}
