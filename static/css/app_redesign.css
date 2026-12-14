@@ -219,39 +219,151 @@ body:has(#pf-goal-time-entry) .pf-btn--ghost {
   content: "2 ·";
 }
 
-/* ---------- Recipe type: one pill switch ---------- */
+/* ---------- Recipe type: 8 tiles, 4 x 2 ---------- */
 
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-picker-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  background: var(--pf-cream-2);
-  border-radius: 999px;
+  gap: 6px;
+  padding: 8px 0 0;
+  background: transparent;
+  border-radius: 0;
 }
 
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-choice {
-  min-height: 40px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--pf-muted);
+  position: relative;
+  min-height: 66px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--pf-line);
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: var(--pf-ink);
   font-family: var(--pf-sans);
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1.15;
+  text-align: center;
   box-shadow: none;
 }
 
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-choice span {
+  display: block;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--pf-brown);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-icon svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+/* The four newer types stay behind one "more" tile until opened */
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-picker-grid:not(.is-expanded) .pf-format-extra,
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-picker-grid.is-expanded .pf-format-more {
   display: none;
 }
 
-#pf-goal-time-entry#pf-goal-time-entry .pf-format-choice.is-selected {
-  background: #FFFFFF;
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px dashed var(--pf-hot);
+  border-radius: 14px;
+  background: var(--pf-peach);
   color: var(--pf-ink);
-  box-shadow: 0 1px 2px rgba(11, 19, 16, 0.14);
+  font-family: var(--pf-sans);
+  text-align: center;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pf-brown);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more-list {
+  display: block;
+  font-size: 11.5px;
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more:focus-visible {
+  outline: 2px solid var(--pf-hot);
+  outline-offset: 2px;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-new {
+  position: absolute;
+  top: -7px;
+  right: -2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--pf-hot);
+  color: var(--pf-ink);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-choice.is-selected {
+  background: #FFF3EC;
+  border: 2px solid var(--pf-hot);
+  padding: 5px 3px;
+  color: var(--pf-ink);
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-hint strong {
+  color: var(--pf-brown);
+}
+
+/* Meal times a type is not made for */
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice.is-unavailable,
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice:disabled {
+  background: var(--pf-cream-2);
+  border: 1px dashed #D3C7B2;
+  color: #A79E8E;
+  cursor: not-allowed;
+  opacity: 1;
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice.is-unavailable strong,
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-choice.is-unavailable .pf-time-icon {
+  color: #A79E8E;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-time-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--pf-muted);
 }
 
 /* ---------- Goal cards ---------- */
@@ -467,6 +579,17 @@ body:has(#pf-goal-time-entry) .pf-btn--ghost {
     margin: 0;
   }
 
+  /* The page container and the footer are both z-index 1, so the footer
+     painted over the fixed Build bar when scrolled to the bottom. Lift the
+     container and leave room under the footer links. */
+  body:has(#pf-goal-time-entry:not(.is-result-view)) .container {
+    z-index: 2;
+  }
+
+  body:has(#pf-goal-time-entry:not(.is-result-view)) footer[role="contentinfo"] {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+
   #pf-goal-time-entry#pf-goal-time-entry .pf-flow-trust-row {
     display: none;
   }
@@ -640,6 +763,52 @@ body.pf-rd-save-locked #pf-goal-time-entry#pf-goal-time-entry #pf-result-save::a
 /* ---------- Desktop: builder left, recipe right ---------- */
 
 @media (min-width: 900px) {
+  /* Wider type tiles: icon beside the name */
+  #pf-goal-time-entry#pf-goal-time-entry .pf-format-picker-grid {
+    gap: 10px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-format-choice {
+    min-height: 60px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    text-align: left;
+    border-radius: 16px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-format-choice.is-selected {
+    padding: 7px 11px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-format-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--pf-peach);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-format-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-format-new {
+    top: -8px;
+    right: 8px;
+  }
+
+  #pf-goal-time-entry#pf-goal-time-entry .pf-format-hint,
+  #pf-goal-time-entry#pf-goal-time-entry .pf-time-note {
+    font-size: 14px;
+  }
+
   #pf-goal-time-entry#pf-goal-time-entry .pf-flow-main {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
