@@ -94,3 +94,22 @@ def test_demo_without_video_hides_the_video_box(client, monkeypatch):
 def test_honest_eatery_page_shows_its_video(client):
     html = client.get("/demo/honest-eatery").get_data(as_text=True)
     assert '<video src="/static/video/honest-eatery-walkthrough.mp4" poster="/static/video/honest-eatery-walkthrough-poster.jpg"' in html
+
+
+def test_demo_can_rename_an_ingredient_for_its_own_menu():
+    import demo_menus
+
+    foundry = demo_menus.get_demo("protein-foundry")
+    honest = demo_menus.get_demo("honest-eatery")
+    assert demo_menus.display_name("bread", foundry) == "Sprouted wheat bread"
+    assert demo_menus.display_name("bread", honest) == "Sourdough bread"
+    assert demo_menus.display_name("banana") == "Banana"
+
+
+def test_protein_foundry_and_vessel_kitchen_pages_render(client):
+    for slug, business in (("protein-foundry", "Protein Foundry"), ("vessel-kitchen", "Vessel Kitchen")):
+        response = client.get(f"/demo/{slug}")
+        assert response.status_code == 200
+        html = response.get_data(as_text=True)
+        assert f"Prepared for <strong>{business}</strong>" in html
+        assert response.headers.get("X-Robots-Tag") == "noindex, nofollow"
