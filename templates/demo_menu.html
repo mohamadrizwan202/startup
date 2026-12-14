@@ -88,8 +88,14 @@
     .cta p { margin: 0; color: #CFC8BA; font-size: 15px; }
     .cta a { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--hot); color: var(--white); font-weight: 700; text-decoration: none; white-space: nowrap; }
 
+    .more { display: block; margin: 16px auto 0; height: 42px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font: inherit; font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; }
+    .card.is-extra[hidden] { display: none; }
     .fine { font-size: 12.5px; color: var(--muted); padding: 0 0 36px; }
 
+    @media (min-width: 901px) {
+      .hero-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: center; padding-top: 10px; }
+      .hero-row .video { margin: 26px 0 0; max-width: none; }
+    }
     @media (max-width: 900px) { .grid, .why { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) {
       .grid, .why { grid-template-columns: 1fr; }
@@ -109,10 +115,11 @@
   </header>
 
   <main class="wrap">
+    <div class="hero-row">
     <section class="hero">
       <p class="eyebrow">A private preview for {{ demo.business }}</p>
       <h1>Your menu, with the <em>nutrition</em> worked out.</h1>
-      <p class="lead">Calories, protein and fiber for your items, with clear goal labels your customers understand. Open any item and add or remove ingredients: the numbers update as you go.</p>
+      <p class="lead">Calories, protein and goal labels for your items, ready for your menu or a QR code. Tap "Edit ingredients" on any item to try it.</p>
     </section>
 
     <section class="video" aria-label="Video walkthrough">
@@ -124,31 +131,27 @@
         {% else %}
           <div class="video-empty">
             <div class="play" aria-hidden="true"></div>
-            <strong>A 2-minute walkthrough goes here</strong>
+            <strong>60-second walkthrough</strong>
             <span>How {{ demo.business }} could use this on the counter, the menu and online.</span>
           </div>
         {% endif %}
       </div>
-      <p class="video-cap">Short walkthrough by the PureFyul founder.</p>
+      <p class="video-cap">One minute, by the PureFyul founder.</p>
     </section>
+    </div>
 
     <h2>Your items</h2>
     <p class="section-note">Built from {{ demo.menu_source }}. Portions are our estimates, so adjust them to your recipe.</p>
     <div class="grid" id="demo-grid"></div>
+    <button type="button" class="more" id="demo-more" hidden>Show 3 more items</button>
 
-    <h2>What this could do for your shop</h2>
-    <div class="why">
-      <div><b>Answer the nutrition question</b><p>Customers ask "how much protein is in this?" Give them a clear, consistent answer for every item.</p></div>
-      <div><b>Labels that sell</b><p>"High protein", "Good fiber", "Under 400 kcal": tags that help people choose, on the menu or a QR code.</p></div>
-      <div><b>Try new items in minutes</b><p>Swap an ingredient, change a portion, and see the effect before it goes on the menu.</p></div>
-    </div>
 
     <section class="cta">
       <div>
-        <h2>Want to see it with your real recipes?</h2>
-        <p>15 minutes, at your shop or by phone. Free to try for 30 days.</p>
+        <h2>Want this for your whole menu?</h2>
+        <p>Reply YES to my email and I'll set it up with your real recipes. Free for 30 days, no card needed.</p>
       </div>
-      <a href="/contact">Book a 15-minute walkthrough</a>
+      <a href="/contact">Or send a message</a>
     </section>
 
     <p class="fine">Nutrition values are estimates from USDA-based ingredient data and estimated portions; they are not lab-tested. {{ demo.business }} is not affiliated with PureFyul; this page was prepared as a private example.</p>
@@ -254,8 +257,18 @@
           editor.appendChild(reset);
         }
         render();
+        if (index >= 3) { card.classList.add("is-extra"); card.hidden = true; }
         grid.appendChild(card);
       });
+
+      var more = document.getElementById("demo-more");
+      if (ITEMS.length > 3) {
+        more.hidden = false;
+        more.addEventListener("click", function () {
+          grid.querySelectorAll(".card.is-extra").forEach(function (c) { c.hidden = false; });
+          more.hidden = true;
+        });
+      }
     })();
   </script>
 </body>
