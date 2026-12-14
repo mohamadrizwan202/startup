@@ -54,7 +54,7 @@ DEMOS = {
         "place": "Salt Lake City",
         "menu_source": "the Clean Eatz menu as listed publicly online",
         # A YouTube, Vimeo or .mp4 link; the poster is shown before it plays.
-        "video_url": "/static/video/clean-eatz-walkthrough.mp4",
+        "video_url": "/static/video/clean-eatz-walkthrough-v2.mp4",
         "video_poster": "/static/video/clean-eatz-walkthrough-poster.jpg",
         "items": [
             {

@@ -46,7 +46,7 @@ def test_demo_page_renders_items_and_is_not_indexed(client):
     assert "Prepared for <strong>Clean Eatz</strong>" in html
     for item in demo_menus.DEMOS["clean-eatz"]["items"]:
         assert item["name"] in html
-    assert '<video src="/static/video/clean-eatz-walkthrough.mp4" poster="/static/video/clean-eatz-walkthrough-poster.jpg"' in html
+    assert '<video src="/static/video/clean-eatz-walkthrough-v2.mp4" poster="/static/video/clean-eatz-walkthrough-poster.jpg"' in html
     # honey has no nutrition row, so it is left out of the facts sent to the page
     assert '"honey": {' not in html
 
