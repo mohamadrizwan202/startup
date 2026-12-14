@@ -2202,7 +2202,7 @@ def add_security_headers(response):
             "connect-src 'self' https://purefyul.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google-analytics.com https://region1.google-analytics.com https://*.clarity.ms https://c.bing.com",
 
             # Ads + CMP load in iframes
-            "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.googlesyndication.com https://fundingchoicesmessages.google.com https://consent.google.com",
+            "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.googlesyndication.com https://fundingchoicesmessages.google.com https://consent.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
 
             "worker-src 'self' blob:",
             "child-src 'self' blob:",
@@ -4267,6 +4267,81 @@ def stripe_webhook():
 def privacy():
     """Privacy Policy page route"""
     return render_template('privacy.html')
+
+def _demo_video_embed(url):
+    """Return (kind, src) for a demo video link: YouTube, Vimeo or a file."""
+    import re as _re
+
+    url = str(url or "").strip()
+    if not url:
+        return None, ""
+    match = _re.search(r"(?:youtu\.be/|youtube\.com/(?:watch\?v=|shorts/|embed/))([\w-]{6,})", url)
+    if match:
+        return "iframe", f"https://www.youtube-nocookie.com/embed/{match.group(1)}"
+    match = _re.search(r"vimeo\.com/(?:video/)?(\d+)", url)
+    if match:
+        return "iframe", f"https://player.vimeo.com/video/{match.group(1)}"
+    return "file", url
+
+
+@app.route("/demo/<slug>")
+def business_demo(slug):
+    """Private menu demo for one shop. Not linked anywhere; not indexed."""
+    import demo_menus
+    from nutrition_facts_repository import get_nutrition_facts_exact
+
+    demo = demo_menus.get_demo(slug)
+    if not demo:
+        abort(404)
+
+    facts = {}
+    for lookup_name in demo_menus.all_lookup_names(demo):
+        try:
+            row = get_nutrition_facts_exact(lookup_name)
+        except Exception:
+            row = None
+        if row:
+            per_100g = row.get("nutrition_per_100g") or {}
+            facts[lookup_name] = {
+                "name": demo_menus.display_name(lookup_name),
+                "per100": {
+                    key: float(per_100g.get(key) or 0)
+                    for key in ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
+                },
+            }
+
+    items = []
+    for item in demo["items"]:
+        items.append({
+            "name": item["name"],
+            "kind": item["kind"],
+            "note": item.get("note") or "",
+            "ingredients": [
+                {
+                    "key": lookup_name,
+                    "name": demo_menus.display_name(lookup_name),
+                    "grams": grams,
+                }
+                for lookup_name, grams in item["ingredients"]
+            ],
+        })
+
+    add_ons = [name for name in demo_menus.ADD_ONS if name in facts]
+    video_kind, video_src = _demo_video_embed(demo.get("video_url"))
+
+    response = make_response(render_template(
+        "demo_menu.html",
+        demo=demo,
+        items=items,
+        facts=facts,
+        add_ons=add_ons,
+        video_kind=video_kind,
+        video_src=video_src,
+    ))
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
 
 @app.route("/recipes")
 @login_required
