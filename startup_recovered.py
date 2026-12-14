@@ -2449,8 +2449,8 @@ def index():
 
     html = render_template(
         "home_public.html",
-        page_title="Free Recipe Builder: Smoothies, Oats, Bowls & Bites | PureFyul",
-        meta_description="Pick a goal and a time of day. Get a smoothie, overnight oats, breakfast bowl or energy bites recipe in grams, with nutrition facts. Free, no sign-up.",
+        page_title="Healthy Recipe Builder with Nutrition Facts | PureFyul",
+        meta_description="Build smoothies, overnight oats, chia pudding, salad jars, wraps and more for your goal. Recipes in grams with calories and protein. Free, no sign-up.",
         canonical_url=canonical,
         og_url=canonical,
         popular_ingredients=popular_ingredients,

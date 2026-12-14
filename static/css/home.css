@@ -133,7 +133,7 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
 .h-stmt p.h-stmt__text{max-width:1080px;font-size:56px;line-height:1.12;letter-spacing:-.035em;font-weight:600}
 
 /* horizontal types */
-.h-hz{height:320vh;position:relative;background:var(--ink);color:var(--cream)}
+.h-hz{height:480vh;position:relative;background:var(--ink);color:var(--cream)}
 .h-hz__pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .h-hz__head{width:100%;margin-bottom:44px;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
 .h-hz .h-eyebrow{color:var(--peach)}
@@ -880,3 +880,42 @@ body.h-body{margin:0;background:var(--cream);color:var(--ink);font-family:"PF Sa
   .bp-cta{padding:26px 22px}
 }
 @media (max-width:599px){.bp-body table{display:block;overflow-x:auto}}
+
+/* ---- New recipe types badge ---- */
+.h-type__new{margin-left:auto;margin-right:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--cream);padding:6px 10px;border-radius:999px}
+
+/* ---- Personalization ---- */
+.h-perso{padding-top:120px}
+.h-perso .h-share__art{height:auto}
+.h-perso__panel{box-shadow:0 40px 70px -35px rgba(11,19,16,.45);border:1px solid var(--line)}
+.h-perso .h-share__copy .h-btn{margin-top:30px}
+.h-perso__row{display:flex;justify-content:space-between;align-items:center;font-size:16px;padding:10px 0;border-top:1px solid var(--line)}
+.h-perso__qty{display:inline-flex;align-items:center;gap:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:4px 6px;background:#fff}
+.h-perso__qty i{font-style:normal;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--cream)}
+.h-perso__add{margin-top:14px;border:1px dashed var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;font-weight:600;color:var(--muted-2)}
+
+/* ---- For cafés and smoothie shops ---- */
+.h-biz{padding:0 0 110px}
+.h-biz__box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:36px;background:#fff;border:1px solid var(--line);border-radius:34px;padding:56px 60px}
+.h-biz__box > div{flex:1 1 520px}
+.h-biz .h-h2{font-size:48px;line-height:1.04}
+.h-biz .h-lead{margin-top:18px;max-width:620px}
+
+@media (max-width:900px){
+  .h-perso{padding-top:80px}
+  .h-biz__box{padding:34px 24px;border-radius:26px}
+  .h-biz .h-h2{font-size:34px}
+}
+.h-type__top{gap:10px}
+.h-perso__panel{flex:none;width:100%;max-width:560px}
+@media (max-width:599px){
+  .h-type__top{flex-wrap:wrap}
+  .h-type__n{font-size:48px}
+  .h-type__new{margin-right:0}
+  .h-type__size{white-space:nowrap}
+  .h-type__ex div{flex-direction:column;align-items:flex-start;gap:4px}
+  .h-type__ex div span:last-child{white-space:normal}
+  .h-perso .h-share__art{flex:1 1 100%;min-width:0}
+  .h-perso__panel{padding:20px}
+  .h-perso__row{font-size:15px}
+}

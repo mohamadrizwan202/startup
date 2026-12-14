@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
   <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=19">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=20">
   <meta name="theme-color" content="#0B1310">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
@@ -18,16 +18,34 @@
     })(window, document, "clarity", "script", "xunbra1zht");
 </script>
 {%- set faqs = [
-  {"q": "Is PureFyul free?", "a": "Yes. Building recipes of every type, for every goal and time, is free. Pro adds saving, sharing and the weekly meal planner for $7.99 a month, and you can cancel anytime."},
-  {"q": "What can I make with PureFyul?", "a": "Smoothies, overnight oats, breakfast bowls and energy bites. Each type has recipes for six goals and is sized for breakfast, lunch, a snack or bedtime."},
+  {"q": "Is PureFyul free?", "a": "Yes. Building recipes of every type, for every goal and time, is free, and so are 3 personalized recipes. Pro adds unlimited personalization, saving, sharing and the weekly meal planner for $7.99 a month, and you can cancel anytime."},
+  {"q": "What can I make with PureFyul?", "a": "Eight types of no-cook recipes: smoothies, overnight oats, breakfast bowls, energy bites, chia pudding, smoothie bowls, salad jars and wraps. Each has recipes for six goals, sized for breakfast, lunch, dinner, a snack or bedtime."},
+  {"q": "Can I change the ingredients in a recipe?", "a": "Yes. Personalization lets you change amounts, remove an ingredient or add a new one, and the calories, protein and fiber update as you go. You get 3 personalized recipes free, and unlimited with Pro."},
+  {"q": "Do I need to cook?", "a": "No. Every recipe is no-cook. Salad jars and wraps use canned and drained beans, chickpeas or tuna, so you only chop, mix and pack."},
   {"q": "Where do the nutrition numbers come from?", "a": "Each ingredient is weighed in grams and its values come from a food nutrition table. The recipe adds them up, so the totals follow the exact amounts shown."},
   {"q": "Do the recipes have added sugar?", "a": "No. The presets use no added sugar or syrups. Energy bites get their sweetness from dates and dried fruit."},
+  {"q": "Do you make nutrition pages for cafés and smoothie shops?", "a": "Yes. We can turn a café or smoothie shop menu into a page with calories, protein and simple labels for each item, ready for a QR code at the counter. Customers can also see how the numbers change when they add an extra. Contact us to set it up."},
   {"q": "Do I need an account?", "a": "No. You can open the builder and make recipes without signing up."},
   {"q": "Is this medical advice?", "a": "No. PureFyul gives meal ideas and nutrition estimates for education. For a medical condition, talk to your doctor or a registered dietitian."}
 ] -%}
 {%- set faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []} -%}
 {%- for f in faqs -%}{%- set _ = faq_ld["mainEntity"].append({"@type": "Question", "name": f.q, "acceptedAnswer": {"@type": "Answer", "text": f.a}}) -%}{%- endfor %}
   <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ faq_ld|tojson }}</script>
+{%- set app_ld = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "PureFyul",
+  "url": "https://purefyul.com/",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Any",
+  "description": "A free healthy recipe builder. Pick a goal and a time of day and get a no-cook recipe in grams with calories, protein and fiber.",
+  "featureList": ["Smoothies, overnight oats, breakfast bowls and energy bites", "Chia pudding, smoothie bowls, salad jars and wraps", "Recipes for six goals and five times of day", "Nutrition facts in grams for every recipe", "Personalize ingredients and amounts", "Save and share recipes", "Weekly meal planner"],
+  "offers": [
+    {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Pro", "price": "7.99", "priceCurrency": "USD"}
+  ]
+} %}
+  <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ app_ld|tojson }}</script>
 </head>
 <body class="h-body">
   <a class="h-skip" href="#main">Skip to content</a>
@@ -53,16 +71,12 @@
         <div class="h-hero__copy">
           <p class="h-eyebrow h-load">Goal-based recipe builder</p>
           <h1 class="h-h1" id="h-hero-title">
-            <span class="h-word" style="animation-delay:.05s">Smoothies,</span>
-            <span class="h-word" style="animation-delay:.12s">overnight</span>
-            <span class="h-word" style="animation-delay:.19s">oats,</span>
-            <span class="h-word" style="animation-delay:.26s">bowls</span>
-            <span class="h-word" style="animation-delay:.33s">and</span>
-            <span class="h-word" style="animation-delay:.4s">energy</span>
-            <span class="h-word" style="animation-delay:.47s">bites,</span>
-            <span class="h-word serif" style="animation-delay:.6s">built around your goal.</span>
+            <span class="h-word" style="animation-delay:.05s">Healthy</span>
+            <span class="h-word" style="animation-delay:.12s">no-cook</span>
+            <span class="h-word" style="animation-delay:.19s">recipes,</span>
+            <span class="h-word serif" style="animation-delay:.32s">built around your goal.</span>
           </h1>
-          <p class="h-hero__sub h-load" style="animation-delay:.7s">Choose a goal and a time of day, and get a recipe in grams with its nutrition facts worked out from food nutrition data. It's free and takes three clicks.</p>
+          <p class="h-hero__sub h-load" style="animation-delay:.7s">Smoothies, overnight oats, chia pudding, smoothie bowls, salad jars, wraps and more. Pick a goal and a time of day, and get a recipe in grams with calories, protein and fiber worked out. Free, in three clicks.</p>
           <div class="h-hero__ctas h-load" style="animation-delay:.82s">
             <a class="h-btn h-btn--hot" href="/app">Build a recipe free <span class="arr" aria-hidden="true">&rarr;</span></a>
             <a class="h-btn h-btn--ghost" href="#how">See how it works</a>
@@ -73,8 +87,8 @@
         <div class="h-fanbox h-load" aria-hidden="true" style="animation-delay:.35s">
           {% set fan = [
             {"type": "SMOOTHIE", "goal": "Skin Glow", "name": "Mango Carrot Ginger Smoothie", "kcal": 182, "p": "3 g", "f": "7 g", "items": "Mango 150 g · Orange 148 g · Carrot 44 g", "bg": "bg-peach", "r0": "-14deg", "fx": "-140px", "fy": "60px", "fr": "-28deg"},
-            {"type": "ENERGY BITES", "goal": "Energy & Stamina", "name": "Peanut Butter Oat Bites", "kcal": 186, "p": "7 g", "f": "5 g", "items": "Oats 18 g · Dates 13 g · Peanut butter 11 g", "bg": "bg-coral", "r0": "-5deg", "fx": "-40px", "fy": "120px", "fr": "-12deg"},
-            {"type": "BREAKFAST BOWL", "goal": "Gut Health", "name": "Kefir Raspberry Chia Bowl", "kcal": 362, "p": "17 g", "f": "15 g", "items": "Kefir 150 g · Raspberries 60 g · Chia 20 g", "bg": "bg-mint", "r0": "4deg", "fx": "60px", "fy": "140px", "fr": "12deg"},
+            {"type": "SALAD JAR", "goal": "Muscle Health", "name": "Tuna Chickpea Salad Jar", "kcal": 321, "p": "26 g", "f": "7 g", "items": "Tuna 102 g · Chickpeas 77 g · Cucumber 77 g", "bg": "bg-coral", "r0": "-5deg", "fx": "-40px", "fy": "120px", "fr": "-12deg"},
+            {"type": "CHIA PUDDING", "goal": "Gut Health", "name": "Kefir Raspberry Chia Pudding", "kcal": 287, "p": "12 g", "f": "16 g", "items": "Kefir 159 g · Raspberries 65 g · Chia 28 g", "bg": "bg-mint", "r0": "4deg", "fx": "60px", "fy": "140px", "fr": "12deg"},
             {"type": "OVERNIGHT OATS", "goal": "Heart Support", "name": "Blueberry Flax Overnight Oats", "kcal": 419, "p": "18 g", "f": "12 g", "items": "Oat milk 120 g · Blueberries 60 g · Oats 50 g", "bg": "bg-cream", "r0": "10deg", "fx": "160px", "fy": "60px", "fr": "26deg"}
           ] %}
           {% for c in fan %}
@@ -107,7 +121,7 @@
       <div class="h-stmt__pin">
         <div class="h-wrap">
           <h2 class="h-eyebrow" id="h-stmt-title">What PureFyul does</h2>
-          <p class="h-stmt__text"><span class="h-fill">PureFyul is a free recipe builder. You choose a goal and a time of day, and it builds a smoothie, overnight oats, a breakfast bowl or energy bites, with every ingredient weighed in grams and the nutrition facts added up for you.</span></p>
+          <p class="h-stmt__text"><span class="h-fill">PureFyul is a free healthy recipe builder. You choose a goal and a time of day, and it builds a no-cook recipe, from smoothies and overnight oats to chia pudding, salad jars and wraps, with every ingredient weighed in grams and the nutrition facts added up for you.</span></p>
         </div>
       </div>
     </section>
@@ -117,20 +131,24 @@
         <div class="h-wrap h-hz__head">
           <div>
             <p class="h-eyebrow">Recipe types</p>
-            <h2 class="h-h2" id="h-types-title">Four recipe types. <span class="serif c-hot">One builder.</span></h2>
+            <h2 class="h-h2" id="h-types-title">Eight no-cook recipe types. <span class="serif c-hot">One builder.</span></h2>
           </div>
-          <p>Each type has recipes for all six goals, sized for breakfast, lunch, a snack or bedtime.</p>
+          <p>Each type has recipes for all six goals, sized for breakfast, lunch, dinner, a snack or bedtime.</p>
         </div>
         <div class="h-hz__track">
           {% set types = [
             {"n": "01", "name": "Smoothies", "size": "1 glass", "copy": "Blend in a few minutes. Fruit, vegetables and other whole ingredients, weighed out in grams.", "ex": "Mango Carrot Ginger Smoothie", "exk": "182 kcal", "bg": "bg-peach"},
             {"n": "02", "name": "Overnight oats", "size": "300 g meal · 150 g snack", "copy": "Stir everything together tonight, refrigerate, and breakfast is ready in the morning.", "ex": "Blueberry Flax Overnight Oats", "exk": "419 kcal", "bg": "bg-cream"},
             {"n": "03", "name": "Breakfast bowls", "size": "300 g meal · 150 g snack", "copy": "Greek yogurt, kefir or chia pudding, topped with fruit, nuts and seeds. No cooking.", "ex": "Kefir Raspberry Chia Bowl", "exk": "362 kcal", "bg": "bg-mint"},
-            {"n": "04", "name": "Energy bites", "size": "4 bites meal · 2 bites snack", "copy": "Mix, roll into small balls and chill for 30 minutes. No baking, sweetened with dates.", "ex": "Peanut Butter Oat Bites", "exk": "186 kcal · 2 bites", "bg": "bg-coral"}
+            {"n": "04", "name": "Energy bites", "size": "4 bites meal · 2 bites snack", "copy": "Mix, roll into small balls and chill for 30 minutes. No baking, sweetened with dates.", "ex": "Peanut Butter Oat Bites", "exk": "186 kcal · 2 bites", "bg": "bg-coral"},
+            {"n": "05", "name": "Chia pudding", "size": "260 g meal · 160 g snack", "copy": "Stir chia seeds into kefir, yogurt or milk, chill overnight and top with fruit and nuts.", "ex": "Kefir Raspberry Chia Pudding", "exk": "287 kcal", "bg": "bg-mint", "new": true},
+            {"n": "06", "name": "Smoothie bowls", "size": "340 g meal · 220 g snack", "copy": "A thick blend you eat with a spoon, topped with fruit, oats or seeds.", "ex": "Banana Peanut Butter Oat Smoothie Bowl", "exk": "383 kcal", "bg": "bg-peach", "new": true},
+            {"n": "07", "name": "Salad jars", "size": "380 g lunch · 200 g snack", "copy": "Layer canned beans, chickpeas or tuna with crunchy vegetables. Pack the night before.", "ex": "Tuna Chickpea Salad Jar", "exk": "321 kcal · 26 g protein", "bg": "bg-cream", "new": true},
+            {"n": "08", "name": "Wraps", "size": "1 wrap", "copy": "A whole wheat tortilla filled with hummus, vegetables and protein. Ready in five minutes.", "ex": "Hummus Avocado Spinach Wrap", "exk": "354 kcal", "bg": "bg-coral", "new": true}
           ] %}
           {% for t in types %}
           <article class="h-type h-lift {{ t.bg }}">
-            <div class="h-type__top"><span class="h-type__n" aria-hidden="true">{{ t.n }}</span><span class="h-type__size">{{ t.size }}</span></div>
+            <div class="h-type__top"><span class="h-type__n" aria-hidden="true">{{ t.n }}</span>{% if t.new %}<span class="h-type__new">New</span>{% endif %}<span class="h-type__size">{{ t.size }}</span></div>
             <div>
               <h3>{{ t.name }}</h3>
               <p>{{ t['copy'] }}</p>
@@ -164,8 +182,8 @@
             <div>
               <small>Step 1</small>
               <h3>Pick a recipe type</h3>
-              <p>Smoothie, overnight oats, breakfast bowl or energy bites.</p>
-              <div class="h-tags"><span>Smoothie</span><span>Overnight oats</span><span>Bowl</span><span>Bites</span></div>
+              <p>Eight no-cook types, from smoothies and overnight oats to chia pudding, salad jars and wraps.</p>
+              <div class="h-tags"><span>Smoothie</span><span>Chia pudding</span><span>Salad jar</span><span>Wrap</span></div>
             </div>
           </li>
           <li class="h-step">
@@ -173,7 +191,7 @@
             <div>
               <small>Step 2</small>
               <h3>Pick a goal and a time</h3>
-              <p>Choose one of six goals, then breakfast, lunch, a snack or bedtime. The serving size follows the time you pick.</p>
+              <p>Choose one of six goals, then breakfast, lunch, dinner, a snack or bedtime. The serving size follows the time you pick.</p>
               <div class="h-tags"><span>Gut Health</span><span>Brain Focus</span><span>Breakfast</span><span>Snack</span></div>
             </div>
           </li>
@@ -182,7 +200,7 @@
             <div>
               <small>Step 3</small>
               <h3>Get your recipe</h3>
-              <p>Ingredients in grams, a short method, and nutrition facts added up for the whole recipe. Save it or share it if you like.</p>
+              <p>Ingredients in grams, a short method, and nutrition facts added up for the whole recipe. Change it to your taste, save it or share it.</p>
               <div class="h-tags"><span>Grams</span><span>Method</span><span>Nutrition facts</span></div>
             </div>
           </li>
@@ -218,6 +236,32 @@
       </div>
     </section>
 
+    <section class="h-share h-perso" aria-labelledby="h-perso-title">
+      <div class="h-wrap h-share__in">
+        <div class="h-share__copy rev-l">
+          <p class="h-eyebrow">Personalization</p>
+          <h2 class="h-h2" id="h-perso-title">Change any recipe. <span class="serif c-hotdk">The numbers follow.</span></h2>
+          <p class="h-lead">Add more protein, swap a fruit, or take out what you don't like. Change the grams, remove an ingredient or add a new one, and the calories, protein and fiber update as you go. Your first 3 personalized recipes are free.</p>
+          <a class="h-btn h-btn--ink" href="/app">Personalize a recipe <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="h-share__art rev-r" aria-hidden="true">
+          <div class="h-panel h-perso__panel">
+            <div class="h-panel__top"><span>SALAD JAR · LUNCH</span><span>Personalized</span></div>
+            <h3>Tuna Chickpea Salad Jar</h3>
+            <div class="h-panel__stats">
+              <div><b>321</b><small>kcal</small></div>
+              <div><b>26<em>g</em></b><small>protein</small></div>
+              <div><b>7<em>g</em></b><small>fiber</small></div>
+            </div>
+            {% for r in [("Canned tuna", "102 g"), ("Chickpeas", "77 g"), ("Cucumber", "77 g"), ("Tomatoes", "64 g")] %}
+            <div class="h-perso__row"><span>{{ r[0] }}</span><span class="h-perso__qty"><i>&minus;</i>{{ r[1] }}<i>+</i></span></div>
+            {% endfor %}
+            <div class="h-perso__add">+ Add an ingredient</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="h-goals" aria-labelledby="h-goals-title">
       <div class="h-wrap">
         <div class="h-sechead rev">
@@ -225,13 +269,13 @@
             <p class="h-eyebrow">Goals</p>
             <h2 class="h-h2" id="h-goals-title">Recipes for <span class="serif c-hotdk">six goals.</span></h2>
           </div>
-          <p>Each goal has its own ingredient picks across all four recipe types. If an ingredient doesn't fit a goal, it's left out.</p>
+          <p>Each goal has its own ingredient picks across all eight recipe types. If an ingredient doesn't fit a goal, it's left out.</p>
         </div>
         <div class="h-grid">
           {% for g in goal_names %}
           <a class="h-goal rev-tilt" href="/app">
             <div class="h-goal__top"><span class="h-goal__n">0{{ loop.index }}</span><span aria-hidden="true">&nearr;</span></div>
-            <div><div class="h-goal__name">{{ g }}</div><div class="h-goal__sub">Smoothie · Oats · Bowl · Bites</div></div>
+            <div><div class="h-goal__name">{{ g }}</div><div class="h-goal__sub">All eight recipe types</div></div>
           </a>
           {% endfor %}
         </div>
@@ -305,7 +349,7 @@
             <div class="h-plan__name">Free</div>
             <div class="h-plan__price">$0</div>
             <div class="h-plan__note">Forever</div>
-            <ul><li>All four recipe types</li><li>All six goals and times of day</li><li>Nutrition facts on every recipe</li></ul>
+            <ul><li>All eight recipe types</li><li>All six goals and times of day</li><li>Nutrition facts on every recipe</li><li>3 personalized recipes</li></ul>
             <a class="h-btn h-btn--ink h-btn--block" href="/app">Start building</a>
           </div>
           <div class="h-plan h-plan--pro h-lift rev-tilt">
@@ -314,7 +358,7 @@
               <div class="h-plan__name">Pro</div>
               <div class="h-plan__price">$7.99<span> /month</span></div>
               <div class="h-plan__note">Cancel anytime</div>
-              <ul><li>Everything in Free</li><li>Save recipes and share links</li><li>Weekly meal planner</li></ul>
+              <ul><li>Everything in Free</li><li>Unlimited personalized recipes</li><li>Save recipes and share links</li><li>Weekly meal planner</li></ul>
               <a class="h-btn h-btn--hot h-btn--block" href="/pricing">Go Pro</a>
             </div>
           </div>
@@ -335,6 +379,19 @@
             <p>{{ f.a }}</p>
           </details>
           {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="h-biz" aria-labelledby="h-biz-title">
+      <div class="h-wrap">
+        <div class="h-biz__box rev">
+          <div>
+            <p class="h-eyebrow">For cafés and smoothie shops</p>
+            <h2 class="h-h2" id="h-biz-title">Your menu, with <span class="serif c-hotdk">calories and protein.</span></h2>
+            <p class="h-lead">We turn your menu into a page your customers open with a QR code at the counter. Each item shows calories, protein and simple labels like "High protein", and the numbers change when a customer adds an extra.</p>
+          </div>
+          <a class="h-btn h-btn--ink" href="/contact">Ask about your menu <span class="arr" aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
     </section>
