@@ -61302,6 +61302,60 @@ def admin_users():
     ), 200, {"Cache-Control": "no-store"}
 
 
+@app.get('/admin/content-studio')
+def admin_content_studio():
+    """Admin: AI Instagram posts and Reel scripts from real recipes."""
+    admin_required()
+    import content_studio as cs
+    return render_template(
+        'admin/content_studio.html',
+        provider=cs.configured_provider(),
+        formats=[(f, cs.FORMAT_LABELS[f]) for f in cs.available_formats()],
+        goals=list(cs.GOAL_LABELS.items()),
+        timings=list(cs.TIMING_LABELS.items()),
+        tones=list(cs.TONES),
+    ), 200, {"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"}
+
+
+@app.post('/admin/content-studio/generate')
+@limiter.limit("10 per minute")
+def admin_content_studio_generate():
+    """Admin: write one fact-checked post for a real recipe."""
+    admin_required()
+    import content_studio as cs
+    from goal_preset_recipe import GoalPresetRecipeInputError
+
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "invalid_request", "message": "JSON object required"}), 400
+
+    def _opt(key, allowed):
+        value = payload.get(key)
+        if value in (None, ""):
+            return None
+        if not isinstance(value, str) or value not in allowed:
+            raise ValueError(key)
+        return value
+
+    try:
+        food_format = _opt("format", cs.FORMAT_LABELS)
+        goal = _opt("goal", cs.GOAL_LABELS)
+        timing = _opt("timing", cs.TIMING_LABELS)
+        tone = _opt("tone", cs.TONES) or "friendly"
+    except ValueError as exc:
+        return jsonify({"error": "invalid_request", "message": f"Unknown {exc.args[0]}"}), 400
+
+    try:
+        result = cs.generate(food_format=food_format, goal=goal, timing=timing, tone=tone)
+    except (cs.ContentStudioError, GoalPresetRecipeInputError) as exc:
+        return jsonify({"error": "content_unavailable", "message": str(exc)}), 503
+    except Exception:
+        app.logger.exception("Content Studio generation failed")
+        return jsonify({"error": "server_error", "message": "Something went wrong. Try again."}), 500
+
+    return jsonify(result), 200, {"Cache-Control": "no-store"}
+
+
 @app.route('/admin/contacts')
 def admin_contacts():
     """Admin contacts inbox - list view"""

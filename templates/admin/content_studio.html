@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>Admin — Content Studio</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{--ink:#0B1310;--cream:#F6F1E7;--hot:#FF6B3D;--peach:#FDECE6;--brown:#8A2A0F;--line:#E6DECF;--muted:#5C5A52;--ok:#1F7A4D;--bad:#B42318}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--cream);color:var(--ink)}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 24px 60px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px}
+    h1{margin:0;font-size:30px;letter-spacing:-.02em}
+    .sub{color:var(--muted);margin:4px 0 18px}
+    .nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+    .nav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
+    .nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+    .form{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:12px;align-items:end}
+    label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+    select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:15px}
+    .btn{padding:12px 20px;border-radius:999px;border:0;background:var(--hot);color:#fff;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);padding:7px 12px;font-size:13px;border-radius:999px;cursor:pointer}
+    .status{margin-top:14px;font-size:14px;color:var(--muted)}
+    .provider{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--peach);color:var(--brown);font-weight:600}
+    .provider.off{background:#FDE8E7;color:var(--bad)}
+    .grid{display:grid;grid-template-columns:340px 1fr;gap:18px;margin-top:18px}
+    .recipe h2{margin:6px 0 4px;font-size:22px}
+    .kind{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brown)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+    .stats div{background:var(--cream);border-radius:12px;padding:10px}
+    .stats b{display:block;font-size:22px}
+    .stats small{color:var(--muted);font-size:12px}
+    .ings{list-style:none;padding:0;margin:0;font-size:14px}
+    .ings li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+    .check{border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+    .check.ok{background:#E7F5EE;color:var(--ok)}
+    .check.bad{background:#FDE8E7;color:var(--bad)}
+    .check ul{margin:6px 0 0;padding-left:18px}
+    .block{margin-bottom:16px}
+    .block-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .block-head h3{margin:0;font-size:15px}
+    .text{white-space:pre-wrap;background:var(--cream);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5}
+    .beats{margin:0;padding-left:20px;line-height:1.7}
+    .empty{color:var(--muted);text-align:center;padding:60px 20px}
+    @media (max-width:860px){.form{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Content Studio</h1>
+    {% if provider %}<span class="provider">AI: {{ provider|capitalize }}</span>{% else %}<span class="provider off">AI key not set</span>{% endif %}
+  </div>
+  <p class="sub">Instagram posts and Reel scripts from real PureFyul recipes. Every number is checked against the recipe before you see it.</p>
+  <nav class="nav" aria-label="Admin navigation">
+    <a href="{{ url_for('admin_contacts') }}">Contacts</a>
+    <a href="{{ url_for('admin_users') }}">Registered Users</a>
+    <a class="on" href="{{ url_for('admin_content_studio') }}">Content Studio</a>
+  </nav>
+
+  <form class="card form" id="cs-form">
+    <div>
+      <label for="cs-format">Recipe type</label>
+      <select id="cs-format" name="format">
+        <option value="">Surprise me</option>
+        {% for slug, name in formats %}<option value="{{ slug }}">{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="cs-goal">Goal</label>
+      <select id="cs-goal" name="goal">
+        <option value="">Surprise me</option>
+        {% for slug, name in goals %}<option value="{{ slug }}">{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="cs-timing">Time of day</label>
+      <select id="cs-timing" name="timing">
+        <option value="">Surprise me</option>
+        {% for slug, name in timings %}<option value="{{ slug }}">{{ name|capitalize }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="cs-tone">Tone</label>
+      <select id="cs-tone" name="tone">
+        {% for slug in tones %}<option value="{{ slug }}">{{ slug|capitalize }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn" id="cs-go" type="submit" {% if not provider %}disabled{% endif %}>Generate post</button>
+  </form>
+  <p class="status" id="cs-status" role="status">{% if not provider %}Add GEMINI_API_KEY in Render to turn on the AI.{% endif %}</p>
+
+  <div id="cs-out"><div class="card empty">Pick a recipe type, or leave everything on "Surprise me", and press Generate.</div></div>
+</div>
+
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var form = document.getElementById('cs-form');
+  var go = document.getElementById('cs-go');
+  var status = document.getElementById('cs-status');
+  var out = document.getElementById('cs-out');
+  var token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function copyBlock(title, text) {
+    var b = el('div', 'block');
+    var h = el('div', 'block-head');
+    h.appendChild(el('h3', null, title));
+    var c = el('button', 'btn-ghost', 'Copy');
+    c.type = 'button';
+    c.addEventListener('click', function () {
+      navigator.clipboard.writeText(text).then(function () { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy'; }, 1500); });
+    });
+    h.appendChild(c);
+    b.appendChild(h);
+    b.appendChild(el('div', 'text', text));
+    return b;
+  }
+  function render(data) {
+    var f = data.facts, d = data.draft;
+    out.textContent = '';
+    var grid = el('div', 'grid');
+
+    var left = el('div', 'card recipe');
+    left.appendChild(el('div', 'kind', f.format_label + ' · ' + f.goal_label));
+    left.appendChild(el('h2', null, f.name));
+    left.appendChild(el('div', 'sub', 'For ' + f.timing_label + ' · ' + f.weight_g + ' g'));
+    var stats = el('div', 'stats');
+    [[f.calories, 'kcal'], [f.protein_g + ' g', 'protein'], [f.fiber_g + ' g', 'fiber']].forEach(function (s) {
+      var x = el('div'); x.appendChild(el('b', null, String(s[0]))); x.appendChild(el('small', null, s[1])); stats.appendChild(x);
+    });
+    left.appendChild(stats);
+    var ul = el('ul', 'ings');
+    f.ingredients.forEach(function (i) {
+      var li = el('li'); li.appendChild(el('span', null, i.name)); li.appendChild(el('b', null, i.grams + ' g')); ul.appendChild(li);
+    });
+    left.appendChild(ul);
+
+    var right = el('div', 'card');
+    var chk = el('div', 'check ' + (data.ok ? 'ok' : 'bad'));
+    if (data.ok) {
+      chk.textContent = '✓ Fact check passed: every number matches the recipe, and no banned words.';
+    } else {
+      chk.appendChild(el('b', null, 'Fact check found problems. Fix these before posting:'));
+      var pl = el('ul');
+      data.problems.forEach(function (p) { pl.appendChild(el('li', null, p)); });
+      chk.appendChild(pl);
+    }
+    right.appendChild(chk);
+    right.appendChild(copyBlock('Instagram caption', d.caption + '\n\n' + d.hashtags.join(' ')));
+    var reelText = 'HOOK: ' + d.reel.hook + '\n' + d.reel.beats.map(function (b, i) { return (i + 1) + '. ' + b; }).join('\n') + '\nEND: ' + d.reel.cta;
+    right.appendChild(copyBlock('Reel script', reelText));
+    right.appendChild(copyBlock('Image alt text', d.alt_text));
+
+    grid.appendChild(left);
+    grid.appendChild(right);
+    out.appendChild(grid);
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    go.disabled = true;
+    status.textContent = 'Writing and fact-checking… this takes a few seconds.';
+    var body = {};
+    new FormData(form).forEach(function (v, k) { if (v) body[k] = v; });
+    fetch('{{ url_for("admin_content_studio_generate") }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+      body: JSON.stringify(body),
+      credentials: 'same-origin'
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (!res.ok) { status.textContent = res.j.message || 'Something went wrong.'; return; }
+      status.textContent = res.j.ok ? 'Done. Provider: ' + res.j.provider + '.' : 'Done, but the fact check found problems (after ' + res.j.attempts + ' tries).';
+      render(res.j);
+    }).catch(function () {
+      status.textContent = 'Could not reach the server. Try again.';
+    }).finally(function () { go.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
