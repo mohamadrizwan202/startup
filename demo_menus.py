@@ -46,6 +46,11 @@ DISPLAY_NAMES = {
     "tomatoes": "Tomato",
     "oats": "Rolled oats",
     "chia seed": "Chia seeds",
+    "bread": "Sourdough bread",
+    "egg": "Hard-boiled egg",
+    "acai-berry": "Açaí",
+    "whey protein": "Whey protein",
+    "cherry tomatoes": "Cherry tomatoes",
 }
 
 DEMOS = {
@@ -133,6 +138,111 @@ DEMOS = {
             },
         ],
     },
+    "honest-eatery": {
+        "business": "Honest Eatery",
+        "place": "Salt Lake City",
+        "menu_source": "the Honest Eatery menu as listed publicly online",
+        "video_url": "",
+        "video_poster": "",
+        # Toppings that fit a bowl and toast shop.
+        "add_ons": (
+            "chia seed",
+            "hemp seeds",
+            "flax seeds",
+            "pumpkin seeds",
+            "almonds",
+            "peanut butter",
+            "almond butter",
+            "whey protein",
+            "greek yogurt",
+            "banana",
+            "strawberries",
+            "blueberries",
+            "avocado",
+            "egg",
+            "honey",
+            "oats",
+        ),
+        "items": [
+            {
+                "name": "Build Your Own Açaí Bowl",
+                "kind": "Açaí bowl",
+                "note": "One sample build. Customers pick their own toppings.",
+                "ingredients": [
+                    ("acai-berry", 100),
+                    ("banana", 60),
+                    ("strawberries", 50),
+                    ("blueberries", 30),
+                    ("hemp seeds", 10),
+                    ("honey", 10),
+                ],
+            },
+            {
+                "name": "Generous Shake",
+                "kind": "Protein shake",
+                "note": "Chocolate whey counted as plain whey.",
+                "ingredients": [
+                    ("almond milk", 240),
+                    ("strawberries", 60),
+                    ("raspberries", 40),
+                    ("peanut butter", 16),
+                    ("banana", 100),
+                    ("whey protein", 30),
+                ],
+            },
+            {
+                "name": "Excellence Toast",
+                "kind": "Power toast",
+                "note": "",
+                "ingredients": [
+                    ("bread", 70),
+                    ("avocado", 60),
+                    ("egg", 50),
+                    ("arugula", 10),
+                    ("cherry tomatoes", 40),
+                    ("olive oil", 5),
+                ],
+            },
+            {
+                "name": "Selfless Shake",
+                "kind": "Protein shake",
+                "note": "",
+                "ingredients": [
+                    ("almond milk", 240),
+                    ("avocado", 40),
+                    ("banana", 100),
+                    ("almond butter", 16),
+                    ("oats", 20),
+                    ("cinnamon", 1),
+                    ("whey protein", 30),
+                ],
+            },
+            {
+                "name": "Natural Toast",
+                "kind": "Power toast",
+                "note": "",
+                "ingredients": [
+                    ("bread", 70),
+                    ("hummus", 40),
+                    ("avocado", 50),
+                    ("arugula", 10),
+                    ("olive oil", 5),
+                ],
+            },
+            {
+                "name": "Positive Toast",
+                "kind": "Power toast",
+                "note": "Chocolate drizzle not included.",
+                "ingredients": [
+                    ("bread", 70),
+                    ("peanut butter", 20),
+                    ("banana", 60),
+                    ("strawberries", 40),
+                    ("almonds", 10),
+                ],
+            },
+        ],
+    },
 }
 
 
@@ -147,13 +257,18 @@ def display_name(lookup_name):
     return lookup_name[:1].upper() + lookup_name[1:]
 
 
+def add_ons_for(demo):
+    """The add-on list for one demo: its own list if it has one."""
+    return tuple(demo.get("add_ons") or ADD_ONS)
+
+
 def all_lookup_names(demo):
     names = []
     for item in demo["items"]:
         for lookup_name, _grams in item["ingredients"]:
             if lookup_name not in names:
                 names.append(lookup_name)
-    for lookup_name in ADD_ONS:
+    for lookup_name in add_ons_for(demo):
         if lookup_name not in names:
             names.append(lookup_name)
     return names

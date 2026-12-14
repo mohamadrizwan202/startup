@@ -64,3 +64,24 @@ def test_unknown_demo_is_404(client):
 ])
 def test_video_links(url, kind, src):
     assert appmod._demo_video_embed(url) == (kind, src)
+
+
+def test_honest_eatery_demo_has_its_own_add_ons():
+    import demo_menus
+
+    demo = demo_menus.get_demo("honest-eatery")
+    assert demo is not None
+    add_ons = demo_menus.add_ons_for(demo)
+    assert "chicken breast" not in add_ons
+    assert "whey protein" in add_ons
+    # Clean Eatz still uses the shared list.
+    assert demo_menus.add_ons_for(demo_menus.get_demo("clean-eatz")) == demo_menus.ADD_ONS
+
+
+def test_demo_without_video_hides_the_video_box(client):
+    response = client.get("/demo/honest-eatery")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Prepared for <strong>Honest Eatery</strong>" in html
+    assert 'class="video-box"' not in html
+    assert "60-second walkthrough" not in html

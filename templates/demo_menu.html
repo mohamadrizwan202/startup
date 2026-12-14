@@ -95,6 +95,7 @@
     @media (min-width: 901px) {
       .hero-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: center; padding-top: 10px; }
       .hero-row .video { margin: 26px 0 0; max-width: none; }
+      .hero-row.no-video { display: block; }
     }
     @media (max-width: 900px) { .grid, .why { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) {
@@ -115,13 +116,14 @@
   </header>
 
   <main class="wrap">
-    <div class="hero-row">
+    <div class="hero-row{% if not video_kind %} no-video{% endif %}">
     <section class="hero">
       <p class="eyebrow">A private preview for {{ demo.business }}</p>
       <h1>Your menu, with the <em>nutrition</em> worked out.</h1>
       <p class="lead">Calories, protein and goal labels for your items, ready for your menu or a QR code. Win health-focused customers, sell more add-ons, and launch new items faster. Tap "Edit ingredients" on any item to try it.</p>
     </section>
 
+    {% if video_kind %}
     <section class="video" aria-label="Video walkthrough">
       <div class="video-box">
         {% if video_kind == 'iframe' %}
@@ -138,6 +140,7 @@
       </div>
       <p class="video-cap">One minute, by the PureFyul founder.</p>
     </section>
+    {% endif %}
     </div>
 
     <h2>Your items</h2>
