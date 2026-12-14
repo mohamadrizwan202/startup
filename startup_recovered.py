@@ -86,6 +86,25 @@ logger = logging.getLogger("startup_recovered")
 
 app = Flask(__name__)
 
+from goal_time_icons import goal_icon as _pf_goal_icon, time_icon as _pf_time_icon
+
+
+def _pf_account_goal_icon(category_value):
+    """Icon for an account health goal, looked up by its goal slug."""
+    try:
+        from account_goal_recipe_profiles import get_account_goal_profile
+        profile = get_account_goal_profile(category_value) or {}
+    except Exception:
+        return ""
+    return _pf_goal_icon(profile.get("goal_slug"))
+
+
+app.jinja_env.globals.update(
+    pf_goal_icon=_pf_goal_icon,
+    pf_time_icon=_pf_time_icon,
+    pf_account_goal_icon=_pf_account_goal_icon,
+)
+
 
 @app.teardown_request
 def _return_orphaned_postgres_connections(_exception):

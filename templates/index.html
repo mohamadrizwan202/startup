@@ -7787,7 +7787,7 @@
 
 </style>
 
-      <link rel="stylesheet" href="{{ url_for('static', filename='css/app_redesign.css') }}?v=5">
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/app_redesign.css') }}?v=6">
       <section id="pf-goal-time-entry" class="pf-goal-time-entry" style="display:block" aria-labelledby="pf-goal-time-title">
         <div class="pf-flow-shell">
 
@@ -7876,7 +7876,7 @@
                   aria-label="{{ account_health_goal_labels[value] }}"
                   aria-pressed="false"
                 >
-                  <span class="pf-choice-icon" aria-hidden="true">✦</span>
+                  <span class="pf-choice-icon" aria-hidden="true">{{ pf_account_goal_icon(value) or '✦' }}</span>
                   <span class="pf-choice-copy">
                     <strong>{{ account_health_goal_labels[value] }}</strong>
                     <span>{{ account_health_goal_taglines.get(value, 'Your selected health goal') }}</span>
@@ -7886,7 +7886,7 @@
                 {% endfor %}
                 {% endif %}
                 <button type="button" class="pf-goal-choice"{% if account_health_goals_ready %} hidden{% endif %} data-goal="skin-glow">
-                  <span class="pf-choice-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M852-226 746-332l42-42 106 106-42 42ZM708-706l-42-42 106-106 42 42-106 106Zm-456 0L146-812l42-42 106 106-42 42ZM108-226l-42-42 106-106 42 42-106 106Zm215-19 157-94 157 95-42-178 138-120-182-16-71-168-71 167-182 16 138 120-42 178Zm-90 125 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Zm247-365Z"/></svg></span>
+                  <span class="pf-choice-icon" aria-hidden="true">{{ pf_goal_icon('skin-glow') }}</span>
                   <span class="pf-choice-copy">
                     <strong>Skin Glow</strong>
                     <span>Every morning, feel glowing</span>
@@ -7895,7 +7895,7 @@
                 </button>
 
                 <button type="button" class="pf-goal-choice"{% if account_health_goals_ready %} hidden{% endif %} data-goal="gut-health">
-                  <span class="pf-choice-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M120-80v-240q0-46 32.08-78 32.09-32 77.92-32h80q75 0 102.5-33t27.5-77q0-32-17.25-51T380-610q-24.75 0-42.37-17.63Q320-645.25 320-670v-210h60v210q52 0 86 36.5t34 93.5q0 69-45 119.5T310-370h-80q-21.25 0-35.62 14.37Q180-341.25 180-320v240h-60Zm240 0h-60v-80q0-46 32.08-78 32.09-32 77.92-32h160q88 0 149-61t61-149v-40q0-88-66-149t-154-61q-24.75 0-42.37-17.63Q500-765.25 500-790v-90h60v90q112 0 196 79t84 191v40q0 112-79 191t-191 79H410q-21.25 0-35.62 14.37Q360-181.25 360-160v80Zm-180 0v-240q0-21.25 14.38-35.63Q208.75-370 230-370h80q100 0 145-50.5T500-540q0-57-33.5-93.5T380-670v-210 210q53 0 86.5 36.5T500-540q0 69-45 119.5T310-370h-80q-21.25 0-35.62 14.37Q180-341.25 180-320v240Z"/></svg></span>
+                  <span class="pf-choice-icon" aria-hidden="true">{{ pf_goal_icon('gut-health') }}</span>
                   <span class="pf-choice-copy">
                     <strong>Gut Health</strong>
                     <span>After heavy meals, feel light</span>
@@ -7904,7 +7904,7 @@
                 </button>
 
                 <button type="button" class="pf-goal-choice"{% if account_health_goals_ready %} hidden{% endif %} data-goal="brain-focus">
-                  <span class="pf-choice-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M385-120q-51 0-86.5-38T258-244q-59-5-98.5-49.5T120-402q0-22 5.5-42.5T142-484q-11-18-16.5-38t-5.5-43q0-60 41.5-103t98.5-50q2-51 38.5-86.5T386-840q29 0 51.5 10.5T480-799q20-20 42-30.5t51-10.5q50 0 86 35.5t39 86.5q58 5 100 48.5T840-565q0 23-6 43.5T817-483q11 20 17 42t6 43q0 64-39.5 106.5T702-244q-5 48-41 86t-86 38q-30 0-52-10t-43-30q-21 20-43 30t-52 10Zm125-600v480q0 25 19.5 42.5T576-180q26 0 45-23t21-47q-23-8-43-21.5T565-305q-8-11-6-22.5t13-19.5q11-8 22.5-6t19.5 13q13 18 32 27.5t42 9.5q38 0 65-26t27-69q0-9-2-18.5t-4-19.5q-18 13-39.5 19.5T690-410q-13 0-21.5-8.5T660-440q0-13 8.5-21.5T690-470q38 0 64-28t26-67q0-38-28-65t-64-29q-10 24-28.5 42.5T617-589q-12 5-23-.5T579-607q-4-12 1-23.5t17-15.5q18-6 29.5-24t11.5-41q0-29-19-49t-45-20q-26 0-45 17.5T510-720Zm-60 480v-480q0-25-18.5-42.5T386-780q-26 0-45.5 20T321-711q0 23 11 40.5t29 23.5q12 4 17.5 15.5T380-609q-5 12-16.5 18t-23.5 1q-24-8-42-26.5T270-659q-35 3-62.5 29.5T180-565q0 39 26 67t64 28q13 0 21.5 8.5T300-440q0 13-8.5 21.5T270-410q-23 0-44.5-7T186-436q-3 8-4.5 17t-1.5 18q0 43 26.5 70.5T271-303q22 0 41.5-10t32.5-27q8-10 20-12.5t22 5.5q10 8 12.5 20t-5.5 22q-14 20-33.5 33.5T318-250q2 24 21 47t46 23q27 0 46-17.5t19-42.5Zm30-240Z"/></svg></span>
+                  <span class="pf-choice-icon" aria-hidden="true">{{ pf_goal_icon('brain-focus') }}</span>
                   <span class="pf-choice-copy">
                     <strong>Brain Focus</strong>
                     <span>Before work, feel sharp</span>
@@ -7913,7 +7913,7 @@
                 </button>
 
                 <button type="button" class="pf-goal-choice"{% if account_health_goals_ready %} hidden{% endif %} data-goal="heart-support">
-                  <span class="pf-choice-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M290-840q57 0 105.5 27t84.5 78q42-54 89-79.5T670-840q89 0 149.5 60.5T880-629q0 15-1.5 29.5T873-570h-62q5-15 7-29.5t2-29.5q0-66-42-108.5T670-780q-51 0-95 31.5T504-660h-49q-26-56-70-88t-95-32q-66 0-108 42.5T140-629q0 15 2 29.5t7 29.5H87q-4-15-5.5-29.5T80-629q0-90 60.5-150.5T290-840Zm-98 450h78q38 42 89.5 91.5T480-186q69-63 120-112.5t89-91.5h79q-42 49-102 108.5T521-144l-41 37-41-37q-85-78-145-137.5T192-390Zm250 60q9 0 16-5.5t10-14.5l61-181 46 68q5 6 11 9.5t14 3.5h310v-60H617l-72-106q-5-7-12-10t-15-3q-9 0-16.5 5.5T491-609l-60 181-47-69q-5-6-10.5-9.5T360-510H50v60h292l72 107q5 7 12.5 10t15.5 3Zm38-153Z"/></svg></span>
+                  <span class="pf-choice-icon" aria-hidden="true">{{ pf_goal_icon('heart-support') }}</span>
                   <span class="pf-choice-copy">
                     <strong>Heart Support</strong>
                     <span>Every day, love your heart</span>
@@ -7922,7 +7922,7 @@
                 </button>
 
                 <button type="button" class="pf-goal-choice"{% if account_health_goals_ready %} hidden{% endif %} data-goal="energy-stamina">
-                  <span class="pf-choice-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m393-165 279-335H492l36-286-253 366h154l-36 255Zm-73 85 40-280H160l360-520h80l-40 320h240L400-80h-80Zm154-396Z"/></svg></span>
+                  <span class="pf-choice-icon" aria-hidden="true">{{ pf_goal_icon('energy-stamina') }}</span>
                   <span class="pf-choice-copy">
                     <strong>Energy &amp; Stamina</strong>
                     <span>3 p.m. slump? Recharge</span>
@@ -7931,7 +7931,7 @@
                 </button>
 
                 <button type="button" class="pf-goal-choice"{% if account_health_goals_ready %} hidden{% endif %} data-goal="muscle-health">
-                  <span class="pf-choice-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m550-84-42-42 142-142-382-382-142 142-42-42 56-58-56-56 85-85-42-42 42-42 43 41 84-84 56 56 58-56 42 42-142 142 382 382 142-142 42 42-56 58 56 56-86 86 42 42-42 42-42-42-84 84-56-56-58 56Z"/></svg></span>
+                  <span class="pf-choice-icon" aria-hidden="true">{{ pf_goal_icon('muscle-health') }}</span>
                   <span class="pf-choice-copy">
                     <strong>Muscle Health</strong>
                     <span>After workouts, bounce back</span>
@@ -7950,42 +7950,42 @@
 
               <div class="pf-time-choice-grid" id="pf-time-choice-grid">
                 <button type="button" class="pf-time-choice" data-time="breakfast">
-                  <span class="pf-time-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m727-563-42-44 86-84 42 42-86 86ZM80-170v-60h800v60H80Zm370-510v-120h60v120h-60ZM233-564l-85-87 42-42 87 87-44 42Zm35 184h424q-19-71-77-115.5T480-540q-77 0-135 44.5T268-380Zm-68 60q0-117 81.5-198.5T480-600q117 0 198.5 81.5T760-320H200Zm280-60Z"/></svg></span>
+                  <span class="pf-time-icon" aria-hidden="true">{{ pf_time_icon('breakfast') }}</span>
                   <strong>Breakfast</strong>
                   <span>Start your<br>day right</span>
 
                   <span class="pf-time-check" aria-hidden="true">✓</span></button>
 
                 <button type="button" class="pf-time-choice" data-time="morning-snack">
-                  <span class="pf-time-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M442-242q-116 0-199-80t-83-195v-263q0-25 17.5-42.5T220-840h529q54 0 92.5 37t38.5 91q0 60-37 106t-94 46h-25v43q0 115-83 195t-199 80ZM220-620h444v-160H220v160Zm222 318q91 0 156.5-62T664-517v-43H220v43q0 91 65.5 153T442-302Zm282-318h25q33 0 52-28.5t19-63.5q0-29-21-48.5T749-780h-25v160ZM160-120v-60h640v60H160Zm282-440Z"/></svg></span>
+                  <span class="pf-time-icon" aria-hidden="true">{{ pf_time_icon('morning-snack') }}</span>
                   <strong>Morning Snack</strong>
                   <span>A healthy<br>boost</span>
 
                   <span class="pf-time-check" aria-hidden="true">✓</span></button>
 
                 <button type="button" class="pf-time-choice" data-time="lunch">
-                  <span class="pf-time-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M579-381q41-41 41-99t-41-99q-41-41-99-41t-99 41q-41 41-41 99t41 99q41 41 99 41t99-41Zm-240.5 42.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-450H40v-60h160v60Zm720 0H760v-60h160v60ZM450-760v-160h60v160h-60Zm0 720v-160h60v160h-60ZM262-658l-100-97 43-44 96 100-39 41Zm494 496-98-100 41-41 99 98-42 43Zm-99-537 98-99 44 42-99 98-43-41ZM162-205l99-98 42 42-98 99-43-43Zm318-275Z"/></svg></span>
+                  <span class="pf-time-icon" aria-hidden="true">{{ pf_time_icon('lunch') }}</span>
                   <strong>Lunch</strong>
                   <span>Stay energized</span>
 
                   <span class="pf-time-check" aria-hidden="true">✓</span></button>
 
                 <button type="button" class="pf-time-choice" data-time="afternoon-snack">
-                  <span class="pf-time-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="m727-563-42-44 86-84 42 42-86 86ZM80-170v-60h800v60H80Zm370-510v-120h60v120h-60ZM233-564l-85-87 42-42 87 87-44 42Zm35 184h424q-19-71-77-115.5T480-540q-77 0-135 44.5T268-380Zm-68 60q0-117 81.5-198.5T480-600q117 0 198.5 81.5T760-320H200Zm280-60Z"/></svg></span>
+                  <span class="pf-time-icon" aria-hidden="true">{{ pf_time_icon('afternoon-snack') }}</span>
                   <strong>Afternoon Snack</strong>
                   <span>Keep going</span>
 
                   <span class="pf-time-check" aria-hidden="true">✓</span></button>
 
                 <button type="button" class="pf-time-choice" data-time="dinner">
-                  <span class="pf-time-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M484-80q-84 0-157.5-32t-128-86.5Q144-253 112-326.5T80-484q0-146 93-257.5T410-880q-18 98 11 192.63 29 94.64 100 165.74 71 71.1 165.5 100.14Q781-392.45 880-410.47q-26 144.2-138 237.34Q630-80 484-80Zm0-60q100 0 182-57t132-145q-90-8-173-41.5T478.5-480Q415-543 382-625.5T341-797q-88 48-144.5 130.5T140-484q0 143.33 100.33 243.67Q340.67-140 484-140Zm-6-340Z"/></svg></span>
+                  <span class="pf-time-icon" aria-hidden="true">{{ pf_time_icon('dinner') }}</span>
                   <strong>Dinner</strong>
                   <span>A balanced<br>meal</span>
 
                   <span class="pf-time-check" aria-hidden="true">✓</span></button>
 
                 <button type="button" class="pf-time-choice" data-time="bedtime">
-                  <span class="pf-time-icon" aria-hidden="true"><svg class="pf-material-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M484-80q-84 0-157.5-32t-128-86.5Q144-253 112-326.5T80-484q0-146 93-257.5T410-880q-18 98 11 192.63 29 94.64 100 165.74 71 71.1 165.5 100.14Q781-392.45 880-410.47q-26 144.2-138 237.34Q630-80 484-80Zm0-60q100 0 182-57t132-145q-90-8-173-41.5T478.5-480Q415-543 382-625.5T341-797q-88 48-144.5 130.5T140-484q0 143.33 100.33 243.67Q340.67-140 484-140Zm-6-340Z"/></svg></span>
+                  <span class="pf-time-icon" aria-hidden="true">{{ pf_time_icon('bedtime') }}</span>
                   <strong>Bedtime</strong>
                   <span>A lighter<br>option</span>
 
