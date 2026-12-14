@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ demo.business }} menu nutrition · PureFyul</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <style>
+    @font-face { font-family: "PF Sans"; src: url("{{ url_for('static', filename='fonts/home/Inter-Regular.woff') }}") format("woff"); font-weight: 400 500; font-display: swap; }
+    @font-face { font-family: "PF Sans"; src: url("{{ url_for('static', filename='fonts/home/Inter-SemiBold.woff') }}") format("woff"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "PF Sans"; src: url("{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}") format("woff"); font-weight: 700 900; font-display: swap; }
+    @font-face { font-family: "PF Serif"; src: url("{{ url_for('static', filename='fonts/home/InstrumentSerif-Italic.woff') }}") format("woff"); font-style: italic; font-display: swap; }
+
+    :root {
+      --cream: #F6F1E7; --ink: #0B1310; --hot: #FF6B3D; --peach: #FDECE6;
+      --brown: #8A2A0F; --line: #E6DECF; --muted: #5C5A52; --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font-family: "PF Sans", Arial, sans-serif; line-height: 1.45; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    .top { background: var(--ink); color: var(--white); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+    .logo { font-weight: 800; font-size: 22px; color: var(--white); text-decoration: none; letter-spacing: -0.3px; }
+    .logo span { color: var(--hot); }
+    .prepared { font-size: 13px; color: #CFC8BA; text-align: right; }
+    .prepared strong { color: var(--white); }
+
+    .hero { padding: 36px 0 12px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--brown); margin: 0 0 10px; }
+    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -1px; margin: 0 0 12px; }
+    h1 em { font-family: "PF Serif", Georgia, serif; font-weight: 400; }
+    .lead { font-size: 17px; color: var(--muted); max-width: 640px; margin: 0; }
+
+    .video { margin: 26px 0 8px; max-width: 760px; }
+    .video-box { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--white); border: 1px dashed #D9CBB3; }
+    .video-box iframe, .video-box video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--muted); }
+    .play { width: 58px; height: 58px; border-radius: 50%; background: var(--peach); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .play::after { content: ""; border-left: 16px solid var(--brown); border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+    .video-empty strong { color: var(--ink); font-size: 16px; }
+    .video-cap { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
+
+    h2 { font-size: 22px; letter-spacing: -0.3px; margin: 34px 0 6px; }
+    .section-note { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; }
+    .kind { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--brown); }
+    .card h3 { font-size: 18px; margin: 4px 0 2px; letter-spacing: -0.2px; }
+    .item-note { font-size: 12.5px; color: var(--muted); min-height: 18px; }
+    .kcal { display: flex; align-items: baseline; gap: 6px; margin: 12px 0 8px; }
+    .kcal b { font-size: 32px; letter-spacing: -0.8px; }
+    .kcal span { font-size: 13px; color: var(--muted); }
+    .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .macro { background: var(--cream); border-radius: 10px; padding: 7px 4px; text-align: center; }
+    .macro b { display: block; font-size: 15px; }
+    .macro span { font-size: 11px; color: var(--muted); }
+    .extra { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; margin-bottom: 12px; }
+    .tag { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--peach); color: var(--brown); }
+
+    .edit-toggle { margin-top: auto; align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 600; font-size: 14px; color: var(--brown); cursor: pointer; }
+    .edit-toggle::after { content: " \203A"; }
+    .edit-toggle[aria-expanded="true"]::after { content: " \2039"; }
+    .editor { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+    .editor[hidden] { display: none; }
+    .ing { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 5px 0; font-size: 14px; }
+    .ing.missing { color: #9B968A; }
+    .ing small { display: block; font-size: 11.5px; color: #9B968A; }
+    .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .qty button { width: 28px; height: 28px; border: 0; background: var(--cream); font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); }
+    .qty span { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; }
+    .remove { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; }
+    .add-row { display: flex; gap: 8px; margin-top: 10px; }
+    .add-row select { flex: 1; min-width: 0; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); font: inherit; font-size: 14px; padding: 0 8px; color: var(--ink); }
+    .add-row button, .reset { height: 36px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--white); font: inherit; font-weight: 600; font-size: 14px; padding: 0 14px; cursor: pointer; }
+    .reset { margin-top: 8px; background: transparent; color: var(--ink); border-color: var(--line); }
+
+    .why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .why div { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .why b { display: block; margin-bottom: 4px; }
+    .why p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .cta { margin: 34px 0 20px; background: var(--ink); color: var(--white); border-radius: 22px; padding: 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 4px; color: var(--white); }
+    .cta p { margin: 0; color: #CFC8BA; font-size: 15px; }
+    .cta a { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--hot); color: var(--white); font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+    .more { display: block; margin: 16px auto 0; height: 42px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font: inherit; font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; }
+    .card.is-extra[hidden] { display: none; }
+    .fine { font-size: 12.5px; color: var(--muted); padding: 0 0 36px; }
+
+    @media (min-width: 901px) {
+      .hero-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: center; padding-top: 10px; }
+      .hero-row .video { margin: 26px 0 0; max-width: none; }
+    }
+    @media (max-width: 900px) { .grid, .why { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) {
+      .grid, .why { grid-template-columns: 1fr; }
+      .prepared { font-size: 12px; }
+      .hero { padding-top: 26px; }
+      .cta { padding: 22px; }
+      .cta a { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="/">PureFyul<span>.</span></a>
+      <div class="prepared">Prepared for <strong>{{ demo.business }}</strong><br>{{ demo.place }}</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero-row">
+    <section class="hero">
+      <p class="eyebrow">A private preview for {{ demo.business }}</p>
+      <h1>Your menu, with the <em>nutrition</em> worked out.</h1>
+      <p class="lead">Calories, protein and goal labels for your items, ready for your menu or a QR code. Tap "Edit ingredients" on any item to try it.</p>
+    </section>
+
+    <section class="video" aria-label="Video walkthrough">
+      <div class="video-box">
+        {% if video_kind == 'iframe' %}
+          <iframe src="{{ video_src }}" title="PureFyul walkthrough for {{ demo.business }}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        {% elif video_kind == 'file' %}
+          <video src="{{ video_src }}" controls playsinline preload="metadata"></video>
+        {% else %}
+          <div class="video-empty">
+            <div class="play" aria-hidden="true"></div>
+            <strong>60-second walkthrough</strong>
+            <span>How {{ demo.business }} could use this on the counter, the menu and online.</span>
+          </div>
+        {% endif %}
+      </div>
+      <p class="video-cap">One minute, by the PureFyul founder.</p>
+    </section>
+    </div>
+
+    <h2>Your items</h2>
+    <p class="section-note">Built from {{ demo.menu_source }}. Portions are our estimates, so adjust them to your recipe.</p>
+    <div class="grid" id="demo-grid"></div>
+    <button type="button" class="more" id="demo-more" hidden>Show 3 more items</button>
+
+
+    <section class="cta">
+      <div>
+        <h2>Want this for your whole menu?</h2>
+        <p>Reply YES to my email and I'll set it up with your real recipes. Free for 30 days, no card needed.</p>
+      </div>
+      <a href="/contact">Or send a message</a>
+    </section>
+
+    <p class="fine">Nutrition values are estimates from USDA-based ingredient data and estimated portions; they are not lab-tested. {{ demo.business }} is not affiliated with PureFyul; this page was prepared as a private example.</p>
+  </main>
+
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      var FACTS = {{ facts | tojson }};
+      var ITEMS = {{ items | tojson }};
+      var ADD_ONS = {{ add_ons | tojson }};
+      var KEYS = ["calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium"];
+      var grid = document.getElementById("demo-grid");
+
+      function clone(list) { return list.map(function (i) { return { key: i.key, name: i.name, grams: i.grams }; }); }
+      function totals(ingredients) {
+        var t = {}; KEYS.forEach(function (k) { t[k] = 0; });
+        ingredients.forEach(function (ing) {
+          var f = FACTS[ing.key]; if (!f) return;
+          KEYS.forEach(function (k) { t[k] += f.per100[k] * ing.grams / 100; });
+        });
+        return t;
+      }
+      function tags(t) {
+        var out = [];
+        if (t.protein >= 20) out.push("High protein");
+        if (t.fiber >= 6) out.push("Good fiber");
+        if (t.calories > 0 && t.calories < 400) out.push("Under 400 kcal");
+        if (t.calories > 0 && t.sugar <= 12) out.push("Lower sugar");
+        return out;
+      }
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+      ITEMS.forEach(function (item, index) {
+        var state = clone(item.ingredients);
+        var card = el("article", "card");
+        card.appendChild(el("div", "kind", item.kind));
+        card.appendChild(el("h3", null, item.name));
+        card.appendChild(el("div", "item-note", item.note));
+        var kcal = el("div", "kcal"); card.appendChild(kcal);
+        var macros = el("div", "macros"); card.appendChild(macros);
+        var extra = el("div", "extra"); card.appendChild(extra);
+        var tagBox = el("div", "tags"); card.appendChild(tagBox);
+
+        var toggle = el("button", "edit-toggle", "Edit ingredients");
+        toggle.type = "button"; toggle.setAttribute("aria-expanded", "false");
+        var editor = el("div", "editor"); editor.hidden = true; editor.id = "demo-editor-" + index;
+        toggle.setAttribute("aria-controls", editor.id);
+        toggle.addEventListener("click", function () {
+          var open = editor.hidden; editor.hidden = !open;
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          toggle.textContent = open ? "Close" : "Edit ingredients";
+        });
+        card.appendChild(toggle); card.appendChild(editor);
+
+        function render() {
+          var t = totals(state);
+          kcal.innerHTML = ""; kcal.appendChild(el("b", null, Math.round(t.calories))); kcal.appendChild(el("span", null, "kcal"));
+          macros.innerHTML = "";
+          [["protein", "Protein"], ["carbs", "Carbs"], ["fat", "Fat"], ["fiber", "Fiber"]].forEach(function (m) {
+            var box = el("div", "macro"); box.appendChild(el("b", null, (Math.round(t[m[0]] * 10) / 10) + " g")); box.appendChild(el("span", null, m[1])); macros.appendChild(box);
+          });
+          var weight = state.reduce(function (s, i) { return s + i.grams; }, 0);
+          var missing = state.filter(function (i) { return !FACTS[i.key]; }).length;
+          extra.textContent = "Sugar " + Math.round(t.sugar) + " g · Sodium " + Math.round(t.sodium) + " mg · " + weight + " g total"
+            + (missing ? " · " + missing + " ingredient" + (missing > 1 ? "s" : "") + " not counted yet" : "");
+          tagBox.innerHTML = ""; tags(t).forEach(function (name) { tagBox.appendChild(el("span", "tag", name)); });
+
+          editor.innerHTML = "";
+          state.forEach(function (ing, i) {
+            var row = el("div", "ing" + (FACTS[ing.key] ? "" : " missing"));
+            var label = el("div", null, ing.name);
+            if (!FACTS[ing.key]) label.appendChild(el("small", null, "Not in our nutrition data yet"));
+            row.appendChild(label);
+            var qty = el("div", "qty");
+            var minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "Less " + ing.name);
+            var plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "More " + ing.name);
+            minus.addEventListener("click", function () { ing.grams = Math.max(5, ing.grams - 10); render(); });
+            plus.addEventListener("click", function () { ing.grams = Math.min(500, ing.grams + 10); render(); });
+            qty.appendChild(minus); qty.appendChild(el("span", null, ing.grams + " g")); qty.appendChild(plus);
+            row.appendChild(qty);
+            var remove = el("button", "remove", "×"); remove.type = "button"; remove.setAttribute("aria-label", "Remove " + ing.name);
+            remove.addEventListener("click", function () { state.splice(i, 1); render(); });
+            row.appendChild(remove);
+            editor.appendChild(row);
+          });
+
+          var addRow = el("div", "add-row");
+          var select = el("select"); select.setAttribute("aria-label", "Ingredient to add");
+          var first = el("option", null, "Add an ingredient…"); first.value = ""; select.appendChild(first);
+          ADD_ONS.forEach(function (key) {
+            if (state.some(function (i) { return i.key === key; })) return;
+            var o = el("option", null, FACTS[key].name); o.value = key; select.appendChild(o);
+          });
+          var add = el("button", null, "Add"); add.type = "button";
+          add.addEventListener("click", function () {
+            if (!select.value) return;
+            state.push({ key: select.value, name: FACTS[select.value].name, grams: 20 }); render();
+          });
+          addRow.appendChild(select); addRow.appendChild(add); editor.appendChild(addRow);
+
+          var reset = el("button", "reset", "Reset to menu version"); reset.type = "button";
+          reset.addEventListener("click", function () { state = clone(item.ingredients); render(); });
+          editor.appendChild(reset);
+        }
+        render();
+        if (index >= 3) { card.classList.add("is-extra"); card.hidden = true; }
+        grid.appendChild(card);
+      });
+
+      var more = document.getElementById("demo-more");
+      if (ITEMS.length > 3) {
+        more.hidden = false;
+        more.addEventListener("click", function () {
+          grid.querySelectorAll(".card.is-extra").forEach(function (c) { c.hidden = false; });
+          more.hidden = true;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
