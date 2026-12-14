@@ -275,34 +275,46 @@ body:has(#pf-goal-time-entry) .pf-btn--ghost {
 
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-more {
   grid-column: 1 / -1;
-  min-height: 44px;
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
+  justify-self: start;
+  min-height: 28px;
+  margin: 0;
+  padding: 2px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border: 1px dashed var(--pf-hot);
-  border-radius: 14px;
-  background: var(--pf-peach);
-  color: var(--pf-ink);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pf-brown);
   font-family: var(--pf-sans);
-  text-align: center;
+  text-align: left;
   cursor: pointer;
   box-shadow: none;
 }
 
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-more-title {
   display: block;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--pf-brown);
 }
 
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more-title::after {
+  content: " \203A";
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more:hover .pf-format-more-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The names stay for screen readers; the link itself is one quiet line */
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-more-list {
-  display: block;
-  font-size: 11.5px;
-  color: var(--pf-muted);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-more:focus-visible {
