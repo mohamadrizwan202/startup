@@ -142,8 +142,8 @@ DEMOS = {
         "business": "Honest Eatery",
         "place": "Salt Lake City",
         "menu_source": "the Honest Eatery menu as listed publicly online",
-        "video_url": "",
-        "video_poster": "",
+        "video_url": "/static/video/honest-eatery-walkthrough.mp4",
+        "video_poster": "/static/video/honest-eatery-walkthrough-poster.jpg",
         # Toppings that fit a bowl and toast shop.
         "add_ons": (
             "chia seed",
