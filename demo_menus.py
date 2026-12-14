@@ -302,12 +302,11 @@ DEMOS = {
             {
                 "name": "Zeus Greek Yogurt Bowl",
                 "kind": "Greek yogurt bowl",
-                "note": "",
+                "note": "Cacao nibs not counted yet.",
                 "ingredients": [
                     ("greek yogurt", 200),
                     ("peanut butter", 16),
                     ("strawberries", 60),
-                    ("cacao nibs", 8),
                     ("almonds", 10),
                 ],
             },
