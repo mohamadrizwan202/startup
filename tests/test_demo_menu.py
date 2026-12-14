@@ -113,3 +113,9 @@ def test_protein_foundry_and_vessel_kitchen_pages_render(client):
         html = response.get_data(as_text=True)
         assert f"Prepared for <strong>{business}</strong>" in html
         assert response.headers.get("X-Robots-Tag") == "noindex, nofollow"
+
+
+def test_protein_foundry_and_vessel_kitchen_show_their_story_videos(client):
+    for slug in ("protein-foundry", "vessel-kitchen"):
+        html = client.get(f"/demo/{slug}").get_data(as_text=True)
+        assert f'<video src="/static/video/{slug}-story.mp4" poster="/static/video/{slug}-story-poster.jpg"' in html
