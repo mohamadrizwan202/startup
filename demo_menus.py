@@ -53,8 +53,9 @@ DEMOS = {
         "business": "Clean Eatz",
         "place": "Salt Lake City",
         "menu_source": "the Clean Eatz menu as listed publicly online",
-        # Paste a YouTube, Vimeo or .mp4 link here when the video is ready.
-        "video_url": "",
+        # A YouTube, Vimeo or .mp4 link; the poster is shown before it plays.
+        "video_url": "/static/video/clean-eatz-walkthrough.mp4",
+        "video_poster": "/static/video/clean-eatz-walkthrough-poster.jpg",
         "items": [
             {
                 "name": "Grilled Chicken Bowl",

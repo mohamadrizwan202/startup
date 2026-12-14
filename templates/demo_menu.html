@@ -127,7 +127,7 @@
         {% if video_kind == 'iframe' %}
           <iframe src="{{ video_src }}" title="PureFyul walkthrough for {{ demo.business }}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
         {% elif video_kind == 'file' %}
-          <video src="{{ video_src }}" controls playsinline preload="metadata"></video>
+          <video src="{{ video_src }}"{% if demo.video_poster %} poster="{{ demo.video_poster }}"{% endif %} controls playsinline preload="metadata"></video>
         {% else %}
           <div class="video-empty">
             <div class="play" aria-hidden="true"></div>
