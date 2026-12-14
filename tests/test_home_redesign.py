@@ -47,9 +47,9 @@ def _home():
 
 def test_home_renders_new_design_and_seo():
     resp, html = _home()
-    assert "Free Recipe Builder: Smoothies, Oats, Bowls &amp; Bites | PureFyul" in html
+    assert "<title>Healthy Recipe Builder with Nutrition Facts | PureFyul</title>" in html
     assert html.count("<h1") == 1
-    for phrase in ("Smoothies,", "overnight", "energy", "built around your goal."):
+    for phrase in ("Healthy", "no-cook", "built around your goal.", "Chia pudding", "Salad jars", "Wraps", "Smoothie bowls"):
         assert phrase in html
     assert 'href="/app"' in html
     assert 'id="types"' in html and 'id="how"' in html and 'id="faq"' in html
@@ -62,7 +62,7 @@ def test_home_faq_jsonld_matches_visible_faq():
     assert faq, "FAQPage JSON-LD missing"
     data = faq[0]
     names = [q["name"] for q in data["mainEntity"]]
-    assert len(names) == 6
+    assert len(names) == 9
     for name in names:
         assert f"<summary>{name}</summary>" in html
 
@@ -211,3 +211,20 @@ def test_blog_templates_use_shared_seo_head_only():
     assert '{% set og_type = "article" %}' in post
     assert '"@type": "Article"' in post and '"@type": "BreadcrumbList"' in post
     assert "post.body_html | safe" in post
+
+
+def test_home_has_web_application_structured_data():
+    _, html = _home()
+    blocks = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
+    apps = [json.loads(b) for b in blocks if '"WebApplication"' in b]
+    assert apps, "WebApplication JSON-LD missing"
+    offers = {o["name"]: o["price"] for o in apps[0]["offers"]}
+    assert offers == {"Free": "0", "Pro": "7.99"}
+
+
+def test_home_shows_new_features():
+    _, html = _home()
+    assert "Eight no-cook recipe types." in html
+    assert 'id="h-perso-title"' in html and "Your first 3 personalized recipes are free." in html
+    assert 'id="h-biz-title"' in html and 'href="/contact"' in html
+    assert html.count('class="h-type__new"') == 4
