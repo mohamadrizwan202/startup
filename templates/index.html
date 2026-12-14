@@ -7787,7 +7787,7 @@
 
 </style>
 
-      <link rel="stylesheet" href="{{ url_for('static', filename='css/app_redesign.css') }}?v=3">
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/app_redesign.css') }}?v=4">
       <section id="pf-goal-time-entry" class="pf-goal-time-entry" style="display:block" aria-labelledby="pf-goal-time-title">
         <div class="pf-flow-shell">
 
@@ -7831,15 +7831,16 @@
 
             <section class="pf-format-picker" aria-labelledby="pf-format-picker-title">
               <div class="pf-flow-section-kicker" id="pf-format-picker-title">WHAT DO YOU WANT TO MAKE?</div>
-              <div class="pf-format-picker-grid" role="group" aria-label="Recipe type">
+              <div class="pf-format-picker-grid" id="pf-format-picker-grid" role="group" aria-label="Recipe type">
                 <button type="button" class="pf-format-choice is-selected" data-format="smoothie" aria-pressed="true"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 7h12l-1.5 13a1 1 0 0 1-1 .9h-7a1 1 0 0 1-1-.9z M12 7l2-4h3 M6.6 12h10.8"/></svg></span><span class="pf-format-name">Smoothie</span></button>
-                <button type="button" class="pf-format-choice" data-format="smoothie-bowl" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 11h18a9 9 0 0 1-18 0z M7 11c1-3 3-4 5-2s4 1 5-1 M8 20h8"/></svg></span><span class="pf-format-name">Smoothie bowl</span><span class="pf-format-new">New</span></button>
                 <button type="button" class="pf-format-choice" data-format="overnight-oats" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 8h12v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z M7 4h10v4H7z M6 14h12"/></svg></span><span class="pf-format-name">Overnight oats</span></button>
-                <button type="button" class="pf-format-choice" data-format="chia-pudding" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 5h10l-1 15a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z M9 12h.01 M12 14h.01 M15 11h.01 M11 17h.01 M14 17h.01"/></svg></span><span class="pf-format-name">Chia pudding</span><span class="pf-format-new">New</span></button>
                 <button type="button" class="pf-format-choice" data-format="breakfast-bowl" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 11h18a9 9 0 0 1-18 0z M8 20h8 M9 8h.01 M14 7h.01"/></svg></span><span class="pf-format-name">Breakfast bowl</span></button>
                 <button type="button" class="pf-format-choice" data-format="energy-bites" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 14m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0 M16 14m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"/></svg></span><span class="pf-format-name">Energy bites</span></button>
-                <button type="button" class="pf-format-choice" data-format="salad-jar" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z M6 4h12v3H6z M7 12h10 M7 16h10"/></svg></span><span class="pf-format-name">Salad jar</span><span class="pf-format-new">New</span></button>
-                <button type="button" class="pf-format-choice" data-format="wrap" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 15c0-5 4-9 9-9h3a4 4 0 0 1 0 8H9 M4 15a3 3 0 0 0 6 0 M13 10h3"/></svg></span><span class="pf-format-name">Wrap</span><span class="pf-format-new">New</span></button>
+                <button type="button" class="pf-format-choice pf-format-extra" data-format="chia-pudding" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 5h10l-1 15a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z M9 12h.01 M12 14h.01 M15 11h.01 M11 17h.01 M14 17h.01"/></svg></span><span class="pf-format-name">Chia pudding</span><span class="pf-format-new">New</span></button>
+                <button type="button" class="pf-format-choice pf-format-extra" data-format="smoothie-bowl" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 11h18a9 9 0 0 1-18 0z M7 11c1-3 3-4 5-2s4 1 5-1 M8 20h8"/></svg></span><span class="pf-format-name">Smoothie bowl</span><span class="pf-format-new">New</span></button>
+                <button type="button" class="pf-format-choice pf-format-extra" data-format="salad-jar" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z M6 4h12v3H6z M7 12h10 M7 16h10"/></svg></span><span class="pf-format-name">Salad jar</span><span class="pf-format-new">New</span></button>
+                <button type="button" class="pf-format-choice pf-format-extra" data-format="wrap" aria-pressed="false"><span class="pf-format-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 15c0-5 4-9 9-9h3a4 4 0 0 1 0 8H9 M4 15a3 3 0 0 0 6 0 M13 10h3"/></svg></span><span class="pf-format-name">Wrap</span><span class="pf-format-new">New</span></button>
+                <button type="button" class="pf-format-more" id="pf-format-more" aria-expanded="false" aria-controls="pf-format-picker-grid"><span class="pf-format-more-title">+ 4 new no-cook meals</span><span class="pf-format-more-list">Chia pudding · Smoothie bowl · Salad jar · Wrap</span></button>
               </div>
               <p class="pf-format-hint" id="pf-format-hint"><strong>Smoothie:</strong> Blend in 1 minute.</p>
             </section>
@@ -8302,9 +8303,36 @@
 
             // Every recipe type uses the account's saved goals when it has
             // them; otherwise the six public goals are shown.
+            var formatGrid = document.getElementById('pf-format-picker-grid');
+            var formatMoreButton = document.getElementById('pf-format-more');
+
+            // The four newer types sit behind one "more" tile so the first
+            // choice stays short; picking one of them keeps them open.
+            function setFormatExtrasOpen(open) {
+              if (!formatGrid) return;
+              formatGrid.classList.toggle('is-expanded', open);
+              if (formatMoreButton) {
+                formatMoreButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+              }
+            }
+
+            if (formatMoreButton) {
+              formatMoreButton.addEventListener('click', function() {
+                setFormatExtrasOpen(true);
+                var firstExtra = formatGrid.querySelector('.pf-format-extra');
+                if (firstExtra) firstExtra.focus();
+              });
+            }
+
             function applyFormat(format) {
               currentFormat = FORMAT_COPY[format] ? format : 'smoothie';
               var copy = formatCopy(currentFormat);
+              var activeButton = formatGrid
+                ? formatGrid.querySelector('[data-format="' + currentFormat + '"]')
+                : null;
+              if (activeButton && activeButton.classList.contains('pf-format-extra')) {
+                setFormatExtrasOpen(true);
+              }
               var useAccountGoals = accountGoalButtons.length > 0;
 
               formatButtons.forEach(function(button) {

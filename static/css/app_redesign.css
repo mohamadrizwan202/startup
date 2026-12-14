@@ -267,6 +267,49 @@ body:has(#pf-goal-time-entry) .pf-btn--ghost {
   display: block;
 }
 
+/* The four newer types stay behind one "more" tile until opened */
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-picker-grid:not(.is-expanded) .pf-format-extra,
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-picker-grid.is-expanded .pf-format-more {
+  display: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px dashed var(--pf-hot);
+  border-radius: 14px;
+  background: var(--pf-peach);
+  color: var(--pf-ink);
+  font-family: var(--pf-sans);
+  text-align: center;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pf-brown);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more-list {
+  display: block;
+  font-size: 11.5px;
+  color: var(--pf-muted);
+}
+
+#pf-goal-time-entry#pf-goal-time-entry .pf-format-more:focus-visible {
+  outline: 2px solid var(--pf-hot);
+  outline-offset: 2px;
+}
+
 #pf-goal-time-entry#pf-goal-time-entry .pf-format-new {
   position: absolute;
   top: -7px;
