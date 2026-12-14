@@ -4303,7 +4303,7 @@ def business_demo(slug):
         if row:
             per_100g = row.get("nutrition_per_100g") or {}
             facts[lookup_name] = {
-                "name": demo_menus.display_name(lookup_name),
+                "name": demo_menus.display_name(lookup_name, demo),
                 "per100": {
                     key: float(per_100g.get(key) or 0)
                     for key in ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
@@ -4319,7 +4319,7 @@ def business_demo(slug):
             "ingredients": [
                 {
                     "key": lookup_name,
-                    "name": demo_menus.display_name(lookup_name),
+                    "name": demo_menus.display_name(lookup_name, demo),
                     "grams": grams,
                 }
                 for lookup_name, grams in item["ingredients"]

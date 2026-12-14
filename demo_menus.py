@@ -243,6 +243,198 @@ DEMOS = {
             },
         ],
     },
+    "protein-foundry": {
+        "business": "Protein Foundry",
+        "place": "Salt Lake City",
+        "menu_source": "the Protein Foundry menu on its website",
+        "video_url": "",
+        "video_poster": "",
+        "display_names": {
+            "bread": "Sprouted wheat bread",
+            "whey protein": "Whey protein",
+            "greek yogurt": "Greek yogurt",
+        },
+        # Their own mix-ins list, limited to what we can count.
+        "add_ons": (
+            "whey protein",
+            "peanut butter",
+            "almond butter",
+            "hemp seeds",
+            "chia seed",
+            "flax seeds",
+            "pumpkin seeds",
+            "almonds",
+            "oats",
+            "banana",
+            "blueberries",
+            "strawberries",
+            "avocado",
+            "spinach",
+            "kale",
+        ),
+        "items": [
+            {
+                "name": "PB Edge Shakeout",
+                "kind": "Protein shake",
+                "note": "Customer favorite. Chocolate whey counted as plain whey.",
+                "ingredients": [
+                    ("almond milk", 240),
+                    ("banana", 100),
+                    ("strawberries", 50),
+                    ("blueberries", 50),
+                    ("peanut butter", 16),
+                    ("whey protein", 30),
+                ],
+            },
+            {
+                "name": "Rio Açaí Bowl",
+                "kind": "Açaí bowl",
+                "note": "Customer favorite. Regular size, blend and toppings together.",
+                "ingredients": [
+                    ("acai berry", 100),
+                    ("strawberries", 70),
+                    ("blueberries", 50),
+                    ("banana", 100),
+                    ("almond milk", 60),
+                    ("granola", 40),
+                ],
+            },
+            {
+                "name": "Zeus Greek Yogurt Bowl",
+                "kind": "Greek yogurt bowl",
+                "note": "",
+                "ingredients": [
+                    ("greek yogurt", 200),
+                    ("peanut butter", 16),
+                    ("strawberries", 60),
+                    ("cacao nibs", 8),
+                    ("almonds", 10),
+                ],
+            },
+            {
+                "name": "Elevate Shakeout",
+                "kind": "Protein shake",
+                "note": "Customer favorite.",
+                "ingredients": [
+                    ("almond milk", 240),
+                    ("spinach", 30),
+                    ("oats", 30),
+                    ("banana", 100),
+                    ("peanut butter", 16),
+                    ("whey protein", 30),
+                ],
+            },
+            {
+                "name": "Snickerdoodle Shakeout",
+                "kind": "Protein shake",
+                "note": "Customer favorite.",
+                "ingredients": [
+                    ("almond milk", 240),
+                    ("oats", 30),
+                    ("almond butter", 16),
+                    ("banana", 100),
+                    ("avocado", 40),
+                    ("cinnamon", 1),
+                    ("whey protein", 30),
+                ],
+            },
+            {
+                "name": "Cali Toast",
+                "kind": "Gourmet toast",
+                "note": "Customer favorite.",
+                "ingredients": [
+                    ("bread", 70),
+                    ("cottage cheese", 60),
+                    ("avocado", 50),
+                    ("pumpkin seeds", 8),
+                    ("olive oil", 5),
+                ],
+            },
+        ],
+    },
+    "vessel-kitchen": {
+        "business": "Vessel Kitchen",
+        "place": "Salt Lake City",
+        "menu_source": "the Vessel Kitchen menu as listed publicly online",
+        "video_url": "",
+        "video_poster": "",
+        "display_names": {
+            "chicken breast": "Roasted chicken breast",
+            "sweet potato": "Sweet potato hash",
+            "brown rice": "Rice",
+            "spinach": "Greens",
+        },
+        "add_ons": (
+            "chicken breast",
+            "avocado",
+            "hummus",
+            "quinoa",
+            "sweet potato",
+            "broccoli",
+            "pumpkin seeds",
+            "walnuts",
+            "greek yogurt",
+            "egg",
+        ),
+        "items": [
+            {
+                "name": "Custom Protein Plate",
+                "kind": "Build your own",
+                "note": "One sample build: chicken, sweet potato hash and broccoli. Sauce not counted.",
+                "ingredients": [
+                    ("chicken breast", 140),
+                    ("sweet potato", 150),
+                    ("broccoli", 120),
+                    ("olive oil", 12),
+                ],
+            },
+            {
+                "name": "Chicken & Grains",
+                "kind": "Signature bowl",
+                "note": "Coconut rice counted as plain rice. Sauces not counted.",
+                "ingredients": [
+                    ("chicken breast", 150),
+                    ("quinoa", 90),
+                    ("brown rice", 90),
+                    ("mango", 50),
+                    ("olive oil", 5),
+                ],
+            },
+            {
+                "name": "Custom Protein Salad",
+                "kind": "Build your own",
+                "note": "One sample build. Dressing counted as olive oil.",
+                "ingredients": [
+                    ("spinach", 60),
+                    ("chicken breast", 120),
+                    ("avocado", 50),
+                    ("cucumber", 40),
+                    ("tomatoes", 40),
+                    ("olive oil", 10),
+                ],
+            },
+            {
+                "name": "Custom Sides Plate",
+                "kind": "Build your own",
+                "note": "One sample build: lemony quinoa, broccoli and hummus.",
+                "ingredients": [
+                    ("quinoa", 130),
+                    ("broccoli", 120),
+                    ("hummus", 60),
+                    ("olive oil", 5),
+                ],
+            },
+            {
+                "name": "Smashed Avocado",
+                "kind": "Side",
+                "note": "",
+                "ingredients": [
+                    ("avocado", 120),
+                    ("olive oil", 5),
+                ],
+            },
+        ],
+    },
 }
 
 
@@ -250,7 +442,12 @@ def get_demo(slug):
     return DEMOS.get(str(slug or "").strip().lower())
 
 
-def display_name(lookup_name):
+def display_name(lookup_name, demo=None):
+    """Customer-facing name. A demo can override names for its own menu."""
+    if demo:
+        own = (demo.get("display_names") or {}).get(lookup_name)
+        if own:
+            return own
     name = DISPLAY_NAMES.get(lookup_name)
     if name:
         return name
