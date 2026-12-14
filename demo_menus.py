@@ -14,7 +14,7 @@ from __future__ import annotations
 
 # Extra ingredients an owner can add to any item, if they exist in the data.
 ADD_ONS = (
-    "chia seeds",
+    "chia seed",
     "flax seeds",
     "hemp seeds",
     "pumpkin seeds",
@@ -45,6 +45,7 @@ DISPLAY_NAMES = {
     "bell peppers": "Bell pepper",
     "tomatoes": "Tomato",
     "oats": "Rolled oats",
+    "chia seed": "Chia seeds",
 }
 
 DEMOS = {
@@ -123,7 +124,7 @@ DEMOS = {
                 "ingredients": [
                     ("oats", 50),
                     ("almond milk", 150),
-                    ("chia seeds", 12),
+                    ("chia seed", 12),
                     ("honey", 10),
                     ("blueberries", 50),
                     ("strawberries", 50),
