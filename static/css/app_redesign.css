@@ -424,6 +424,11 @@ body:has(#pf-goal-time-entry) .pf-btn--ghost {
   fill: currentColor;
 }
 
+/* Goal cards are text only: name and short line, no icon */
+#pf-goal-time-entry#pf-goal-time-entry .pf-goal-choice .pf-choice-icon {
+  display: none;
+}
+
 #pf-goal-time-entry#pf-goal-time-entry .pf-choice-copy {
   display: flex;
   flex-direction: column;
