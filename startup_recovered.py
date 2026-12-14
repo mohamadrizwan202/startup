@@ -3298,8 +3298,8 @@ def about():
     """About page route"""
     return render_template(
         'about.html',
-        page_title="About PureFyul: Free Recipe Builder with Nutrition Facts",
-        meta_description="PureFyul builds smoothies, overnight oats, breakfast bowls and energy bites around your goal, with every ingredient in grams and nutrition facts added up.",
+        page_title="About PureFyul: Free Healthy Recipe Builder with Nutrition Facts",
+        meta_description="PureFyul builds no-cook recipes around your goal: smoothies, overnight oats, chia pudding, salad jars, wraps and more, in grams with nutrition facts.",
     )
 
 @app.route('/pricing')
@@ -3340,7 +3340,7 @@ def pricing():
     return render_template(
         'pricing.html',
         page_title="PureFyul Pricing: Free Recipe Builder, Pro for $7.99/month",
-        meta_description="Build smoothies, overnight oats, breakfast bowls and energy bites free with nutrition facts. Pro is $7.99/month for saved recipes, share links, a meal planner and Excel export.",
+        meta_description="Build 8 types of no-cook recipes free, with nutrition facts. Pro is $7.99/month for unlimited personalization, saved recipes, a meal planner and Excel export.",
         pricing_user_plan=pricing_user_plan,
         has_stripe_billing=has_stripe_billing,
         pricing_plan_available=pricing_plan_available,

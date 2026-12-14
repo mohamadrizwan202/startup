@@ -20,8 +20,9 @@
     })(window, document, "clarity", "script", "xunbra1zht");
 </script>
 {%- set faqs = [
-  {"q": "Is the free plan really free?", "a": "Yes. The free plan has no time limit and needs no credit card. You can build smoothies, overnight oats, breakfast bowls and energy bites for any of the six goals, see the nutrition facts, and personalize smoothies."},
-  {"q": "What does Pro include?", "a": "Pro is $7.99 a month. It adds saving recipes to your account, share links for saved recipes, the weekly meal planner, and exporting recipes to Excel (.xlsx)."},
+  {"q": "Is the free plan really free?", "a": "Yes. The free plan has no time limit and needs no credit card. You can build all eight no-cook recipe types for any of the six goals, see the nutrition facts, and personalize 3 recipes with a free account."},
+  {"q": "What does Pro include?", "a": "Pro is $7.99 a month. It adds unlimited personalized recipes, saving recipes to your account, share links for saved recipes, the weekly meal planner, and exporting recipes to Excel (.xlsx)."},
+  {"q": "What is a personalized recipe?", "a": "A recipe you change to fit you: different amounts, an ingredient removed or a new one added, with the nutrition updated as you go. It works on all eight recipe types. Free accounts get 3 personalized recipes, and Pro has no limit."},
   {"q": "Can I cancel Pro anytime?", "a": "Yes. You can cancel your Pro subscription at any time, and you won't be charged for the next billing period."},
   {"q": "What happens to Pro after I cancel?", "a": "Pro stays active until the end of the billing period you've already paid for. Canceling does not refund unused days."},
   {"q": "How accurate is the nutrition data?", "a": "Nutrition is worked out from ingredient data and the amounts in each recipe. Actual values can vary by brand and preparation. It is for information only, not medical advice."},
@@ -51,7 +52,7 @@
             <span class="h-word" style="animation-delay:.19s">build.</span>
             <span class="h-word serif" style="animation-delay:.32s">Pro when you want more.</span>
           </h1>
-          <p class="h-hero__sub h-load" style="animation-delay:.5s">Build smoothies, overnight oats, breakfast bowls and energy bites for free. Pro is $7.99 a month and adds saved recipes, share links, the weekly meal planner and Excel export.</p>
+          <p class="h-hero__sub h-load" style="animation-delay:.5s">Build all eight no-cook recipe types for free, from smoothies to salad jars and wraps. Pro is $7.99 a month and adds unlimited personalization, saved recipes, share links, the weekly meal planner and Excel export.</p>
         </div>
       </div>
     </section>
@@ -66,10 +67,10 @@
               <p class="p-card__desc">Everything you need to build a recipe around your goal.</p>
             </div>
             <ul class="p-list">
-              <li>All four recipe types: smoothies, overnight oats, breakfast bowls and energy bites</li>
+              <li>All eight recipe types: smoothies, overnight oats, breakfast bowls, energy bites, chia pudding, smoothie bowls, salad jars and wraps</li>
               <li>Six goals and every time of day</li>
               <li>Nutrition facts on every recipe</li>
-              <li>Personalize smoothie ingredients and amounts</li>
+              <li>3 personalized recipes <span class="p-muted">(free account)</span></li>
               <li>Shareable result cards <span class="p-muted">(free account)</span></li>
             </ul>
             {% if current_user.is_authenticated %}
@@ -89,6 +90,7 @@
               </div>
               <ul class="p-list">
                 <li>Everything in Free</li>
+                <li>Unlimited personalized recipes</li>
                 <li>Save recipes to your account</li>
                 <li>Share saved recipes with a link</li>
                 <li>Weekly meal planner</li>
@@ -144,10 +146,10 @@
         <div class="p-table rev" role="table" aria-label="Free and Pro features">
           <div class="p-row p-row--head" role="row"><span role="columnheader">Feature</span><span role="columnheader">Free</span><span role="columnheader">Pro</span></div>
           {% set rows = [
-            ("Smoothies, overnight oats, breakfast bowls and energy bites", "yes", "yes"),
+            ("All 8 no-cook recipe types", "yes", "yes"),
             ("Six goals and every time of day", "yes", "yes"),
             ("Nutrition facts on every recipe", "yes", "yes"),
-            ("Personalize smoothies", "yes", "yes"),
+            ("Personalized recipes", "3", "Unlimited"),
             ("Shareable result cards", "Free account", "yes"),
             ("Save recipes", "no", "yes"),
             ("Share links for saved recipes", "no", "yes"),

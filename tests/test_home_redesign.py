@@ -113,7 +113,9 @@ def test_about_page_uses_new_design():
     resp = client.get("/about")
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
-    assert "About PureFyul: Free Recipe Builder with Nutrition Facts" in html
+    assert "About PureFyul: Free Healthy Recipe Builder with Nutrition Facts" in html
+    assert "<b>8</b><span>no-cook recipe types</span>" in html
+    assert "Personalize any recipe" in html and "Personalize smoothies" not in html
     assert html.count("<h1") == 1
     assert 'class="h-hdr"' in html and 'class="h-foot"' in html
     assert "Built from" in html and "Mohammed" in html
@@ -171,9 +173,11 @@ def test_pricing_page_new_design_and_seo():
     assert 'class="h-hdr"' in html and 'class="h-foot"' in html
     assert "Log in to upgrade" in html
     assert "overnight oats" in html and "energy bites" in html
+    assert "chia pudding" in html and "salad jars" in html
+    assert "Unlimited personalized recipes" in html
     blocks = re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)
     faq = [json.loads(b) for b in blocks if '"FAQPage"' in b]
-    assert faq and len(faq[0]["mainEntity"]) == 6
+    assert faq and len(faq[0]["mainEntity"]) == 7
 
 
 def test_contact_page_keeps_form_contract():
