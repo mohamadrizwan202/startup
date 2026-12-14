@@ -78,10 +78,19 @@ def test_honest_eatery_demo_has_its_own_add_ons():
     assert demo_menus.add_ons_for(demo_menus.get_demo("clean-eatz")) == demo_menus.ADD_ONS
 
 
-def test_demo_without_video_hides_the_video_box(client):
+def test_demo_without_video_hides_the_video_box(client, monkeypatch):
+    import demo_menus
+
+    demo = dict(demo_menus.DEMOS["honest-eatery"], video_url="", video_poster="")
+    monkeypatch.setitem(demo_menus.DEMOS, "honest-eatery", demo)
     response = client.get("/demo/honest-eatery")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert "Prepared for <strong>Honest Eatery</strong>" in html
     assert 'class="video-box"' not in html
     assert "60-second walkthrough" not in html
+
+
+def test_honest_eatery_page_shows_its_video(client):
+    html = client.get("/demo/honest-eatery").get_data(as_text=True)
+    assert '<video src="/static/video/honest-eatery-walkthrough.mp4" poster="/static/video/honest-eatery-walkthrough-poster.jpg"' in html
