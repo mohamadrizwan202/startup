@@ -438,6 +438,8 @@ DEMOS = {
         "business": "Aubergine Kitchen",
         "place": "Salt Lake City",
         "menu_source": "the Aubergine Kitchen menu on its website",
+        "video_url": "/static/video/aubergine-kitchen-story.mp4",
+        "video_poster": "/static/video/aubergine-kitchen-story-poster.jpg",
         "display_names": {
             "chicken breast": "Roasted chicken",
             "brown rice": "Rice",
