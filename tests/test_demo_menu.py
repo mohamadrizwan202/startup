@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -119,3 +120,29 @@ def test_protein_foundry_and_vessel_kitchen_show_their_story_videos(client):
     for slug in ("protein-foundry", "vessel-kitchen"):
         html = client.get(f"/demo/{slug}").get_data(as_text=True)
         assert f'<video src="/static/video/{slug}-story.mp4" poster="/static/video/{slug}-story-poster.jpg"' in html
+
+
+@pytest.mark.parametrize("slug,business", [
+    ("aubergine-kitchen", "Aubergine Kitchen"),
+    ("rio-acai", "Rio Açaí"),
+])
+def test_new_demo_pages_render(client, slug, business):
+    response = client.get(f"/demo/{slug}")
+    assert response.status_code == 200
+    assert response.headers["X-Robots-Tag"] == "noindex, nofollow"
+    html = response.get_data(as_text=True)
+    assert f"Prepared for <strong>{business}</strong>" in html
+    for item in demo_menus.DEMOS[slug]["items"]:
+        # Item names reach the page through tojson, which escapes accents.
+        assert json.dumps(item["name"])[1:-1] in html
+
+
+def test_demo_ingredients_use_known_lookup_names():
+    """New demos may only use names already counted on a live demo page."""
+    live = ("clean-eatz", "honest-eatery", "protein-foundry", "vessel-kitchen")
+    known = set(demo_menus.ADD_ONS)
+    for slug in live:
+        known.update(demo_menus.all_lookup_names(demo_menus.DEMOS[slug]))
+    for slug in ("aubergine-kitchen", "rio-acai"):
+        unknown = set(demo_menus.all_lookup_names(demo_menus.DEMOS[slug])) - known
+        assert not unknown, f"{slug}: {sorted(unknown)}"
