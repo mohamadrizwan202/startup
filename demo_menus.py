@@ -573,6 +573,8 @@ DEMOS = {
         "business": "Rio Açaí",
         "place": "Utah",
         "menu_source": "the Rio Açaí Tried and True menu on its website",
+        "video_url": "/static/video/rio-acai-story.mp4",
+        "video_poster": "/static/video/rio-acai-story-poster.jpg",
         "display_names": {
             "acai berry": "Açaí",
             "whey protein": "Protein powder",
