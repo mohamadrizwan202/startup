@@ -569,6 +569,98 @@ DEMOS = {
             },
         ],
     },
+    "rio-acai": {
+        "business": "Rio Açaí",
+        "place": "Utah",
+        "menu_source": "the Rio Açaí Tried and True menu on its website",
+        "display_names": {
+            "acai berry": "Açaí",
+            "whey protein": "Protein powder",
+            "flax seeds": "Flax seed",
+        },
+        # Toppings a build-your-own açaí shop offers, limited to what we can count.
+        "add_ons": (
+            "granola",
+            "banana",
+            "strawberries",
+            "blueberries",
+            "mango",
+            "pineapple",
+            "peanut butter",
+            "almond butter",
+            "almonds",
+            "chia seed",
+            "flax seeds",
+            "hemp seeds",
+            "honey",
+            "whey protein",
+        ),
+        # Small size. Açaí is counted as unsweetened pulp.
+        "items": [
+            {
+                "name": "Floripa Flex",
+                "kind": "Protein bowl",
+                "note": "Small. Base: peanut butter, açaí and protein powder. Cacao nibs not counted yet.",
+                "ingredients": [
+                    ("acai berry", 150),
+                    ("peanut butter", 32),
+                    ("whey protein", 30),
+                    ("granola", 35),
+                    ("banana", 50),
+                    ("blueberries", 30),
+                    ("chia seed", 6),
+                ],
+            },
+            {
+                "name": "Rio",
+                "kind": "Tried and True bowl",
+                "note": "Small. Açaí counted as unsweetened pulp. Sweetened condensed milk and dragonfruit powder not counted yet.",
+                "ingredients": [
+                    ("acai berry", 180),
+                    ("granola", 35),
+                    ("banana", 50),
+                    ("strawberries", 45),
+                ],
+            },
+            {
+                "name": "Amazonia",
+                "kind": "Tried and True bowl",
+                "note": "Small, protein base: açaí, peanut butter and protein powder. Cacao nibs not counted yet.",
+                "ingredients": [
+                    ("acai berry", 150),
+                    ("peanut butter", 32),
+                    ("whey protein", 30),
+                    ("almonds", 10),
+                    ("strawberries", 40),
+                    ("blueberries", 30),
+                ],
+            },
+            {
+                "name": "Sol",
+                "kind": "Tried and True bowl",
+                "note": "Small. Base: strawberry and açaí. Sliced coconut not counted yet.",
+                "ingredients": [
+                    ("acai berry", 120),
+                    ("strawberries", 100),
+                    ("granola", 35),
+                    ("banana", 50),
+                    ("honey", 10),
+                ],
+            },
+            {
+                "name": "Ipanema",
+                "kind": "Tried and True bowl",
+                "note": "Small. Base: mango. Kiwi not counted yet.",
+                "ingredients": [
+                    ("mango", 180),
+                    ("granola", 35),
+                    ("strawberries", 40),
+                    ("flax seeds", 6),
+                    ("honey", 10),
+                ],
+            },
+        ],
+    },
 }
 
 
