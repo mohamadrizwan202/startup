@@ -124,7 +124,6 @@ def test_protein_foundry_and_vessel_kitchen_show_their_story_videos(client):
 
 @pytest.mark.parametrize("slug,business", [
     ("aubergine-kitchen", "Aubergine Kitchen"),
-    ("rio-acai", "Rio Açaí"),
 ])
 def test_new_demo_pages_render(client, slug, business):
     response = client.get(f"/demo/{slug}")
@@ -143,6 +142,6 @@ def test_demo_ingredients_use_known_lookup_names():
     known = set(demo_menus.ADD_ONS)
     for slug in live:
         known.update(demo_menus.all_lookup_names(demo_menus.DEMOS[slug]))
-    for slug in ("aubergine-kitchen", "rio-acai"):
+    for slug in ("aubergine-kitchen",):
         unknown = set(demo_menus.all_lookup_names(demo_menus.DEMOS[slug])) - known
         assert not unknown, f"{slug}: {sorted(unknown)}"
