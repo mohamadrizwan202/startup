@@ -2218,6 +2218,19 @@ def add_security_headers(response):
         ]
     )
 
+    # Demo preview pages (owner's private link only): the in-browser Kokoro voice
+    # for "Download as video" needs WebAssembly, the ONNX runtime from jsDelivr
+    # and the model from Hugging Face. Public demo pages don't get this.
+    if request.path.startswith("/demo/") and getattr(g, "demo_voice_ok", False):
+        voice_hosts = (" https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co"
+                       " https://*.hf.co")
+        csp_directives = [
+            directive + " 'wasm-unsafe-eval' https://cdn.jsdelivr.net" if directive.startswith("script-src ")
+            else directive + voice_hosts if directive.startswith("connect-src ")
+            else directive
+            for directive in csp_directives
+        ]
+
     # Stripe Payment Element is allowed only on the custom billing checkout page.
     if request.path == "/billing/checkout":
         csp_directives = [
@@ -4303,6 +4316,7 @@ def business_demo(slug):
     demo = demo_menus.get_demo(slug) or demo_store.get_for_view(slug, request.args.get("preview"))
     if not demo:
         abort(404)
+    g.demo_voice_ok = bool(demo.get("can_download"))  # owner's preview: allow the recorded voice
 
     facts = {}
     for lookup_name in demo_menus.all_lookup_names(demo):

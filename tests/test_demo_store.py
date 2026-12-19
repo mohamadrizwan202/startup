@@ -106,11 +106,18 @@ def test_draft_is_private_until_published(client):
     assert "Draft preview." in html and "Prepared for <strong>The Vegan Club</strong>" in html
     assert "Buddha Bowl" in html and 'id="story-canvas"' in html and "js/demo_story.js" in html
     assert 'id="story-download"' in html                                           # owner can download
+    assert 'id="story-sound"' in html and "Tap for sound" in html                   # sound starts on a tap
+    assert "vendor/kokoro/kokoro.web.js" in html                                    # recorded voice, owner only
+    csp = page.headers["Content-Security-Policy"]
+    assert "'wasm-unsafe-eval'" in csp and "https://huggingface.co" in csp and "https://cdn.jsdelivr.net" in csp
 
     assert client.post("/api/demo/the-vegan-club/publish", headers=AUTH).get_json()["status"] == "published"
     live = client.get("/demo/the-vegan-club").get_data(as_text=True)
     assert "Draft preview." not in live and 'id="story-canvas"' in live
     assert 'id="story-download"' not in live                                       # visitors just watch
+    assert "kokoro" not in live
+    live_csp = client.get("/demo/the-vegan-club").headers["Content-Security-Policy"]
+    assert "wasm-unsafe-eval" not in live_csp and "huggingface" not in live_csp and "jsdelivr" not in live_csp
 
     # editing keeps it published and the same preview link
     r2 = client.put("/api/demo/the-vegan-club", json=_demo(business="The Vegan Club CLE"), headers=AUTH)
