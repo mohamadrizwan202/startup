@@ -5,6 +5,11 @@
  * nutrition card on a phone, an add-on changing the numbers, and an end card.
  * "Download as video" records the same canvas with MediaRecorder (MP4 where the
  * browser supports it, otherwise WebM). Uses window.PF_DEMO from the page.
+ *
+ * Sound: every scene has a spoken line, shown as captions and read aloud by the
+ * device's own voice once the viewer taps "Tap for sound" (browsers don't allow
+ * sound before a tap). Soft background music is generated with Web Audio (no
+ * licensed track) at a moderate volume, and is included in the downloaded video.
  */
 (function () {
   "use strict";
@@ -48,11 +53,20 @@
   var addName = addKey ? data.facts[addKey].name : "";
 
   // ------------------------------------------------------------ timeline (ms)
+  function grams(n) { return Math.round(n); }
+  var shortBiz = business.length > 28 ? business.split(/\s+(?:and|&)\s+/i)[0] : business;
   var scenes = [];
-  if (B) { scenes.push({ d: 5000, draw: quiz }); scenes.push({ d: 5500, draw: answer }); }
-  scenes.push({ d: 6000, draw: phoneScene });
-  if (after) scenes.push({ d: 5500, draw: addScene });
-  scenes.push({ d: 5000, draw: endCard });
+  if (B) {
+    scenes.push({ d: 5500, draw: quiz,
+                  say: "Quick quiz for " + shortBiz + ". Which has more protein?" });
+    scenes.push({ d: 5500, draw: answer,
+                  say: A.item.name + ": " + grams(A.t.protein) + " grams, versus " + grams(B.t.protein) + " for the " + B.item.name + "." });
+  }
+  scenes.push({ d: 6000, draw: phoneScene,
+                say: "Calories, protein and labels for every item on your menu." });
+  if (after) scenes.push({ d: 5500, draw: addScene,
+                           say: "Add " + addName.toLowerCase() + ", and the numbers update live." });
+  scenes.push({ d: 5000, draw: endCard, say: "Your whole menu, with live nutrition. By PureFyul." });
   var TOTAL = scenes.reduce(function (s, x) { return s + x.d; }, 0);
   var FADE = 380;
 
@@ -125,8 +139,8 @@
       ctx.beginPath(); ctx.arc(W / 2 + 10, 410, 30, 0, Math.PI * 2); ctx.fillStyle = C.ink; ctx.fill();
       text("vs", W / 2 + 10, 419, 22, { weight: 700, color: C.white, align: "center" });
     });
-    box(230, 620, 820, 8, 4, C.line);
-    box(230, 620, 820 * clamp((t - 600) / 4200, 0, 1), 8, 4, C.hot);
+    box(230, 590, 820, 8, 4, C.line);
+    box(230, 590, 820 * clamp((t - 600) / 4200, 0, 1), 8, 4, C.hot);
   }
 
   function answer(t) {
@@ -141,7 +155,7 @@
       box(120, top + 22, 1040, 18, 9, C.line);
       box(120, top + 22, Math.max(18, 1040 * (x.t.protein / max) * p), 18, 9, i === 0 ? C.hot : "#B9A8C9");
     });
-    text("Per serving, from our estimates of a typical portion.", 120, H - 60, 18, { color: C.muted });
+    text("Per serving, from our estimates of a typical portion.", 120, H - 118, 18, { color: C.muted });
   }
 
   function phone(t, startY, values, highlightAdd) {
@@ -194,7 +208,7 @@
     bg(C.cream);
     text("YOUR MENU, WORKED OUT", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
     para("\u201CCalories, protein and labels for " + A.item.name + ".\u201D", 110, 326, 560, 54, 62, { serif: true, max: 4 });
-    text("Ready for the menu, the counter and a QR code.", 110, 590, 20, { color: C.muted });
+    text("Ready for the menu, the counter and a QR code.", 110, 560, 20, { color: C.muted });
     phone(t, 40, A.t, false);
   }
 
@@ -202,7 +216,7 @@
     bg(C.cream);
     text("MAKE IT THEIRS", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
     para("\u201CAdd " + addName.toLowerCase() + ". " + addGrams + " grams.\u201D", 110, 326, 560, 54, 62, { serif: true, max: 3 });
-    text("Customers see the numbers change as they build it.", 110, 590, 20, { color: C.muted });
+    text("Customers see the numbers change as they build it.", 110, 560, 20, { color: C.muted });
     var p = seg(t, 900, 1300), v = {};
     KEYS.forEach(function (k) { v[k] = lerp(A.t[k], after[k], p); });
     phone(1000 + t, 40, v, true);
@@ -211,15 +225,106 @@
   function endCard(t) {
     bg(C.ink);
     fade(seg(t, 100, 900), function () {
-    text("Prepared for " + business, W / 2, 190, 20, { color: C.soft, align: "center" });
-    text("Your whole menu,", W / 2, 300, 76, { serif: true, color: C.white, align: "center" });
-    text("with live nutrition.", W / 2, 384, 76, { serif: true, color: C.white, align: "center" });
+    text("Prepared for " + business, W / 2, 150, 20, { color: C.soft, align: "center" });
+    text("Your whole menu,", W / 2, 258, 76, { serif: true, color: C.white, align: "center" });
+    text("with live nutrition.", W / 2, 342, 76, { serif: true, color: C.white, align: "center" });
     para("Calories, protein and goal labels for every item, on your menu, your counter and a QR code.",
-         W / 2, 462, 760, 22, 32, { color: C.soft, align: "center" });
-    text("PureFyul", W / 2 - 8, 620, 34, { weight: 800, color: C.white, align: "center" });
+         W / 2, 418, 760, 22, 32, { color: C.soft, align: "center" });
+    text("PureFyul", W / 2 - 8, 556, 34, { weight: 800, color: C.white, align: "center" });
     ctx.font = font(34, 800); var lw = ctx.measureText("PureFyul").width;
-    text(".", W / 2 - 8 + lw / 2 + 2, 620, 34, { weight: 800, color: C.hot });
+    text(".", W / 2 - 8 + lw / 2 + 2, 556, 34, { weight: 800, color: C.hot });
     });
+  }
+
+  // ------------------------------------------------------------ captions + sound
+  function caption(line, dark, left) {
+    // Phone scenes: captions sit in the left column, clear of the phone.
+    var cx = left ? 380 : W / 2, maxW = left ? 560 : 980;
+    var ls = lines(line, maxW, 25, { weight: 600, max: 2 });
+    var h = 22 + ls.length * 32, y = H - 32 - h;
+    ctx.font = font(25, 600);
+    var w = Math.min(maxW + 56, Math.max.apply(null, ls.map(function (l) { return ctx.measureText(l).width; })) + 56);
+    box(cx - w / 2, y, w, h, 16, dark ? "rgba(255,255,255,.14)" : "rgba(11,19,16,.82)");
+    ls.forEach(function (l, k) { text(l, cx, y + 36 + k * 32, 25, { weight: 600, color: C.white, align: "center" }); });
+  }
+
+  var soundOn = false, spokenScene = -1, audio = null, voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return null;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^en(-|_)?(US|GB)?/i.test(v.lang); });
+    var liked = ["Samantha", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Ava", "Allison", "Serena", "Google UK English Female"];
+    for (var i = 0; i < liked.length; i++) {
+      for (var j = 0; j < vs.length; j++) if (vs[j].name.indexOf(liked[i]) >= 0) return vs[j];
+    }
+    return vs[0] || null;
+  }
+  if (window.speechSynthesis) {
+    voice = pickVoice();
+    speechSynthesis.onvoiceschanged = function () { voice = pickVoice(); };
+  }
+  function speak(line) {
+    if (!window.speechSynthesis || !line) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(line);
+    if (voice) u.voice = voice;
+    u.lang = (voice && voice.lang) || "en-US";
+    u.rate = 1.04; u.pitch = 1; u.volume = 1;
+    speechSynthesis.speak(u);
+  }
+
+  // Soft music, made in the browser: a slow chord pad and a gentle pluck.
+  var MUSIC_LEVEL = 0.2;          // on the page: moderate, under the voice
+  var MUSIC_LEVEL_FILE = 0.34;    // in the downloaded video (no voice track): a little fuller
+  function musicStart(toStream) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audio) audio = { ctx: new AC() };
+    var ac = audio.ctx;
+    if (ac.state === "suspended") ac.resume();
+    var master = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 1800;
+    master.connect(lp); lp.connect(ac.destination);
+    var dest = null;
+    if (toStream && ac.createMediaStreamDestination) { dest = ac.createMediaStreamDestination(); lp.connect(dest); }
+    var now = ac.currentTime + 0.05, dur = TOTAL / 1000, end = now + dur;
+    var level = toStream ? MUSIC_LEVEL_FILE : MUSIC_LEVEL;
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(level, now + 1.2);
+    master.gain.setValueAtTime(level, end - 1.6);
+    master.gain.exponentialRampToValueAtTime(0.0001, end);
+    var chords = [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0],
+                  [174.61, 220.0, 261.63, 329.63], [196.0, 246.94, 293.66, 392.0]];
+    var bar = 2.6, oscs = [];
+    for (var t = now, c = 0; t < end; t += bar, c++) {
+      var ch = chords[c % chords.length];
+      ch.forEach(function (f, k) {   // pad
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = k % 2 ? "triangle" : "sine"; o.frequency.value = f / (k === 0 ? 2 : 1);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.18, t + 0.6);
+        g.gain.linearRampToValueAtTime(0.0001, Math.min(t + bar + 0.3, end));
+        o.connect(g); g.connect(master); o.start(t); o.stop(Math.min(t + bar + 0.35, end + 0.05)); oscs.push(o);
+      });
+      for (var n = 0; n < 8; n++) {     // pluck, eighth notes
+        var nt = t + n * bar / 8; if (nt > end - 0.3) break;
+        var po = ac.createOscillator(), pg = ac.createGain();
+        po.type = "triangle"; po.frequency.value = ch[n % 4] * 2;
+        pg.gain.setValueAtTime(0.0001, nt);
+        pg.gain.linearRampToValueAtTime(0.09, nt + 0.01);
+        pg.gain.exponentialRampToValueAtTime(0.0001, nt + 0.28);
+        po.connect(pg); pg.connect(master); po.start(nt); po.stop(nt + 0.3); oscs.push(po);
+      }
+    }
+    var stop = function () {
+      try { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0.0001, ac.currentTime); } catch (e) {}
+      oscs.forEach(function (o) { try { o.stop(); } catch (e) {} });
+    };
+    return { stop: stop, stream: dest ? dest.stream : null };
+  }
+  var music = null;
+  function stopSound() {
+    if (music) { music.stop(); music = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
   }
 
   // ------------------------------------------------------------ playback
@@ -236,6 +341,10 @@
         if (i > 0) edge = Math.min(edge, local / FADE);
         if (i < scenes.length - 1) edge = Math.min(edge, (s.d - local) / FADE);
         if (edge < 1) fade(1 - edge, function () { bg(C.cream); });
+        if (s.say && local > 250) fade(Math.min(1, edge * 1.6), function () {
+          caption(s.say, s.draw === endCard, s.draw === phoneScene || s.draw === addScene);
+        });
+        if (soundOn && i !== spokenScene && !recording) { spokenScene = i; speak(s.say); }
         break;
       }
       start = end;
@@ -251,10 +360,13 @@
     playing = false;
     if (onEnd) { var cb = onEnd; onEnd = null; cb(); }
   }
-  function play(cb) {
+  function play(cb, opts) {
     cancelAnimationFrame(raf);
+    stopSound(); spokenScene = -1;
+    if (soundOn || (opts && opts.music)) music = musicStart(opts && opts.music);
     onEnd = cb || null; playing = true; t0 = performance.now();
     raf = requestAnimationFrame(frame);
+    return music;
   }
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -277,12 +389,30 @@
   var again = document.getElementById("story-replay");
   if (again) again.addEventListener("click", replay);
 
+  var soundBtn = document.getElementById("story-sound");
+  function showSound() {
+    if (!soundBtn) return;
+    soundBtn.textContent = soundOn ? "\uD83D\uDD0A Sound on" : "\uD83D\uDD07 Tap for sound";
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+  if (soundBtn) {
+    showSound();
+    soundBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (recording) return;
+      soundOn = !soundOn; showSound();
+      if (soundOn) play(); else stopSound();   // turning sound on starts it from the top
+    });
+  }
+
   // ------------------------------------------------------------ download as video
   var recording = false;
   var dl = document.getElementById("story-download"), status = document.getElementById("story-status");
   function pickType() {
     if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
-    var types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    // MP4 with AAC sound first: Instagram, Facebook and phones play it everywhere.
+    var types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2",
+                 "video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
     for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported(types[i])) return types[i];
     return "";
   }
@@ -295,6 +425,10 @@
     dl.addEventListener("click", function () {
       if (recording || dl.disabled) return;
       var stream = canvas.captureStream(30), chunks = [];
+      stopSound();
+      var m = musicStart(true);              // the music goes into the file
+      if (m) { music = m; }
+      if (m && m.stream) m.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
       var rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6000000 });
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
@@ -305,13 +439,15 @@
         a.href = url; a.download = (meta.slug || "demo") + "-purefyul-video." + ext;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        if (status) status.textContent = "Saved as " + ext.toUpperCase() + " to your downloads." +
+        if (status) status.textContent = "Saved as " + ext.toUpperCase() + " (with captions and music) to your downloads." +
           (ext === "webm" ? " Instagram and Facebook accept it; convert to MP4 for older phones." : "");
       };
       recording = true; dl.disabled = true;
       if (status) status.textContent = "Recording\u2026 keep this tab open (" + Math.round(TOTAL / 1000) + " s).";
       rec.start(500);
-      play(function () { setTimeout(function () { rec.stop(); }, 250); });
+      cancelAnimationFrame(raf); spokenScene = -1;
+      onEnd = function () { setTimeout(function () { rec.stop(); stopSound(); }, 250); };
+      playing = true; t0 = performance.now(); raf = requestAnimationFrame(frame);
     });
   }
 })();

@@ -142,6 +142,7 @@
         <canvas id="story-canvas" width="1280" height="720"></canvas>
       </div>
       <div class="story-tools">
+        <button type="button" class="dark" id="story-sound" aria-pressed="false">&#128263; Tap for sound</button>
         <button type="button" id="story-replay">Play again</button>
         {% if demo.can_download %}<button type="button" class="dark" id="story-download">Download as video</button>
         <span id="story-status">Records about 30 seconds in this browser.</span>{% endif %}
@@ -305,7 +306,7 @@
     })();
   </script>
   {% if demo.story and not video_kind %}
-  <script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/demo_story.js') }}?v=1"></script>
+  <script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/demo_story.js') }}?v=2"></script>
   {% endif %}
 </body>
 </html>

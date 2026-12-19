@@ -106,6 +106,7 @@ def test_draft_is_private_until_published(client):
     assert "Draft preview." in html and "Prepared for <strong>The Vegan Club</strong>" in html
     assert "Buddha Bowl" in html and 'id="story-canvas"' in html and "js/demo_story.js" in html
     assert 'id="story-download"' in html                                           # owner can download
+    assert 'id="story-sound"' in html and "Tap for sound" in html                   # sound starts on a tap
 
     assert client.post("/api/demo/the-vegan-club/publish", headers=AUTH).get_json()["status"] == "published"
     live = client.get("/demo/the-vegan-club").get_data(as_text=True)
