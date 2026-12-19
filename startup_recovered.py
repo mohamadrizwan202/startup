@@ -1324,6 +1324,13 @@ limiter = Limiter(
     storage_uri=storage_uri,
 )
 
+# --- Private demo API for the Growth Agent (Bearer DEMO_API_TOKEN; see demo_api.py) ---
+import demo_api  # noqa: E402
+
+csrf.exempt(demo_api.bp)
+app.register_blueprint(demo_api.bp)
+limiter.limit("60 per minute")(demo_api.bp)
+
 
 def real_client_ip():
     """
@@ -4288,9 +4295,12 @@ def _demo_video_embed(url):
 def business_demo(slug):
     """Private menu demo for one shop. Not linked anywhere; not indexed."""
     import demo_menus
+    import demo_store
     from nutrition_facts_repository import get_nutrition_facts_exact
 
-    demo = demo_menus.get_demo(slug)
+    # Hand-made demos first; then demos the Growth Agent saved (published, or a
+    # draft opened with its secret preview link).
+    demo = demo_menus.get_demo(slug) or demo_store.get_for_view(slug, request.args.get("preview"))
     if not demo:
         abort(404)
 
@@ -4332,6 +4342,7 @@ def business_demo(slug):
     response = make_response(render_template(
         "demo_menu.html",
         demo=demo,
+        demo_slug=slug,
         items=items,
         facts=facts,
         add_ons=add_ons,

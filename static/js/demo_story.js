@@ -1,0 +1,317 @@
+/* PureFyul demo story: a ~27 second video built from this shop's own items.
+ *
+ * Drawn on a <canvas> in the browser (no video file to make or store), in the
+ * style of the hand-made demo videos: a protein quiz, the answer, the item's
+ * nutrition card on a phone, an add-on changing the numbers, and an end card.
+ * "Download as video" records the same canvas with MediaRecorder (MP4 where the
+ * browser supports it, otherwise WebM). Uses window.PF_DEMO from the page.
+ */
+(function () {
+  "use strict";
+  var canvas = document.getElementById("story-canvas");
+  var data = window.PF_DEMO;
+  if (!canvas || !data || !canvas.getContext) return;
+  var meta = {};
+  try { meta = JSON.parse(document.getElementById("story-data").textContent || "{}"); } catch (e) { meta = {}; }
+
+  var ctx = canvas.getContext("2d");
+  var W = 1280, H = 720;
+  var C = { cream: "#F6F1E7", ink: "#0B1310", hot: "#FF6B3D", peach: "#FDECE6", brown: "#8A2A0F",
+            line: "#E6DECF", muted: "#5C5A52", white: "#FFFFFF", soft: "#CFC8BA" };
+  var SANS = '"PF Sans", Arial, sans-serif', SERIF = '"PF Serif", Georgia, serif';
+  var KEYS = ["calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium"];
+  var business = meta.business || "your shop";
+
+  // ------------------------------------------------------------ the numbers
+  function totals(ings) {
+    var t = {}; KEYS.forEach(function (k) { t[k] = 0; });
+    ings.forEach(function (ing) {
+      var f = data.facts[ing.key]; if (!f) return;
+      KEYS.forEach(function (k) { t[k] += f.per100[k] * ing.grams / 100; });
+    });
+    return t;
+  }
+  var items = (data.items || []).map(function (it) { return { item: it, t: totals(it.ingredients) }; })
+    .filter(function (x) { return x.t.calories > 0; });
+  if (!items.length) { canvas.parentNode.parentNode.hidden = true; return; }
+  items.sort(function (a, b) { return b.t.protein - a.t.protein; });
+  var A = items[0], B = items.length > 1 ? items[items.length - 1] : null;
+  if (B && Math.round(B.t.protein) === Math.round(A.t.protein)) B = items.length > 2 ? items[1] : null;
+
+  var inA = {}; A.item.ingredients.forEach(function (i) { inA[i.key] = true; });
+  var addKey = null, addGrams = 20;
+  (data.addOns || []).forEach(function (k) {
+    var f = data.facts[k]; if (!f || inA[k]) return;
+    if (!addKey || f.per100.protein > data.facts[addKey].per100.protein) addKey = k;
+  });
+  var after = addKey ? totals(A.item.ingredients.concat([{ key: addKey, grams: addGrams }])) : null;
+  var addName = addKey ? data.facts[addKey].name : "";
+
+  // ------------------------------------------------------------ timeline (ms)
+  var scenes = [];
+  if (B) { scenes.push({ d: 5000, draw: quiz }); scenes.push({ d: 5500, draw: answer }); }
+  scenes.push({ d: 6000, draw: phoneScene });
+  if (after) scenes.push({ d: 5500, draw: addScene });
+  scenes.push({ d: 5000, draw: endCard });
+  var TOTAL = scenes.reduce(function (s, x) { return s + x.d; }, 0);
+  var FADE = 380;
+
+  // ------------------------------------------------------------ helpers
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function ease(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function seg(t, start, dur) { return ease((t - start) / dur); }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function g(n) { return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ".0"); }
+  function font(size, weight, serif) { return (serif ? "italic 400 " : (weight || 400) + " ") + size + "px " + (serif ? SERIF : SANS); }
+  function spacing(px) { if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; }
+  function text(s, x, y, size, opt) {
+    opt = opt || {};
+    ctx.font = font(size, opt.weight, opt.serif);
+    ctx.fillStyle = opt.color || C.ink;
+    ctx.textAlign = opt.align || "left";
+    ctx.textBaseline = "alphabetic";
+    spacing(opt.spacing || 0);
+    ctx.fillText(s, x, y);
+    spacing(0);
+  }
+  function lines(s, maxW, size, opt) {
+    opt = opt || {}; ctx.font = font(size, opt.weight, opt.serif); spacing(opt.spacing || 0);
+    var words = String(s).split(/\s+/), out = [], cur = "";
+    words.forEach(function (w) {
+      var test = cur ? cur + " " + w : w;
+      if (ctx.measureText(test).width > maxW && cur) { out.push(cur); cur = w; } else { cur = test; }
+    });
+    if (cur) out.push(cur);
+    spacing(0);
+    if (opt.max && out.length > opt.max) { out = out.slice(0, opt.max); out[out.length - 1] += "…"; }
+    return out;
+  }
+  function para(s, x, y, maxW, size, lh, opt) {
+    var ls = lines(s, maxW, size, opt);
+    ls.forEach(function (l, i) { text(l, x, y + i * lh, size, opt); });
+    return y + ls.length * lh;
+  }
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function box(x, y, w, h, r, fill, stroke, lw) {
+    rr(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+  }
+  function bg(color) { ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); }
+  function upper(s) { return String(s).toUpperCase(); }
+  function fade(p, fn) { ctx.save(); ctx.globalAlpha *= clamp(p, 0, 1); fn(); ctx.restore(); }
+
+  // ------------------------------------------------------------ scenes
+  function quiz(t) {
+    bg(C.cream);
+    text(upper("Quick quiz · " + business), W / 2, 118, 17, { weight: 700, color: C.brown, align: "center", spacing: 2 });
+    text("Which one has more protein?", W / 2, 196, 62, { serif: true, align: "center" });
+    [A, B].forEach(function (x, i) {
+      var p = seg(t, 300 + i * 350, 700), cx = i === 0 ? 250 : 710, cy = 270 + (1 - p) * 40;
+      fade(p, function () {
+      box(cx, cy, 320, 280, 26, C.white, C.line, 2);
+      text(upper(x.item.kind), cx + 160, cy + 110, 14, { weight: 700, color: C.brown, align: "center", spacing: 1.6 });
+      var ls = lines(x.item.name, 260, 32, { weight: 700, max: 2 });
+      ls.forEach(function (l, k) { text(l, cx + 160, cy + 158 + k * 40, 32, { weight: 700, align: "center" }); });
+      ctx.beginPath(); ctx.arc(cx + 296, cy + 24, 26, 0, Math.PI * 2); ctx.fillStyle = C.hot; ctx.fill();
+      text("?", cx + 296, cy + 35, 30, { weight: 700, color: C.white, align: "center" });
+      });
+    });
+    fade(seg(t, 900, 500), function () {
+      ctx.beginPath(); ctx.arc(W / 2 + 10, 410, 30, 0, Math.PI * 2); ctx.fillStyle = C.ink; ctx.fill();
+      text("vs", W / 2 + 10, 419, 22, { weight: 700, color: C.white, align: "center" });
+    });
+    box(230, 620, 820, 8, 4, C.line);
+    box(230, 620, 820 * clamp((t - 600) / 4200, 0, 1), 8, 4, C.hot);
+  }
+
+  function answer(t) {
+    bg(C.cream);
+    text("THE ANSWER", 120, 150, 17, { weight: 700, color: C.brown, spacing: 2 });
+    var y = para("\u201C" + A.item.name + " is fuel.\u201D", 120, 228, 1040, 64, 72, { serif: true, max: 2 });
+    var max = Math.max(A.t.protein, B.t.protein, 1);
+    [A, B].forEach(function (x, i) {
+      var top = y + 70 + i * 110, p = seg(t, 600 + i * 250, 1300);
+      text(x.item.name, 120, top, 26, { weight: 600 });
+      text(g(x.t.protein * p) + " g protein", 1160, top, 26, { weight: 700, align: "right", color: i === 0 ? C.brown : C.muted });
+      box(120, top + 22, 1040, 18, 9, C.line);
+      box(120, top + 22, Math.max(18, 1040 * (x.t.protein / max) * p), 18, 9, i === 0 ? C.hot : "#B9A8C9");
+    });
+    text("Per serving, from our estimates of a typical portion.", 120, H - 60, 18, { color: C.muted });
+  }
+
+  function phone(t, startY, values, highlightAdd) {
+    var px = 770, pw = 400, slide = seg(t, 0, 900), py = startY + (1 - slide) * 420;
+    box(px, py, pw, 760, 54, C.ink);
+    box(px + 14, py + 14, pw - 28, 760, 42, C.cream);
+    box(px + pw / 2 - 60, py + 26, 120, 26, 13, C.ink);
+    text("5:31", px + 52, py + 46, 17, { weight: 700 });
+    var cx = px + 34, cw = pw - 68, cy = py + 78;
+    box(cx, cy, cw, 600, 24, C.white);
+    var x = cx + 24, y = cy + 44;
+    text(upper(A.item.kind), x, y, 13, { weight: 700, color: C.brown, spacing: 1.4 });
+    y = para(A.item.name, x, y + 34, cw - 48, 28, 32, { weight: 700, max: 2 });
+    if (A.item.note) y = para(A.item.note, x, y + 2, cw - 48, 14, 19, { color: C.muted, max: 2 });
+    text(String(Math.round(values.calories)), x, y + 66, 60, { weight: 700 });
+    ctx.font = font(60, 700); var kw = ctx.measureText(String(Math.round(values.calories))).width;
+    text("kcal", x + kw + 10, y + 66, 18, { color: C.muted });
+    var my = y + 92, mw = (cw - 48 - 18) / 4;
+    [["protein", "Protein"], ["carbs", "Carbs"], ["fat", "Fat"], ["fiber", "Fiber"]].forEach(function (m, i) {
+      var bx = x + i * (mw + 6), hot = m[0] === "protein";
+      box(bx, my, mw, 66, 12, C.cream, hot ? C.hot : null, hot ? (highlightAdd ? 3 : 2) : 0);
+      text(g(values[m[0]]) + " g", bx + mw / 2, my + 32, 18, { weight: 700, align: "center" });
+      text(m[1], bx + mw / 2, my + 53, 12, { color: C.muted, align: "center" });
+    });
+    text("Sugar " + Math.round(values.sugar) + " g \u00B7 Sodium " + Math.round(values.sodium) + " mg",
+         x, my + 98, 14, { color: C.muted });
+    var tags = [];
+    if (values.protein >= 20) tags.push("High protein");
+    if (values.fiber >= 6) tags.push("Good fiber");
+    if (values.calories < 400) tags.push("Under 400 kcal");
+    var tx = x;
+    tags.slice(0, 3).forEach(function (tg) {
+      ctx.font = font(13, 600); var w = ctx.measureText(tg).width + 22;
+      if (tx + w > cx + cw - 16) return;  // only labels that fit the card
+      box(tx, my + 116, w, 28, 14, C.peach);
+      text(tg, tx + 11, my + 135, 13, { weight: 600, color: C.brown });
+      tx += w + 8;
+    });
+    if (highlightAdd) {
+      var ay = my + 166;
+      fade(seg(t, 1500, 500), function () {
+        box(x - 8, ay, cw - 32, 44, 10, C.peach);
+        text("+ " + addName, x + 6, ay + 28, 16, { weight: 600 });
+        text(addGrams + " g", x + cw - 56, ay + 28, 16, { weight: 700, align: "right", color: C.brown });
+      });
+    }
+  }
+
+  function phoneScene(t) {
+    bg(C.cream);
+    text("YOUR MENU, WORKED OUT", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
+    para("\u201CCalories, protein and labels for " + A.item.name + ".\u201D", 110, 326, 560, 54, 62, { serif: true, max: 4 });
+    text("Ready for the menu, the counter and a QR code.", 110, 590, 20, { color: C.muted });
+    phone(t, 40, A.t, false);
+  }
+
+  function addScene(t) {
+    bg(C.cream);
+    text("MAKE IT THEIRS", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
+    para("\u201CAdd " + addName.toLowerCase() + ". " + addGrams + " grams.\u201D", 110, 326, 560, 54, 62, { serif: true, max: 3 });
+    text("Customers see the numbers change as they build it.", 110, 590, 20, { color: C.muted });
+    var p = seg(t, 900, 1300), v = {};
+    KEYS.forEach(function (k) { v[k] = lerp(A.t[k], after[k], p); });
+    phone(1000 + t, 40, v, true);
+  }
+
+  function endCard(t) {
+    bg(C.ink);
+    fade(seg(t, 100, 900), function () {
+    text("Prepared for " + business, W / 2, 190, 20, { color: C.soft, align: "center" });
+    text("Your whole menu,", W / 2, 300, 76, { serif: true, color: C.white, align: "center" });
+    text("with live nutrition.", W / 2, 384, 76, { serif: true, color: C.white, align: "center" });
+    para("Calories, protein and goal labels for every item, on your menu, your counter and a QR code.",
+         W / 2, 462, 760, 22, 32, { color: C.soft, align: "center" });
+    text("PureFyul", W / 2 - 8, 620, 34, { weight: 800, color: C.white, align: "center" });
+    ctx.font = font(34, 800); var lw = ctx.measureText("PureFyul").width;
+    text(".", W / 2 - 8 + lw / 2 + 2, 620, 34, { weight: 800, color: C.hot });
+    });
+  }
+
+  // ------------------------------------------------------------ playback
+  function render(t) {
+    ctx.save(); ctx.globalAlpha = 1;
+    var start = 0;
+    for (var i = 0; i < scenes.length; i++) {
+      var s = scenes[i], end = start + s.d;
+      if (t < end || i === scenes.length - 1) {
+        var local = t - start;
+        s.draw(local);
+        // dip through the background between scenes, so texts never overlap
+        var edge = 1;
+        if (i > 0) edge = Math.min(edge, local / FADE);
+        if (i < scenes.length - 1) edge = Math.min(edge, (s.d - local) / FADE);
+        if (edge < 1) fade(1 - edge, function () { bg(C.cream); });
+        break;
+      }
+      start = end;
+    }
+    ctx.restore();
+  }
+
+  var playing = false, t0 = 0, onEnd = null, raf = 0;
+  function frame(now) {
+    var t = Math.min(now - t0, TOTAL);
+    render(t);
+    if (t < TOTAL) { raf = requestAnimationFrame(frame); return; }
+    playing = false;
+    if (onEnd) { var cb = onEnd; onEnd = null; cb(); }
+  }
+  function play(cb) {
+    cancelAnimationFrame(raf);
+    onEnd = cb || null; playing = true; t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  ready.then(function () {
+    render(scenes.length > 2 ? scenes[0].d + scenes[1].d + 2500 : 2500); // a still frame until it plays
+    if (reduce || !("IntersectionObserver" in window)) return;
+    var seen = false;
+    new IntersectionObserver(function (entries, obs) {
+      if (!seen && entries[0].isIntersecting) { seen = true; obs.disconnect(); play(); }
+    }, { threshold: 0.5 }).observe(canvas);
+  });
+
+  var boxEl = document.getElementById("story-box");
+  function replay() { if (!recording) play(); }
+  if (boxEl) {
+    boxEl.addEventListener("click", replay);
+    boxEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); replay(); } });
+  }
+  var again = document.getElementById("story-replay");
+  if (again) again.addEventListener("click", replay);
+
+  // ------------------------------------------------------------ download as video
+  var recording = false;
+  var dl = document.getElementById("story-download"), status = document.getElementById("story-status");
+  function pickType() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    var types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+    return "";
+  }
+  if (dl) {
+    var type = pickType();
+    if (!type || !canvas.captureStream) {
+      dl.disabled = true;
+      if (status) status.textContent = "This browser can't record video. Try Chrome on a computer.";
+    }
+    dl.addEventListener("click", function () {
+      if (recording || dl.disabled) return;
+      var stream = canvas.captureStream(30), chunks = [];
+      var rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6000000 });
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function () {
+        recording = false; dl.disabled = false;
+        var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+        var url = URL.createObjectURL(new Blob(chunks, { type: type.split(";")[0] }));
+        var a = document.createElement("a");
+        a.href = url; a.download = (meta.slug || "demo") + "-purefyul-video." + ext;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        if (status) status.textContent = "Saved as " + ext.toUpperCase() + " to your downloads." +
+          (ext === "webm" ? " Instagram and Facebook accept it; convert to MP4 for older phones." : "");
+      };
+      recording = true; dl.disabled = true;
+      if (status) status.textContent = "Recording\u2026 keep this tab open (" + Math.round(TOTAL / 1000) + " s).";
+      rec.start(500);
+      play(function () { setTimeout(function () { rec.stop(); }, 250); });
+    });
+  }
+})();
