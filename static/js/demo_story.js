@@ -268,7 +268,7 @@
     var u = new SpeechSynthesisUtterance(line);
     if (voice) u.voice = voice;
     u.lang = (voice && voice.lang) || "en-US";
-    u.rate = 1.04; u.pitch = 1; u.volume = 1;
+    u.rate = 1.1; u.pitch = 1; u.volume = 1;
     speechSynthesis.speak(u);
   }
 
@@ -319,7 +319,43 @@
       try { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0.0001, ac.currentTime); } catch (e) {}
       oscs.forEach(function (o) { try { o.stop(); } catch (e) {} });
     };
-    return { stop: stop, stream: dest ? dest.stream : null };
+    return { stop: stop, stream: dest ? dest.stream : null, ctx: ac, dest: dest, start: now, master: master };
+  }
+
+  // ------------------------------------------------------------ recorded voice (owner's download only)
+  // The device voice can't be recorded, so the download uses Kokoro, a free
+  // open-source voice that runs in this browser. Loaded on the first click
+  // (about 90 MB, then cached), never for people just watching the page.
+  var KOKORO = null;
+  var VOICE_SPEED = 1.12;
+  function loadKokoro() {
+    if (KOKORO) return KOKORO;
+    var src = (document.getElementById("story-data").getAttribute("data-kokoro") || "");
+    KOKORO = import(src).then(function (mod) {
+      return mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "wasm" });
+    });
+    KOKORO.catch(function () { KOKORO = null; });
+    return KOKORO;
+  }
+  // One audio clip per scene line, sped up a little if a line would run past its scene.
+  function voiceLines(tts, ac, onProgress) {
+    var out = [], i = 0;
+    function next() {
+      if (i >= scenes.length) return Promise.resolve(out);
+      var sc = scenes[i], room = sc.d / 1000 - 0.6, k = i;
+      onProgress(k + 1, scenes.length);
+      function make(speed) {
+        return tts.generate(sc.say, { voice: "af_heart", speed: speed }).then(function (a) {
+          var secs = a.audio.length / a.sampling_rate;
+          if (secs > room && speed < 1.4) return make(Math.min(1.4, speed * secs / room + 0.02));
+          var buf = ac.createBuffer(1, a.audio.length, a.sampling_rate);
+          buf.copyToChannel(a.audio, 0);
+          return buf;
+        });
+      }
+      return make(VOICE_SPEED).then(function (buf) { out[k] = buf; i++; return next(); });
+    }
+    return next();
   }
   var music = null;
   function stopSound() {
@@ -424,30 +460,64 @@
     }
     dl.addEventListener("click", function () {
       if (recording || dl.disabled) return;
-      var stream = canvas.captureStream(30), chunks = [];
-      stopSound();
-      var m = musicStart(true);              // the music goes into the file
-      if (m) { music = m; }
-      if (m && m.stream) m.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
-      var rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6000000 });
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-      rec.onstop = function () {
-        recording = false; dl.disabled = false;
-        var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
-        var url = URL.createObjectURL(new Blob(chunks, { type: type.split(";")[0] }));
-        var a = document.createElement("a");
-        a.href = url; a.download = (meta.slug || "demo") + "-purefyul-video." + ext;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        if (status) status.textContent = "Saved as " + ext.toUpperCase() + " (with captions and music) to your downloads." +
-          (ext === "webm" ? " Instagram and Facebook accept it; convert to MP4 for older phones." : "");
-      };
-      recording = true; dl.disabled = true;
-      if (status) status.textContent = "Recording\u2026 keep this tab open (" + Math.round(TOTAL / 1000) + " s).";
-      rec.start(500);
-      cancelAnimationFrame(raf); spokenScene = -1;
-      onEnd = function () { setTimeout(function () { rec.stop(); stopSound(); }, 250); };
-      playing = true; t0 = performance.now(); raf = requestAnimationFrame(frame);
+      recording = true; dl.disabled = true; stopSound();
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audio) audio = { ctx: new AC() };
+      var ac = audio && audio.ctx;
+      if (ac && ac.state === "suspended") ac.resume();
+      if (status) status.textContent = "Loading the voice\u2026 the first time takes about a minute.";
+      var voiced = loadKokoro().then(function (tts) {
+        return voiceLines(tts, ac, function (n, of) {
+          if (status) status.textContent = "Making the voice\u2026 line " + n + " of " + of + ".";
+        });
+      }).catch(function (e) {
+        if (window.console) console.warn("voice unavailable", e);
+        return null;  // record with music and captions only
+      });
+      voiced.then(function (buffers) { record(buffers); });
     });
+  }
+
+  function record(buffers) {
+    var stream = canvas.captureStream(30), chunks = [];
+    var m = musicStart(true);              // music goes into the file
+    if (m) {
+      music = m;
+      if (buffers) {                       // the voice, each line at its scene, music a little lower
+        m.master.gain.cancelScheduledValues(m.start);
+        m.master.gain.setValueAtTime(0.0001, m.start);
+        m.master.gain.exponentialRampToValueAtTime(0.2, m.start + 1.2);
+        m.master.gain.setValueAtTime(0.2, m.start + TOTAL / 1000 - 1.6);
+        m.master.gain.exponentialRampToValueAtTime(0.0001, m.start + TOTAL / 1000);
+        var vg = m.ctx.createGain(); vg.gain.value = 1.0;
+        vg.connect(m.ctx.destination); if (m.dest) vg.connect(m.dest);
+        var at = m.start;
+        buffers.forEach(function (buf, k) {
+          var src = m.ctx.createBufferSource(); src.buffer = buf; src.connect(vg);
+          src.start(at + 0.35);
+          at += scenes[k].d / 1000;
+        });
+      }
+      if (m.stream) m.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+    }
+    var rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6000000 });
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      recording = false; dl.disabled = false;
+      var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+      var url = URL.createObjectURL(new Blob(chunks, { type: type.split(";")[0] }));
+      var a = document.createElement("a");
+      a.href = url; a.download = (meta.slug || "demo") + "-purefyul-video." + ext;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      if (status) status.textContent = "Saved as " + ext.toUpperCase() + " to your downloads, with " +
+        (buffers ? "voice, music and captions." : "music and captions (the voice couldn't load).") +
+        (ext === "webm" ? " Convert to MP4 for older phones." : "");
+    };
+    if (status) status.textContent = "Recording\u2026 keep this tab open (" + Math.round(TOTAL / 1000) + " s).";
+    rec.start(500);
+    cancelAnimationFrame(raf); spokenScene = -1;
+    onEnd = function () { setTimeout(function () { rec.stop(); stopSound(); }, 250); };
+    playing = true; t0 = performance.now(); raf = requestAnimationFrame(frame);
   }
 })();
