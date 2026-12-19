@@ -41,6 +41,15 @@
     .play::after { content: ""; border-left: 16px solid var(--brown); border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
     .video-empty strong { color: var(--ink); font-size: 16px; }
     .video-cap { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
+    .story-box { border-style: solid; border-color: var(--line); background: var(--cream); cursor: pointer; }
+    .story-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .story-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .story-tools button { height: 34px; border-radius: 999px; border: 1px solid var(--ink); background: var(--white); color: var(--ink); font: inherit; font-weight: 600; font-size: 13.5px; padding: 0 14px; cursor: pointer; }
+    .story-tools button.dark { background: var(--ink); color: var(--white); }
+    .story-tools button[disabled] { opacity: .55; cursor: default; }
+    .story-tools span { font-size: 12.5px; color: var(--muted); }
+    .draft-bar { background: #FFF4D6; color: #6B4E00; border-bottom: 1px solid #F0DFA8; font-size: 13.5px; }
+    .draft-bar .wrap { padding: 10px 20px; }
 
     h2 { font-size: 22px; letter-spacing: -0.3px; margin: 34px 0 6px; }
     .section-note { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
@@ -109,6 +118,9 @@
   </style>
 </head>
 <body>
+  {% if demo.is_draft %}
+  <div class="draft-bar"><div class="wrap"><strong>Draft preview.</strong> Only people with this private link can see it. It goes live when you approve it in the Growth Agent.</div></div>
+  {% endif %}
   <header class="top">
     <div class="wrap">
       <a class="logo" href="/">PureFyul<span>.</span></a>
@@ -117,12 +129,26 @@
   </header>
 
   <main class="wrap">
-    <div class="hero-row{% if not video_kind %} no-video{% endif %}">
+    <div class="hero-row{% if not video_kind and not demo.story %} no-video{% endif %}">
     <section class="hero">
       <p class="eyebrow">A private preview for {{ demo.business }}</p>
       <h1>Your menu, with the <em>nutrition</em> worked out.</h1>
       <p class="lead">Calories, protein and goal labels for your items, ready for your menu or a QR code. Win health-focused customers, sell more add-ons, and launch new items faster. Tap "Edit ingredients" on any item to try it.</p>
     </section>
+
+    {% if demo.story and not video_kind %}
+    <section class="video" aria-label="Video: {{ demo.business }} menu nutrition">
+      <div class="video-box story-box" id="story-box" role="button" tabindex="0" aria-label="Play the video again">
+        <canvas id="story-canvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="story-tools">
+        <button type="button" id="story-replay">Play again</button>
+        {% if demo.can_download %}<button type="button" class="dark" id="story-download">Download as video</button>
+        <span id="story-status">Records about 30 seconds in this browser.</span>{% endif %}
+      </div>
+      <script type="application/json" id="story-data">{{ {"business": demo.business, "slug": demo_slug} | tojson }}</script>
+    </section>
+    {% endif %}
 
     {% if video_kind %}
     <section class="video" aria-label="Video walkthrough">
@@ -166,6 +192,7 @@
       var FACTS = {{ facts | tojson }};
       var ITEMS = {{ items | tojson }};
       var ADD_ONS = {{ add_ons | tojson }};
+      window.PF_DEMO = { facts: FACTS, items: ITEMS, addOns: ADD_ONS };
       var KEYS = ["calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium"];
       var grid = document.getElementById("demo-grid");
 
@@ -277,5 +304,8 @@
       }
     })();
   </script>
+  {% if demo.story and not video_kind %}
+  <script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/demo_story.js') }}?v=1"></script>
+  {% endif %}
 </body>
 </html>
