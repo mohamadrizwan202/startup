@@ -44,7 +44,9 @@ _SQLITE_TABLE = """
         preview_token VARCHAR(48) NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        published_at TIMESTAMP
+        published_at TIMESTAMP,
+        view_count INTEGER NOT NULL DEFAULT 0,
+        last_viewed_at TIMESTAMP
     )
 """
 
@@ -212,3 +214,43 @@ def get_for_view(slug, preview=None):
     demo["is_draft"] = row["status"] != "published"
     demo["can_download"] = is_preview  # only the owner's preview link offers the video download
     return demo
+
+
+# ------------------------------------------------------------------ opens
+
+# Link previews, email-security scanners and tools fetch links without a person.
+_NOT_A_PERSON = re.compile(
+    r"bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|skype|linkedin|embedly|"
+    r"pinterest|vkshare|w3c|curl|wget|python|requests|headless|lighthouse|inspection|"
+    r"proofpoint|mimecast|barracuda|safelinks|scanner|monitor|uptime", re.I)
+
+
+def record_view(slug, user_agent="", method="GET") -> bool:
+    """Count one real visit to a published demo. Never breaks the page."""
+    if method != "GET" or not user_agent or _NOT_A_PERSON.search(user_agent):
+        return False
+    try:
+        _run("UPDATE demo_pages SET view_count = view_count + 1, last_viewed_at = CURRENT_TIMESTAMP "
+             "WHERE slug = ? AND status = 'published'", (str(slug or "").strip().lower(),))
+        return True
+    except Exception:  # e.g. migration 038 not run yet
+        return False
+
+
+def views(slugs) -> dict:
+    """{slug: {"views": n, "last_viewed_at": iso}} for the given slugs. {} if unavailable."""
+    slugs = [str(x).strip().lower() for x in slugs if SLUG_RE.match(str(x).strip().lower())][:200]
+    if not slugs:
+        return {}
+    marks = ", ".join("?" for _ in slugs)
+    try:
+        rows = _run(f"SELECT slug, view_count, last_viewed_at FROM demo_pages WHERE slug IN ({marks})",
+                    tuple(slugs), fetch=True)
+    except Exception:
+        return {}
+    out = {}
+    for r in rows:
+        last = r["last_viewed_at"]
+        out[r["slug"]] = {"views": int(r["view_count"] or 0),
+                          "last_viewed_at": last.isoformat() if hasattr(last, "isoformat") else last}
+    return out
