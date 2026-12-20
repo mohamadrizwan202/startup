@@ -137,3 +137,35 @@ def test_api_refuses_bad_demos_with_reasons(client):
 def test_hand_made_demos_unchanged(client):
     html = client.get("/demo/clean-eatz").get_data(as_text=True)
     assert "clean-eatz-walkthrough-v2.mp4" in html and 'id="story-canvas"' not in html
+
+
+HUMAN = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"}
+
+
+def test_opens_are_counted_for_people_on_the_published_page_only(client):
+    """The Growth Agent shows "Opened 2×" from these counts (GET /api/demo/views)."""
+    r = client.put("/api/demo/views-cafe-provo", json=_demo(), headers=AUTH)
+    preview = r.get_json()["preview_url"].split("localhost", 1)[1]
+    client.get(preview, headers=HUMAN)                                    # owner's preview: not counted
+    client.post("/api/demo/views-cafe-provo/publish", headers=AUTH)
+    client.get("/demo/views-cafe-provo", headers=HUMAN)
+    client.get("/demo/views-cafe-provo", headers=HUMAN)
+    for ua in ("Mozilla/5.0 (compatible; Googlebot/2.1)", "facebookexternalhit/1.1", "Slackbot-LinkExpanding 1.0",
+               "python-requests/2.32", "Mozilla/5.0 Proofpoint URL scanner", ""):
+        client.get("/demo/views-cafe-provo", headers={"User-Agent": ua})  # bots and scanners: not counted
+    client.get(preview, headers=HUMAN)                                    # preview after publishing: not counted
+    r = client.get("/api/demo/views?slugs=views-cafe-provo,not-there,Bad%20Slug", headers=AUTH)
+    data = r.get_json()["views"]
+    assert data["views-cafe-provo"]["views"] == 2 and data["views-cafe-provo"]["last_viewed_at"]
+    assert set(data) == {"views-cafe-provo"}
+    assert client.get("/api/demo/views?slugs=views-cafe-provo").status_code == 401   # private
+
+
+def test_counting_never_breaks_the_page(client, monkeypatch):
+    client.put("/api/demo/views-safe", json=_demo(), headers=AUTH)
+    client.post("/api/demo/views-safe/publish", headers=AUTH)
+    def broken(*a, **k):
+        raise RuntimeError("column view_count does not exist")
+    monkeypatch.setattr(demo_store, "_run", broken)
+    assert demo_store.record_view("views-safe", HUMAN["User-Agent"]) is False
+    assert demo_store.views(["views-safe"]) == {}

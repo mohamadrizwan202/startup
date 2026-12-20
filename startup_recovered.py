@@ -4317,6 +4317,9 @@ def business_demo(slug):
     if not demo:
         abort(404)
     g.demo_voice_ok = bool(demo.get("can_download"))  # owner's preview: allow the recorded voice
+    if not demo.get("is_draft") and not demo.get("can_download") and not demo_menus.get_demo(slug):
+        # a real visit to a published Growth Agent demo (not the owner's preview)
+        demo_store.record_view(slug, request.headers.get("User-Agent", ""), request.method)
 
     facts = {}
     for lookup_name in demo_menus.all_lookup_names(demo):
