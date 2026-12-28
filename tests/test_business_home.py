@@ -39,8 +39,8 @@ def client(monkeypatch):
 
 def test_homepage_is_for_restaurants(client):
     html = client.get("/").get_data(as_text=True)
-    assert "<title>Menu Nutrition for Restaurants and Cafés | PureFyul</title>" in html
-    assert html.count("<h1") == 1 and "Send us your menu" in html and "$49" in html
+    assert "<title>Calories and Protein for Your Restaurant Menu | PureFyul</title>" in html
+    assert html.count("<h1") == 1 and "Get a free sample" in html and "$49" in html
     for gone in ("Meal planner", "Skin Glow", "$7.99", "adsbygoogle"):
         assert gone not in html
     assert "halal" not in html.lower()
@@ -105,9 +105,32 @@ def _send(client, monkeypatch, **data):
 
 def test_menu_form_reaches_the_owner_with_the_restaurant_and_link(client, monkeypatch):
     r, saved = _send(client, monkeypatch, shop="Ana's Café", menu_link="anascafe.com/menu", message="")
-    assert r.status_code == 303 and "sent=1" in r.headers["Location"]
+    assert r.status_code == 303 and r.headers["Location"].endswith("/sample-requested")
+    page = client.get("/sample-requested")
+    assert "We got" in page.get_data(as_text=True) and page.headers["X-Robots-Tag"] == "noindex, nofollow"
     assert saved["alert"]["message"] == "Restaurant: Ana's Café\nMenu: anascafe.com/menu"
     assert saved["row"][2] == "business"
+
+
+def test_the_form_asks_only_three_things(client):
+    form = client.get("/").get_data(as_text=True).split('class="b-form"')[1].split("</form>")[0]
+    assert re.findall(r'<input id="[^"]+"[^>]* name="(\w+)" required', form) == ["shop", "menu_link", "email"]
+
+
+def test_no_name_needed_and_a_bad_email_goes_back_to_the_form(client, monkeypatch):
+    r, saved = _send(client, monkeypatch, shop="Ana's Café", menu_link="x.com", name="")
+    assert r.status_code == 303 and saved["alert"]["name"] == "Ana's Café"
+    r, saved = _send(client, monkeypatch, shop="Ana's Café", menu_link="x.com", email="nope")
+    assert r.headers["Location"].endswith("/#start") and "alert" not in saved
+
+
+def test_the_automatic_email_talks_about_the_sample(monkeypatch):
+    sent = {}
+    monkeypatch.setattr(appmod, "send_hostinger_email", lambda **k: sent.update(k))
+    appmod._send_contact_auto_ack("Ana's Café", "a@b.com", "business", "Restaurant: Ana's Café\nMenu: x", 3)
+    assert "We got your menu" in sent["text_body"] and "reply if needed" not in sent["text_body"]
+    appmod._send_contact_auto_ack("Ana", "a@b.com", "support", "Help", 4)
+    assert "We received your message" in sent["text_body"]
 
 
 def test_the_normal_contact_form_is_unchanged(client, monkeypatch):

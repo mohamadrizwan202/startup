@@ -1859,6 +1859,16 @@ We will review it and reply if needed.
 PureFyul Support
 support@purefyul.com
 """
+    if subject == "business" and (message or "").startswith("Restaurant: "):  # the homepage sample form
+        body = f"""Hi {clean_name} team,
+
+We got your menu. We'll make a few sample items with calories and protein and email them to you here.
+
+You don't need to do anything now. It's free, and nothing goes live without your OK.
+
+PureFyul
+support@purefyul.com
+"""
 
     send_hostinger_email(
         to_email=email,
@@ -2462,6 +2472,14 @@ def index():
     ))
     if request.args.get("q"):
         resp.headers["X-Robots-Tag"] = "noindex, follow"
+    return resp
+
+
+@app.route("/sample-requested")
+def sample_requested():
+    """Thank-you page after the homepage form."""
+    resp = make_response(render_template("sample_requested.html"))
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     return resp
 
 
@@ -4961,9 +4979,13 @@ def contact():
         subject = request.form.get('subject', '').strip()
         message = request.form.get('message', '').strip()
         shop = " ".join(request.form.get('shop', '').split())[:120]
-        if shop:  # "Send us your menu" on the homepage
+        if shop:  # "Get a free sample" on the homepage: three fields, no name asked
             menu_link = " ".join(request.form.get('menu_link', '').split())[:500]
             message = f"Restaurant: {shop}\nMenu: {menu_link or 'not given'}\n\n{message[:2000]}".strip()
+            name, subject = name or shop, 'business'
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+                flash('Please enter a valid email address.', 'error')
+                return redirect(url_for('index') + '#start')
         
         # Validation
         if not name:
@@ -5041,8 +5063,11 @@ def contact():
                 app.logger.exception("admin_alert_sent=False msg_id=%s err=%s", msg_id, str(e))
             
             # Automation: user auto-reply email (async so the form stays instant)
-            flash('Thank you for your message! We\'ll get back to you soon.', 'success')
-            resp = redirect(url_for('contact', sent='1'), code=303)
+            if shop:
+                resp = redirect(url_for('sample_requested'), code=303)
+            else:
+                flash('Thank you for your message! We\'ll get back to you soon.', 'success')
+                resp = redirect(url_for('contact', sent='1'), code=303)
 
             if msg_id and os.getenv('CONTACT_NOTIFICATIONS_ENABLED', '1') == '1':
                 admin_url = f"{request.host_url.rstrip('/')}{url_for('admin_contact_detail', msg_id=msg_id)}"

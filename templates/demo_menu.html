@@ -193,10 +193,10 @@
     <section class="cta">
       <div>
         <h2>Want this for your whole menu?</h2>
-        {% if demo.is_example %}<p>Send us your menu and we'll set it up with your recipes. Free for 30 days, no card needed.</p>{% else %}
+        {% if demo.is_example %}<p>Send a link to your menu and we'll email you a few of your own items. No card needed.</p>{% else %}
         <p>Reply YES to my email and I'll set it up with your real recipes. Free for 30 days, no card needed.</p>{% endif %}
       </div>
-      {% if demo.is_example %}<a href="/#start">Send us your menu</a>{% else %}<a href="/contact">Or send a message</a>{% endif %}
+      {% if demo.is_example %}<a href="/#start">Get a free sample</a>{% else %}<a href="/contact">Or send a message</a>{% endif %}
     </section>
 
     <p class="fine">Nutrition values are estimates from USDA-based ingredient data and estimated portions; they are not lab-tested.{% if not demo.is_example %} {{ demo.business }} is not affiliated with PureFyul; this page was prepared as a private example.{% endif %}</p>

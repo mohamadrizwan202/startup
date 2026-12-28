@@ -96,7 +96,7 @@ def test_home_nav_shows_login_for_guests():
     _, html = _home()
     nav = html.split('id="h-nav-links"', 1)[1].split("</div>", 1)[0]
     assert "Log in" in nav
-    assert "Example menu" in nav and "Send us your menu" in html
+    assert "Example menu" in nav and "Get a free sample" in html
     assert "Log out" not in nav
 
 

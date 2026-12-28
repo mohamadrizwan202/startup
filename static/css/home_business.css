@@ -21,17 +21,15 @@
 .b-extra[aria-pressed="true"]::before{content:"\2713  "}
 .b-extra:focus-visible,.b-form input:focus-visible,.b-form textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 
-.b-foods{padding:44px 0;border-bottom:1px solid var(--line)}
-.b-foods .h-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 40px}
-.b-foods__t{font-size:16px;font-weight:600;letter-spacing:0;color:var(--muted);margin:0}
-.b-foods ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:19px;font-weight:600;letter-spacing:-.02em}
-
-.b-why{padding:120px 0 0}
-.b-why .h-h2{max-width:900px}
-.b-why__list{margin:56px 0 0}
-.b-why__list div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 60px;padding:28px 0;border-top:1px solid #DCD3C2}
-.b-why__list dt{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
-.b-why__list dd{margin:0;font-size:18px;line-height:1.6;color:var(--muted)}
+.b-steps{padding:100px 0 110px}
+.b-steps ol{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;counter-reset:s}
+.b-steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:20px}
+.b-steps h3{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.b-steps h3::before{content:counter(s) ". "}
+.b-steps li p{margin-top:8px;font-size:18px;line-height:1.5;color:var(--muted)}
+.b-steps__foods{margin-top:48px;font-size:17px;line-height:1.6;color:var(--muted)}
+.b-done{padding:80px 0 120px}
+.b-done ol{padding-left:1.3em;margin:0 0 36px;font-size:20px;line-height:1.7;max-width:640px}
 
 .b-price{padding:20px 0 130px}
 .b-price__in{display:flex;flex-wrap:wrap;gap:50px 70px;align-items:center}
@@ -50,17 +48,15 @@
 .b-form input:not([type=hidden]),.b-form textarea{width:100%;min-height:48px;padding:11px 14px;border:1.5px solid #B9AF9C;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
 .b-form input::placeholder{color:#6F6A5F}
 .b-form textarea{resize:vertical}
-.b-form__two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
 .b-form__legal{font-size:14px;color:var(--muted)}
 .b-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #how,#pricing,#faq{scroll-margin-top:90px}
 
 @media (max-width:900px){
   .b-phone{flex:1 1 100%;max-width:440px}
-  .b-why{padding-top:80px}
-  .b-why__list{margin-top:36px}
-  .b-why__list div{grid-template-columns:minmax(0,1fr);padding:22px 0}
-  .b-why__list dt{font-size:22px}
+  .b-steps{padding:70px 0 80px}
+  .b-steps ol{grid-template-columns:minmax(0,1fr);gap:26px;margin-top:32px}
+  .b-steps li p{font-size:17px}
   .b-price{padding-bottom:90px}
   .b-start{padding-bottom:80px}
   .b-start__box{padding:32px 20px;border-radius:26px}
@@ -72,3 +68,4 @@
   .b-phone{flex:none;width:100%}
   .h-hero.b-hero{height:auto}
 }
+.b-hero .h-h1 .serif{margin-top:.12em}
