@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% if for_owners %}
+  <title>Example Menu with Nutrition Facts for Restaurants | PureFyul</title>
+  <meta name="description" content="See the menu page your customers open with a QR code: calories, protein and more for every item, and a screen they show to your staff.">
+  {% else %}
+  <title>{{ menu.business }} menu: calories and protein</title>
+  <meta name="description" content="Calories, protein and more for the food at {{ menu.business }}.">
+  {% endif %}
+  <link rel="canonical" href="{{ canonical }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cafe_menu.css') }}?v=1">
+  <meta name="theme-color" content="{{ menu.color }}">
+</head>
+<body style="--brand:{{ menu.color }}">
+  {% if for_owners %}
+  <div class="note"><div class="wrap"><strong>This is what your customers would see.</strong> Sample Café and its recipes are made up. <a href="/#start">Get a free sample with your items</a></div></div>
+  {% elif menu.is_draft %}
+  <div class="note"><div class="wrap"><strong>Draft for {{ menu.business }}.</strong> Please check every item before customers see it.</div></div>
+  {% elif menu.is_example %}
+  <div class="note"><div class="wrap">Sample Café is made up. This page shows how a real one works.</div></div>
+  {% endif %}
+
+  <header class="top"><div class="wrap">
+    <h1>{{ menu.business }}</h1>
+    <p>Tap an item to see what's in it or change it.</p>
+  </div></header>
+
+  {% if sections | length > 1 %}
+  <nav class="jump" aria-label="Menu sections"><div class="wrap">
+    {% for s in sections %}<a href="#s{{ loop.index }}">{{ s.name }}</a>{% endfor %}
+  </div></nav>
+  {% endif %}
+
+  <main class="wrap">
+    {% for s in sections %}
+    <section class="section" id="s{{ loop.index }}" aria-labelledby="h{{ loop.index }}">
+      <h2 id="h{{ loop.index }}">{{ s.name }}</h2>
+      {% for i in s['items'] %}
+      <button type="button" class="item" data-item="{{ i.id }}" aria-haspopup="dialog">
+        <span><b>{{ i.name }}</b><small>{{ i.note or i.made_with }}</small></span>
+        {% if i.totals %}
+        <span class="n"><strong>{{ i.totals.calories | round | int }} cal</strong><small>{{ i.totals.protein | round | int }} g protein</small></span>
+        {% else %}
+        <span class="n"><small>Ask the staff</small></span>
+        {% endif %}
+      </button>
+      {% endfor %}
+    </section>
+    {% endfor %}
+
+    <footer class="foot">
+      <p><strong>Have an allergy? Tell the staff.</strong> This page does not list allergens.</p>
+      <p>Numbers are estimates from the café's recipes. They change a little with every serving. 2,000 calories a day is used for general nutrition advice, but calorie needs vary.</p>
+      <p>Nutrition by <a href="/">PureFyul</a></p>
+    </footer>
+  </main>
+
+  <dialog id="sheet" aria-labelledby="d-name">
+    <div class="dish" id="dish" tabindex="-1">
+      <div class="dish__top"><h2 id="d-name"></h2><button type="button" class="close" id="d-close" aria-label="Close">&times;</button></div>
+      <p class="made" id="d-made"></p>
+      <div id="d-numbers">
+        <div class="big" aria-live="polite" aria-atomic="true"><div><b id="n-calories"></b><span>calories</span></div><div><b id="n-protein"></b><span>protein</span></div></div>
+        <div class="rest" id="d-rest"></div>
+      </div>
+      <p class="made" id="d-none" hidden>We don't have all the numbers for this one yet. Ask the staff.</p>
+      <div id="d-add"><h3>Add</h3><div class="chips"></div></div>
+      <div id="d-no"><h3>Leave out</h3><div class="chips"></div></div>
+    </div>
+    <div class="order" id="order" tabindex="-1" hidden>
+      <p>For the staff</p>
+      <h2 id="o-name"></h2>
+      <ul id="o-list"></ul>
+      <p class="hint"><strong>Show this to the staff to order.</strong> Nothing has been sent from your phone. Extras may cost more.</p>
+    </div>
+    <div class="bar"><button type="button" class="main" id="d-show">Show this to staff</button></div>
+  </dialog>
+
+  <script id="menu-data" type="application/json" nonce="{{ csp_nonce }}">{{ sections | tojson }}</script>
+  <script nonce="{{ csp_nonce }}">
+  (function () {
+    var items = {};
+    JSON.parse(document.getElementById('menu-data').textContent).forEach(function (s) { s.items.forEach(function (i) { items[i.id] = i; }); });
+    var $ = function (id) { return document.getElementById(id); };
+    var sheet = $('sheet'), item = null, staff = false, inHistory = false;
+
+    function chips(box, list, cls) {
+      box.hidden = !list.length;
+      var row = box.querySelector('.chips');
+      row.textContent = '';
+      list.forEach(function (part, n) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip ' + cls; b.textContent = part.name; b.dataset.n = n;
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+          numbers();
+        });
+        row.appendChild(b);
+      });
+    }
+    function picked(box, list) {
+      return Array.prototype.map.call(box.querySelectorAll('.chip[aria-pressed="true"]'), function (b) { return list[+b.dataset.n]; });
+    }
+    function numbers() {
+      if (!item.totals) return;
+      var t = Object.assign({}, item.totals);
+      picked($('d-add'), item.extras).forEach(function (p) { for (var k in t) t[k] += p[k]; });
+      picked($('d-no'), item.leave_out).forEach(function (p) { for (var k in t) t[k] -= p[k]; });
+      var r = function (k) { return Math.max(0, Math.round(t[k])); };
+      $('n-calories').textContent = r('calories');
+      $('n-protein').textContent = r('protein') + ' g';
+      $('d-rest').textContent = '';
+      [['carbs', 'g carbs'], ['fat', 'g fat'], ['fiber', 'g fiber'], ['sugar', 'g sugar'], ['sodium', 'mg sodium']].forEach(function (x) {
+        var s = document.createElement('span'); s.textContent = r(x[0]) + ' ' + x[1]; $('d-rest').appendChild(s);
+      });
+    }
+    function view(forStaff) {
+      staff = forStaff;
+      $('dish').hidden = staff; $('order').hidden = !staff;
+      sheet.classList.toggle('staff', staff);
+      sheet.setAttribute('aria-labelledby', staff ? 'o-name' : 'd-name');
+      $('d-show').textContent = staff ? 'Back to the menu item' : 'Show this to staff';
+      (staff ? $('order') : $('dish')).focus();
+      (staff ? $('order') : $('dish')).scrollTop = 0;
+    }
+    function line(list, cls, word, name) {
+      var li = document.createElement('li'), s = document.createElement('span');
+      li.className = cls; s.textContent = word; li.appendChild(s); li.appendChild(document.createTextNode(name));
+      list.appendChild(li);
+    }
+    function open(id) {
+      item = items[id];
+      $('d-name').textContent = item.name;
+      $('d-made').textContent = item.made_with;
+      $('d-numbers').hidden = !item.totals; $('d-none').hidden = !!item.totals;
+      chips($('d-add'), item.extras, 'add'); chips($('d-no'), item.leave_out, 'no');
+      numbers();
+      sheet.showModal(); view(false);
+      history.pushState({ sheet: 1 }, ''); inHistory = true;   // the phone's Back button closes the item, not the page
+      document.documentElement.style.overflow = 'hidden';
+    }
+    sheet.addEventListener('close', function () {
+      document.documentElement.style.overflow = '';
+      if (inHistory) { inHistory = false; history.back(); }
+    });
+    window.addEventListener('popstate', function () {
+      if (!sheet.open) return;
+      if (staff) { view(false); history.pushState({ sheet: 1 }, ''); return; }
+      inHistory = false; sheet.close();
+    });
+    document.querySelectorAll('.item').forEach(function (b) { b.addEventListener('click', function () { open(b.dataset.item); }); });
+    $('d-close').addEventListener('click', function () { sheet.close(); });
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
+    $('d-show').addEventListener('click', function () {
+      if (staff) { view(false); return; }
+      $('o-name').textContent = item.name;
+      var list = $('o-list'); list.textContent = '';
+      picked($('d-add'), item.extras).forEach(function (p) { line(list, 'add', 'ADD', p.name); });
+      picked($('d-no'), item.leave_out).forEach(function (p) { line(list, 'no', 'NO', p.name); });
+      if (!list.children.length) line(list, '', '', 'No changes');
+      view(true);
+    });
+  })();
+  </script>
+</body>
+</html>

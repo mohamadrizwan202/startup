@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _home():
     client = appmod.app.test_client()
-    resp = client.get("/")
+    resp = client.get("/recipe-builder")   # the homepage until Dec 2026
     assert resp.status_code == 200
     return resp, resp.get_data(as_text=True)
 
@@ -92,11 +92,11 @@ def test_home_assets_exist():
         assert (ROOT / rel).is_file(), rel
 
 
-def test_home_nav_shows_login_and_signup_for_guests():
+def test_home_nav_shows_login_for_guests():
     _, html = _home()
     nav = html.split('id="h-nav-links"', 1)[1].split("</div>", 1)[0]
     assert "Log in" in nav
-    assert "Sign up" in nav
+    assert "Example menu" in nav and "Get a free sample" in html
     assert "Log out" not in nav
 
 

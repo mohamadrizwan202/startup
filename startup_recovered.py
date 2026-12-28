@@ -1488,7 +1488,7 @@ def sitemap_xml():
 
     # Always-allowed public pages (no per-page lastmod data available)
     static_paths = [
-        "/", "/about", "/pricing", "/contact", "/privacy", "/terms",
+        "/", "/example-menu", "/recipe-builder", "/about", "/pricing", "/contact", "/privacy", "/terms",
         "/ingredients", "/goals", "/blog",
     ]
 
@@ -1857,6 +1857,16 @@ Reference: {msg_id or 'N/A'}
 We will review it and reply if needed.
 
 PureFyul Support
+support@purefyul.com
+"""
+    if subject == "business" and (message or "").startswith("Restaurant: "):  # the homepage sample form
+        body = f"""Hi {clean_name} team,
+
+We got your menu. We'll make a few sample items with calories and protein and email them to you here.
+
+You don't need to do anything now. It's free, and nothing goes live without your OK.
+
+PureFyul
 support@purefyul.com
 """
 
@@ -2442,9 +2452,41 @@ def _pick_existing(items_dict, published_set, preferred_slugs, limit=6):
     return out
 
 
+_HOME_CARD = {"at": 0.0, "card": None}
+
+
 @app.route("/")
 def index():
-    canonical = "https://purefyul.com/"
+    """The business homepage: menu nutrition pages for restaurants and cafés."""
+    import time as _time
+    import menus
+    from nutrition_facts_repository import get_nutrition_facts_exact
+
+    if _HOME_CARD["card"] is None or _time.time() - _HOME_CARD["at"] > 3600:
+        _HOME_CARD.update(at=_time.time(), card=menus.home_card(get_nutrition_facts_exact))
+    resp = make_response(render_template(
+        "home_business.html",
+        canonical_url="https://purefyul.com/",
+        example=menus.MENUS[menus.EXAMPLE_SLUG],
+        hero=_HOME_CARD["card"],
+    ))
+    if request.args.get("q"):
+        resp.headers["X-Robots-Tag"] = "noindex, follow"
+    return resp
+
+
+@app.route("/sample-requested")
+def sample_requested():
+    """Thank-you page after the homepage form."""
+    resp = make_response(render_template("sample_requested.html"))
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
+
+
+@app.route("/recipe-builder")
+def recipe_builder():
+    """The free recipe builder's own page (it was the homepage until Dec 2026)."""
+    canonical = "https://purefyul.com/recipe-builder"
 
     popular_ingredient_slugs = _pick_existing(
         INGREDIENTS,
@@ -2468,7 +2510,7 @@ def index():
     ]
 
     html = render_template(
-        "home_public.html",
+        "recipe_builder.html",
         page_title="Healthy Recipe Builder with Nutrition Facts | PureFyul",
         meta_description="Build smoothies, overnight oats, chia pudding, salad jars, wraps and more for your goal. Recipes in grams with calories and protein. Free, no sign-up.",
         canonical_url=canonical,
@@ -3139,7 +3181,7 @@ def register():
             app.logger.info("SESSION user_id after set=%s", session.get("user_id"))
             
             flash('Registration successful!', 'success')
-            return redirect(next_url) if next_url else redirect(url_for('index'))
+            return redirect(next_url) if next_url else redirect(url_for('app_home'))
         except Exception as e:
             if conn is not None:
                 try:
@@ -3230,7 +3272,7 @@ def login():
         
         flash('Login successful!', 'success')
         
-        return redirect(next_url) if next_url else redirect(url_for('index'))
+        return redirect(next_url) if next_url else redirect(url_for('app_home'))
     
     return render_template('login.html', next_url=next_url)
 
@@ -4371,6 +4413,64 @@ def business_demo(slug):
     return response
 
 
+@app.route("/menu/<slug>")
+def cafe_menu(slug):
+    """A café's live menu: the page customers see after scanning the QR code."""
+    import menus
+    menu = menus.get_menu(slug)
+    if not menu:
+        abort(404)
+    slug = slug.strip().lower()
+    if not menu.get("is_draft") and request.method == "GET":
+        menus.record_open(slug, request.args.get("from"), request.headers.get("User-Agent", ""))
+    return _render_cafe_menu(menu, canonical=f"https://purefyul.com/menu/{slug}")
+
+
+@app.route("/example-menu")
+def example_menu():
+    """The public example: a made-up café's menu page, with a note for owners on top."""
+    import menus
+    return _render_cafe_menu(menus.MENUS[menus.EXAMPLE_SLUG], canonical="https://purefyul.com/example-menu", for_owners=True)
+
+
+def _render_cafe_menu(menu, canonical, for_owners=False):
+    import menus
+    from nutrition_facts_repository import get_nutrition_facts_exact
+
+    response = make_response(render_template(
+        "cafe_menu.html", menu=menu, sections=menus.page_data(menu, get_nutrition_facts_exact),
+        canonical=canonical, for_owners=for_owners,
+    ))
+    if menu.get("is_draft") or (menu.get("is_example") and not for_owners):
+        response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@app.route("/menu/<slug>/card")
+def cafe_menu_card(slug):
+    """The printable QR card for a café's tables and counter."""
+    import menus
+    menu = menus.get_menu(slug)
+    if not menu:
+        abort(404)
+    slug = slug.strip().lower()
+    # Printed codes can't be changed: /menu/<slug> must keep working for as long as cards are out.
+    response = make_response(render_template(
+        "cafe_menu_card.html", menu=menu, address=f"purefyul.com/menu/{slug}",
+        qr=menus.qr_svg(f"https://purefyul.com/menu/{slug}?from=qr"),
+    ))
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@app.route("/admin/menus")
+def admin_menus():
+    """Admin: every live menu, its card and how often it was opened."""
+    admin_required()
+    import menus
+    return render_template("admin_menus.html", menus=menus.MENUS, opens=menus.opens())
+
+
 @app.route("/recipes")
 @login_required
 def recipes():
@@ -4921,6 +5021,14 @@ def contact():
         email = request.form.get('email', '').strip()
         subject = request.form.get('subject', '').strip()
         message = request.form.get('message', '').strip()
+        shop = " ".join(request.form.get('shop', '').split())[:120]
+        if shop:  # "Get a free sample" on the homepage: three fields, no name asked
+            menu_link = " ".join(request.form.get('menu_link', '').split())[:500]
+            message = f"Restaurant: {shop}\nMenu: {menu_link or 'not given'}\n\n{message[:2000]}".strip()
+            name, subject = name or shop, 'business'
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+                flash('Please enter a valid email address.', 'error')
+                return redirect(url_for('index') + '#start')
         
         # Validation
         if not name:
@@ -4998,8 +5106,11 @@ def contact():
                 app.logger.exception("admin_alert_sent=False msg_id=%s err=%s", msg_id, str(e))
             
             # Automation: user auto-reply email (async so the form stays instant)
-            flash('Thank you for your message! We\'ll get back to you soon.', 'success')
-            resp = redirect(url_for('contact', sent='1'), code=303)
+            if shop:
+                resp = redirect(url_for('sample_requested'), code=303)
+            else:
+                flash('Thank you for your message! We\'ll get back to you soon.', 'success')
+                resp = redirect(url_for('contact', sent='1'), code=303)
 
             if msg_id and os.getenv('CONTACT_NOTIFICATIONS_ENABLED', '1') == '1':
                 admin_url = f"{request.host_url.rstrip('/')}{url_for('admin_contact_detail', msg_id=msg_id)}"

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Café menus</title>
+  <style>
+    body{margin:0 auto;max-width:860px;padding:28px 20px;font:16px/1.5 system-ui,sans-serif;color:#15181a}
+    .t{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:12px 10px 12px 0;border-bottom:1px solid #dde1df;text-align:left}
+    .num{text-align:right;font-variant-numeric:tabular-nums}small{color:#59615e}
+  </style>
+</head>
+<body>
+  <h1>Café menus</h1>
+  {% if opens is none %}<p><strong>The open counter isn't set up yet.</strong> Run migrations/039_menu_opens.py once.</p>{% endif %}
+  <div class="t"><table>
+    <thead><tr><th>Café</th><th class="num">QR opens, 7 days</th><th class="num">Link opens, 7 days</th><th class="num">All opens</th><th>Pages</th></tr></thead>
+    <tbody>
+    {% for slug, m in menus.items() %}
+    {% set o = (opens or {}).get(slug, {}) %}
+    <tr>
+      <td>{{ m.business }}{% if m.is_draft %} <small>(draft)</small>{% endif %}</td>
+      <td class="num">{{ o.get("qr_week", 0) if opens is not none else "–" }}</td>
+      <td class="num">{{ o.get("link_week", 0) if opens is not none else "–" }}</td>
+      <td class="num">{{ o.get("all", 0) if opens is not none else "–" }}</td>
+      <td><a href="{{ url_for('cafe_menu', slug=slug) }}">Menu</a> · <a href="{{ url_for('cafe_menu_card', slug=slug) }}">QR cards</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p><small>One person opening the page twice counts as 2 opens. Drafts aren't counted.</small></p>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=21">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home_business.css') }}?v=2">
+  <meta name="theme-color" content="#0B1310">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
+  {% set page_title = "We got your menu | PureFyul" %}
+  {% include "_seo_head.html" %}
+</head>
+<body class="h-body">
+  <a class="h-skip" href="#main">Skip to content</a>
+  {% include "_site_header.html" %}
+  <main id="main">
+    <section class="h-hero h-hero--page c-hero" aria-labelledby="d-title">
+      <div class="h-blob" aria-hidden="true" style="width:420px;height:420px;background:#3FA36B;opacity:.28;bottom:-200px;left:-120px"></div>
+      <div class="h-wrap h-hero__in">
+        <div class="h-hero__copy">
+          <h1 class="h-h1" id="d-title">We got <span class="serif">your menu.</span></h1>
+          <p class="h-hero__sub">You don't need to do anything now. Your sample comes to your email.</p>
+        </div>
+      </div>
+    </section>
+    <section class="b-done" aria-label="What happens next">
+      <div class="h-wrap">
+        <ol>
+          <li>We look at your menu.</li>
+          <li>We make a few items with calories and protein.</li>
+          <li>We email you the link. If you like it, your free 30 days start when your page goes live.</li>
+        </ol>
+        <a class="h-btn h-btn--ink" href="{{ url_for('example_menu') }}">See an example while you wait</a>
+      </div>
+    </section>
+  </main>
+  {% include "_site_footer.html" %}
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      try {
+        if (!sessionStorage.getItem('pf_contact_topic')) return;
+        sessionStorage.removeItem('pf_contact_topic');
+        if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'sample_form', topic: 'business', transport_type: 'beacon' });
+      } catch (e) {}
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=7" defer></script>
+</body>
+</html>

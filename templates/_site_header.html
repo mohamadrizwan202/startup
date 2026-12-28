@@ -3,10 +3,9 @@
       <a class="h-logo" href="{{ url_for('index') }}" aria-label="PureFyul home">PureFyul<i aria-hidden="true"></i></a>
       <nav class="h-nav" aria-label="Primary">
         <div class="h-nav__links" id="h-nav-links">
-          <a class="h-navlink" href="/#types">Recipe types</a>
-          <a class="h-navlink" href="/about">About</a>
-          <a class="h-navlink" href="/pricing">Pricing</a>
-          <a class="h-navlink" href="/blog">Blog</a>
+          <a class="h-navlink" href="/#how">How it works</a>
+          <a class="h-navlink" href="/example-menu">Example menu</a>
+          <a class="h-navlink" href="/#pricing">Pricing</a>
           {% if current_user.is_authenticated %}
           {% set acct_email = current_user.email or "" %}
           <details class="h-acct" data-h-acct>
@@ -17,6 +16,7 @@
             </summary>
             <div class="h-acct__menu">
               <p class="h-acct__who">Signed in as<br><b>{{ acct_email }}</b></p>
+              <a href="/app">Recipe builder</a>
               <a href="/recipes">My Recipes</a>
               <a href="/mealplanner">Meal Planner</a>
               <a class="h-acct__out" href="{{ url_for('logout') }}">Log out</a>
@@ -24,11 +24,10 @@
           </details>
           {% else %}
           <a class="h-navlink" href="{{ url_for('login') }}">Log in</a>
-          <a class="h-btn h-btn--line h-btn--sm" href="{{ url_for('register') }}">Sign up</a>
           {% endif %}
         </div>
         <button class="h-toggle" type="button" data-h-toggle aria-controls="h-nav-links" aria-expanded="false">Menu</button>
-        <a class="h-btn h-btn--hot h-btn--sm h-hide-sm" href="/app">Build a recipe</a>
+        <a class="h-btn h-btn--hot h-btn--sm h-hide-sm" href="/#start">Get a free sample</a>
       </nav>
     </div>
   </header>
