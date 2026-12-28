@@ -2459,15 +2459,15 @@ _HOME_CARD = {"at": 0.0, "card": None}
 def index():
     """The business homepage: menu nutrition pages for restaurants and cafés."""
     import time as _time
-    import demo_menus
+    import menus
     from nutrition_facts_repository import get_nutrition_facts_exact
 
     if _HOME_CARD["card"] is None or _time.time() - _HOME_CARD["at"] > 3600:
-        _HOME_CARD.update(at=_time.time(), card=demo_menus.home_card(get_nutrition_facts_exact))
+        _HOME_CARD.update(at=_time.time(), card=menus.home_card(get_nutrition_facts_exact))
     resp = make_response(render_template(
         "home_business.html",
         canonical_url="https://purefyul.com/",
-        example=demo_menus.EXAMPLE,
+        example=menus.MENUS[menus.EXAMPLE_SLUG],
         hero=_HOME_CARD["card"],
     ))
     if request.args.get("q"):
@@ -4363,23 +4363,6 @@ def business_demo(slug):
         # a real visit to a published Growth Agent demo (not the owner's preview)
         demo_store.record_view(slug, request.headers.get("User-Agent", ""), request.method)
 
-    response = _render_demo(demo, slug)
-    response.headers["X-Robots-Tag"] = "noindex, nofollow"
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
-
-@app.route("/example-menu")
-def example_menu():
-    """The public example: the same menu page, for a made-up café."""
-    import demo_menus
-    return _render_demo(demo_menus.EXAMPLE, "example")
-
-
-def _render_demo(demo, slug):
-    import demo_menus
-    from nutrition_facts_repository import get_nutrition_facts_exact
-
     facts = {}
     for lookup_name in demo_menus.all_lookup_names(demo):
         try:
@@ -4425,7 +4408,67 @@ def _render_demo(demo, slug):
         video_kind=video_kind,
         video_src=video_src,
     ))
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.route("/menu/<slug>")
+def cafe_menu(slug):
+    """A café's live menu: the page customers see after scanning the QR code."""
+    import menus
+    menu = menus.get_menu(slug)
+    if not menu:
+        abort(404)
+    slug = slug.strip().lower()
+    if not menu.get("is_draft") and request.method == "GET":
+        menus.record_open(slug, request.args.get("from"), request.headers.get("User-Agent", ""))
+    return _render_cafe_menu(menu, canonical=f"https://purefyul.com/menu/{slug}")
+
+
+@app.route("/example-menu")
+def example_menu():
+    """The public example: a made-up café's menu page, with a note for owners on top."""
+    import menus
+    return _render_cafe_menu(menus.MENUS[menus.EXAMPLE_SLUG], canonical="https://purefyul.com/example-menu", for_owners=True)
+
+
+def _render_cafe_menu(menu, canonical, for_owners=False):
+    import menus
+    from nutrition_facts_repository import get_nutrition_facts_exact
+
+    response = make_response(render_template(
+        "cafe_menu.html", menu=menu, sections=menus.page_data(menu, get_nutrition_facts_exact),
+        canonical=canonical, for_owners=for_owners,
+    ))
+    if menu.get("is_draft") or (menu.get("is_example") and not for_owners):
+        response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@app.route("/menu/<slug>/card")
+def cafe_menu_card(slug):
+    """The printable QR card for a café's tables and counter."""
+    import menus
+    menu = menus.get_menu(slug)
+    if not menu:
+        abort(404)
+    slug = slug.strip().lower()
+    # Printed codes can't be changed: /menu/<slug> must keep working for as long as cards are out.
+    response = make_response(render_template(
+        "cafe_menu_card.html", menu=menu, address=f"purefyul.com/menu/{slug}",
+        qr=menus.qr_svg(f"https://purefyul.com/menu/{slug}?from=qr"),
+    ))
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@app.route("/admin/menus")
+def admin_menus():
+    """Admin: every live menu, its card and how often it was opened."""
+    admin_required()
+    import menus
+    return render_template("admin_menus.html", menus=menus.MENUS, opens=menus.opens())
 
 
 @app.route("/recipes")

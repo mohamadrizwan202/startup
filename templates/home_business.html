@@ -75,7 +75,7 @@
           <div class="b-phone__bar"><strong>{{ example.business }}</strong><span>Example menu</span></div>
           <div class="b-phone__body" id="b-try">
             <h2 class="b-dish">{{ hero.name }}</h2>
-            <p class="b-dish__in">{{ hero.ingredient_names | join(", ") | capitalize }}</p>
+            <p class="b-dish__in">{{ hero.made_with }}</p>
             <div class="b-nums" aria-live="polite" aria-atomic="true">
               <div><b data-k="calories">{{ hero.totals.calories | round | int }}</b><span>calories</span></div>
               <div><b><i data-k="protein">{{ hero.totals.protein | round | int }}</i> g</b><span>protein</span></div>
@@ -84,7 +84,7 @@
             <p class="b-try__ask">Try it. Tap an extra:</p>
             <div class="b-extras">
               {% for x in hero.extras %}
-              <button type="button" class="b-extra" aria-pressed="false" data-calories="{{ x.calories }}" data-protein="{{ x.protein }}" data-fiber="{{ x.fiber }}">{{ x.label }}</button>
+              <button type="button" class="b-extra" aria-pressed="false" data-calories="{{ x.calories }}" data-protein="{{ x.protein }}" data-fiber="{{ x.fiber }}">{{ x.name }}</button>
               {% endfor %}
             </div>
           </div>

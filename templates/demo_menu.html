@@ -3,14 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% if demo.is_example %}
-  <title>Example Menu with Nutrition Facts for Restaurants | PureFyul</title>
-  <meta name="description" content="See how a restaurant or café menu looks with calories, protein and more for every item. Add an extra and watch the numbers change.">
-  <link rel="canonical" href="https://purefyul.com/example-menu">
-  {% else %}
   <meta name="robots" content="noindex, nofollow">
   <title>{{ demo.business }} menu nutrition · PureFyul</title>
-  {% endif %}
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
   <style>
     @font-face { font-family: "PF Sans"; src: url("{{ url_for('static', filename='fonts/home/Inter-Regular.woff') }}") format("woff"); font-weight: 400 500; font-display: swap; }
@@ -130,21 +124,16 @@
   <header class="top">
     <div class="wrap">
       <a class="logo" href="/">PureFyul<span>.</span></a>
-      <div class="prepared">{% if demo.is_example %}<strong>Example menu</strong><br>{{ demo.place }}{% else %}Prepared for <strong>{{ demo.business }}</strong><br>{{ demo.place }}{% endif %}</div>
+      <div class="prepared">Prepared for <strong>{{ demo.business }}</strong><br>{{ demo.place }}</div>
     </div>
   </header>
 
   <main class="wrap">
     <div class="hero-row{% if not video_kind and not demo.story %} no-video{% endif %}">
     <section class="hero">
-      {% if demo.is_example %}
-      <h1>This is what your <em>customers</em> would see.</h1>
-      <p class="lead">Sample Café is made up, and so is its menu. Tap "Edit ingredients" on any item, add an extra and watch the numbers change.</p>
-      {% else %}
       <p class="eyebrow">A private preview for {{ demo.business }}</p>
       <h1>Your menu, with the <em>nutrition</em> worked out.</h1>
       <p class="lead">Calories, protein and goal labels for your items, ready for your menu or a QR code. Win health-focused customers, sell more add-ons, and launch new items faster. Tap "Edit ingredients" on any item to try it.</p>
-      {% endif %}
     </section>
 
     {% if demo.story and not video_kind %}
@@ -182,10 +171,8 @@
     {% endif %}
     </div>
 
-    {% if demo.is_example %}<h2>{{ demo.business }} menu</h2>
-    <p class="section-note">The amounts are made up. On your page they come from your recipes.</p>
-    {% else %}<h2>Your items</h2>
-    <p class="section-note">Built from {{ demo.menu_source }}. Portions are our estimates, so adjust them to your recipe.</p>{% endif %}
+    <h2>Your items</h2>
+    <p class="section-note">Built from {{ demo.menu_source }}. Portions are our estimates, so adjust them to your recipe.</p>
     <div class="grid" id="demo-grid"></div>
     <button type="button" class="more" id="demo-more" hidden>Show 3 more items</button>
 
@@ -193,13 +180,12 @@
     <section class="cta">
       <div>
         <h2>Want this for your whole menu?</h2>
-        {% if demo.is_example %}<p>Send a link to your menu and we'll email you a few of your own items. No card needed.</p>{% else %}
-        <p>Reply YES to my email and I'll set it up with your real recipes. Free for 30 days, no card needed.</p>{% endif %}
+        <p>Reply YES to my email and I'll set it up with your real recipes. Free for 30 days, no card needed.</p>
       </div>
-      {% if demo.is_example %}<a href="/#start">Get a free sample</a>{% else %}<a href="/contact">Or send a message</a>{% endif %}
+      <a href="/contact">Or send a message</a>
     </section>
 
-    <p class="fine">Nutrition values are estimates from USDA-based ingredient data and estimated portions; they are not lab-tested.{% if not demo.is_example %} {{ demo.business }} is not affiliated with PureFyul; this page was prepared as a private example.{% endif %}</p>
+    <p class="fine">Nutrition values are estimates from USDA-based ingredient data and estimated portions; they are not lab-tested. {{ demo.business }} is not affiliated with PureFyul; this page was prepared as a private example.</p>
   </main>
 
   <script nonce="{{ csp_nonce }}">

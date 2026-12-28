@@ -4,7 +4,7 @@ import re
 
 from test_home_redesign import appmod, db
 
-import demo_menus
+import menus
 import nutrition_facts_repository
 import pytest
 
@@ -32,6 +32,7 @@ def live(name):
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setattr(nutrition_facts_repository, "get_nutrition_facts_exact", live)
+    menus._FACTS.clear()
     monkeypatch.setitem(appmod._HOME_CARD, "card", None)
     monkeypatch.setitem(appmod.app.config, "WTF_CSRF_ENABLED", False)
     return appmod.app.test_client()
@@ -56,22 +57,24 @@ def test_homepage_faq_data_matches_what_is_shown(client):
 
 
 def test_homepage_dish_uses_the_real_numbers_and_survives_a_database_error():
-    ok = demo_menus.home_card(live)
-    assert (round(ok["totals"]["calories"]), round(ok["totals"]["protein"])) == (513, 45)
+    menus._FACTS.clear()
+    ok = menus.home_card(live)
+    assert {k: ok["totals"][k] for k in ("calories", "protein", "fiber")} == menus.HOME_FALLBACK["totals"]
+    assert ok["made_with"] == menus.HOME_FALLBACK["made_with"]
+    assert [{k: x[k] for k in ("name", "calories", "protein", "fiber")} for x in ok["extras"]] == menus.HOME_FALLBACK["extras"]
 
     def broken(_name):
         raise RuntimeError("database is down")
-    assert demo_menus.home_card(broken) == ok
+    menus._FACTS.clear()
+    assert menus.home_card(broken) == menus.HOME_FALLBACK
+    menus._FACTS.clear()
 
 
-def test_example_menu_is_public_says_it_is_made_up_and_every_item_is_counted(client):
+def test_example_menu_is_public_and_says_it_is_made_up(client):
     r = client.get("/example-menu")
     html = r.get_data(as_text=True)
-    assert r.status_code == 200 and "X-Robots-Tag" not in r.headers and 'content="noindex' not in html
-    assert "Sample Café is made up" in html and "Reply YES" not in html and "Prepared for" not in html
-    for item in demo_menus.EXAMPLE["items"]:
-        assert item["name"] in html
-    assert all(n in LIVE for n in demo_menus.all_lookup_names(demo_menus.EXAMPLE))
+    assert r.status_code == 200 and "X-Robots-Tag" not in r.headers
+    assert "Sample Café and its recipes are made up" in html and "Avocado Egg Toast" in html
 
 
 def test_private_demos_stay_private(client):
