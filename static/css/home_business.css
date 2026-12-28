@@ -1,0 +1,74 @@
+/* Business homepage. Uses the colors, type and buttons from home.css. */
+.b-hero{min-height:0}
+.b-hero__in{gap:56px}
+.b-phone{flex:0 1 400px;position:relative;background:var(--cream);color:var(--ink);border-radius:32px;overflow:hidden;border:8px solid #22302A}
+.b-phone__bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;background:#fff;border-bottom:1px solid var(--line);font-size:15px}
+.b-phone__bar span{font-size:13px;color:var(--muted-2)}
+.b-phone__body{padding:24px 22px 26px}
+.b-dish{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:0}
+.b-dish__in{margin-top:8px;font-size:15px;line-height:1.5;color:var(--muted)}
+.b-nums{display:flex;gap:8px;margin:20px 0 22px}
+.b-nums div{flex:1;background:#fff;border-radius:16px;padding:14px 12px}
+.b-nums div:first-child{flex:1.25}
+.b-nums b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b-nums i{font-style:normal}
+.b-nums span{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.b-try__ask{font-size:15px;font-weight:600;margin-bottom:10px}
+.b-extras{display:flex;flex-wrap:wrap;gap:8px}
+.b-extra{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.b-extra::before{content:"+ "}
+.b-extra[aria-pressed="true"]{background:var(--ink);color:#fff}
+.b-extra[aria-pressed="true"]::before{content:"\2713  "}
+.b-extra:focus-visible,.b-form input:focus-visible,.b-form textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+.b-foods{padding:44px 0;border-bottom:1px solid var(--line)}
+.b-foods .h-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 40px}
+.b-foods__t{font-size:16px;font-weight:600;letter-spacing:0;color:var(--muted);margin:0}
+.b-foods ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:19px;font-weight:600;letter-spacing:-.02em}
+
+.b-why{padding:120px 0 0}
+.b-why .h-h2{max-width:900px}
+.b-why__list{margin:56px 0 0}
+.b-why__list div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 60px;padding:28px 0;border-top:1px solid #DCD3C2}
+.b-why__list dt{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+.b-why__list dd{margin:0;font-size:18px;line-height:1.6;color:var(--muted)}
+
+.b-price{padding:20px 0 130px}
+.b-price__in{display:flex;flex-wrap:wrap;gap:50px 70px;align-items:center}
+.b-price__in > div:first-child{flex:1 1 420px}
+.b-price .h-lead{margin-top:22px;max-width:460px}
+.b-plan{flex:1 1 420px;max-width:none}
+
+.b-start{padding:0 0 120px;scroll-margin-top:90px}
+.b-start__box{display:flex;flex-wrap:wrap;gap:44px 60px;background:#FFC3AE;border-radius:34px;padding:60px}
+.b-start__box > div:first-child{flex:1 1 320px}
+.b-start__box > div > p{margin-top:20px;font-size:18px;line-height:1.6;max-width:420px}
+.b-start__mail a,.b-form__legal a{text-decoration:underline;text-underline-offset:3px;color:inherit}
+.b-form{flex:1 1 440px;display:flex;flex-direction:column;gap:18px;background:#fff;border-radius:24px;padding:32px}
+.b-form label{display:block;font-size:15px;font-weight:600;margin-bottom:7px}
+.b-form label span{font-weight:400;color:var(--muted)}
+.b-form input:not([type=hidden]),.b-form textarea{width:100%;min-height:48px;padding:11px 14px;border:1.5px solid #B9AF9C;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+.b-form input::placeholder{color:#6F6A5F}
+.b-form textarea{resize:vertical}
+.b-form__two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.b-form__legal{font-size:14px;color:var(--muted)}
+.b-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#how,#pricing,#faq{scroll-margin-top:90px}
+
+@media (max-width:900px){
+  .b-phone{flex:1 1 100%;max-width:440px}
+  .b-why{padding-top:80px}
+  .b-why__list{margin-top:36px}
+  .b-why__list div{grid-template-columns:minmax(0,1fr);padding:22px 0}
+  .b-why__list dt{font-size:22px}
+  .b-price{padding-bottom:90px}
+  .b-start{padding-bottom:80px}
+  .b-start__box{padding:32px 20px;border-radius:26px}
+  .b-form{padding:22px 18px;flex-basis:100%}
+}
+@media (max-width:900px){
+  .h-hero.b-hero .b-hero__in{display:flex;flex-direction:column;align-items:stretch;gap:44px}
+  .b-hero .h-hero__copy{width:100%;max-width:none;flex:none}
+  .b-phone{flex:none;width:100%}
+  .h-hero.b-hero{height:auto}
+}

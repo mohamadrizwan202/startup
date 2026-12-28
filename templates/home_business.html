@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=21">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home_business.css') }}?v=1">
+  <meta name="theme-color" content="#0B1310">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
+  {% include "_seo_head.html" %}
+<!-- Microsoft Clarity -->
+<script nonce="{{ csp_nonce }}" type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xunbra1zht");
+</script>
+{%- set faqs = [
+  {"q": "What kind of food does it work for?", "a": "Any menu made from ingredients you can list: sandwiches, salads, wraps, grain bowls, breakfast, baked goods, hot plates, smoothies and more. If an ingredient isn't in our food data yet, we tell you before anything goes live."},
+  {"q": "What do I need to send?", "a": "A link to your menu or a photo of it. For the final page we also need what goes into each item and roughly how much, because the numbers are only as good as the recipe."},
+  {"q": "How accurate are the numbers?", "a": "They are estimates, worked out from your ingredients and amounts using a food nutrition table. They are not lab tested. You check every item before customers see it."},
+  {"q": "Does it show allergens?", "a": "Not yet. We are working on it. When it's ready, you will confirm the allergens for every item before they are shown."},
+  {"q": "Does the law require this for my restaurant?", "a": "The federal calorie rule covers chains with 20 or more locations. Smaller restaurants usually choose to do it for their customers. Check your state and city rules too."},
+  {"q": "Do my customers need an app?", "a": "No. They scan the QR code and the page opens in their phone's browser."},
+  {"q": "What happens after the 30 days?", "a": "You decide. Keep it for $49 a month, or tell us to stop and the page comes down. We don't take a card for the trial, so nothing is charged by itself."}
+] -%}
+{%- set faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": []} -%}
+{%- for f in faqs -%}{%- set _ = faq_ld["mainEntity"].append({"@type": "Question", "name": f.q, "acceptedAnswer": {"@type": "Answer", "text": f.a}}) -%}{%- endfor %}
+  <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ faq_ld|tojson }}</script>
+{%- set service_ld = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "PureFyul menu nutrition pages",
+  "serviceType": "Menu nutrition for restaurants and cafés",
+  "provider": {"@type": "Organization", "name": "PureFyul", "url": "https://purefyul.com/"},
+  "areaServed": "US",
+  "description": "We turn a restaurant or café menu into a page customers open with a QR code, with calories, protein and more for every item.",
+  "offers": {"@type": "Offer", "price": "49", "priceCurrency": "USD", "description": "Per month, after a free 30-day trial"}
+} %}
+  <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ service_ld|tojson }}</script>
+</head>
+<body class="h-body">
+  <a class="h-skip" href="#main">Skip to content</a>
+  {% include "_site_header.html" %}
+  {% include "_toast.html" %}
+
+  <main id="main">
+    <section class="h-hero b-hero" aria-labelledby="b-title">
+      <div class="h-blob" aria-hidden="true" style="width:520px;height:520px;background:#FF6B3D;opacity:.26;top:-140px;right:-80px"></div>
+      <div class="h-blob" aria-hidden="true" style="width:460px;height:460px;background:#3FA36B;opacity:.28;bottom:-180px;left:-120px;animation-delay:-6s"></div>
+      <div class="h-hero__dots" aria-hidden="true"></div>
+      <div class="h-wrap h-hero__in b-hero__in">
+        <div class="h-hero__copy">
+          <h1 class="h-h1" id="b-title">
+            <span class="h-word" style="animation-delay:.05s">Your</span>
+            <span class="h-word" style="animation-delay:.12s">menu,</span>
+            <span class="h-word serif" style="animation-delay:.25s">with the nutrition worked out.</span>
+          </h1>
+          <p class="h-hero__sub h-load" style="animation-delay:.5s">For restaurants, cafés and food shops. Customers scan a QR code and see calories and protein for every item. The numbers change when they add an extra. We set it up for you.</p>
+          <div class="h-hero__ctas h-load" style="animation-delay:.62s">
+            <a class="h-btn h-btn--hot" href="#start">Send us your menu <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="h-btn h-btn--ghost" href="{{ url_for('example_menu') }}">See an example menu</a>
+          </div>
+          <p class="h-hero__note h-load" style="animation-delay:.7s">Free for 30 days. No card needed.</p>
+        </div>
+
+        <div class="b-phone h-load" style="animation-delay:.35s">
+          <div class="b-phone__bar"><strong>{{ example.business }}</strong><span>Example menu</span></div>
+          <div class="b-phone__body" id="b-try">
+            <h2 class="b-dish">{{ hero.name }}</h2>
+            <p class="b-dish__in">{{ hero.ingredient_names | join(", ") | capitalize }}</p>
+            <div class="b-nums" aria-live="polite" aria-atomic="true">
+              <div><b data-k="calories">{{ hero.totals.calories | round | int }}</b><span>calories</span></div>
+              <div><b><i data-k="protein">{{ hero.totals.protein | round | int }}</i> g</b><span>protein</span></div>
+              <div><b><i data-k="fiber">{{ hero.totals.fiber | round | int }}</i> g</b><span>fiber</span></div>
+            </div>
+            <p class="b-try__ask">Try it. Tap an extra:</p>
+            <div class="b-extras">
+              {% for x in hero.extras %}
+              <button type="button" class="b-extra" aria-pressed="false" data-calories="{{ x.calories }}" data-protein="{{ x.protein }}" data-fiber="{{ x.fiber }}">{{ x.label }}</button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="b-foods" aria-labelledby="b-foods-title">
+      <div class="h-wrap">
+        <h2 class="b-foods__t" id="b-foods-title">Works for the food you already make</h2>
+        <ul>{% for t in ["Sandwiches", "Salads", "Wraps", "Grain bowls", "Breakfast", "Hot plates", "Baked goods", "Meal prep", "Smoothies"] %}<li>{{ t }}</li>{% endfor %}</ul>
+      </div>
+    </section>
+
+    <section class="b-why" aria-labelledby="b-why-title">
+      <div class="h-wrap">
+        <h2 class="h-h2 rev" id="b-why-title">Fewer questions at the counter. <span class="serif c-hotdk">Easier choices.</span></h2>
+        <dl class="b-why__list">
+          <div class="rev"><dt>"How much protein is in this?"</dt><dd>Customers see it on their phone, so your staff doesn't have to guess.</dd></div>
+          <div class="rev"><dt>Extras show what they add</dt><dd>When a customer adds chicken or avocado, they see the new numbers right away.</dd></div>
+          <div class="rev"><dt>Easy to compare</dt><dd>Labels like "High protein" and "Under 400 kcal" point people to an item that suits them.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="h-how" id="how" aria-labelledby="b-how-title">
+      <div class="h-wrap h-how__in">
+        <div class="h-how__side">
+          <div class="h-how__stick">
+            <h2 class="h-h2" id="b-how-title">You send the menu. <span class="serif c-hotdk">We do the rest.</span></h2>
+            <p class="h-lead">There is no software to learn.</p>
+          </div>
+        </div>
+        <ol class="h-steps">
+          <li class="h-step"><span class="h-step__dot" aria-hidden="true"></span><div><small>Step 1</small><h3>Send your menu</h3><p>A link or a photo is enough to start. We make a few sample items so you can see how it looks.</p></div></li>
+          <li class="h-step"><span class="h-step__dot" aria-hidden="true"></span><div><small>Step 2</small><h3>Check your items</h3><p>You tell us what goes into each item and how much. We work out the numbers and you check them before anything goes live.</p></div></li>
+          <li class="h-step"><span class="h-step__dot" aria-hidden="true"></span><div><small>Step 3</small><h3>Put out the QR code</h3><p>Place it on the counter, the tables or your website. When your menu changes, tell us and we update the page.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="b-price" id="pricing" aria-labelledby="b-price-title">
+      <div class="h-wrap b-price__in">
+        <div class="rev">
+          <h2 class="h-h2" id="b-price-title">One price. <span class="serif c-hotdk">Setup included.</span></h2>
+          <p class="h-lead">We're looking for our first 5 restaurants. Try it free for 30 days and tell us what your customers say.</p>
+        </div>
+        <div class="h-plan h-plan--pro b-plan">
+          <div class="h-plan__in">
+            <div class="h-plan__price">$49<span> a month</span></div>
+            <div class="h-plan__note">After 30 free days. Stop anytime.</div>
+            <ul><li>Up to 40 menu items</li><li>Your own menu page and QR code</li><li>Calories, protein, carbs, fat, fiber, sugar and sodium</li><li>Extras that change the numbers</li><li>We set it up and update it for you</li></ul>
+            <a class="h-btn h-btn--hot h-btn--block" href="#start">Start free</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="h-faq" id="faq" aria-labelledby="b-faq-title">
+      <div class="h-wrap h-faq__in">
+        <div class="h-faq__side rev"><h2 class="h-h2" id="b-faq-title">Good <span class="serif c-hotdk">questions</span></h2></div>
+        <div class="h-faq__list">
+          {% for f in faqs %}
+          <details class="rev">
+            <summary>{{ f.q }}</summary>
+            <p>{{ f.a }}</p>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="b-start" id="start" aria-labelledby="b-start-title">
+      <div class="h-wrap">
+        <div class="b-start__box">
+          <div>
+            <h2 class="h-h2" id="b-start-title">Send us <span class="serif">your menu</span></h2>
+            <p>We'll look at it and email you back. No card, and nothing goes live without your OK.</p>
+            <p class="b-start__mail">Have a photo instead? Email it to <a href="mailto:support@purefyul.com?subject=Our%20menu">support@purefyul.com</a>.</p>
+          </div>
+          <form class="b-form" method="POST" action="{{ url_for('contact') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="subject" value="business">
+            <div class="b-hp" aria-hidden="true"><label for="company">Company</label><input type="text" id="company" name="company" tabindex="-1" autocomplete="off"></div>
+            <div><label for="b-shop">Restaurant or café name</label><input id="b-shop" name="shop" required maxlength="120" autocomplete="organization"></div>
+            <div class="b-form__two">
+              <div><label for="b-name">Your name</label><input id="b-name" name="name" required maxlength="100" autocomplete="name"></div>
+              <div><label for="b-email">Email</label><input id="b-email" type="email" name="email" required maxlength="200" autocomplete="email"></div>
+            </div>
+            <div><label for="b-menu">Link to your menu</label><input id="b-menu" name="menu_link" required maxlength="500" placeholder="yourcafe.com/menu, or your Instagram"></div>
+            <div><label for="b-msg">Anything else? <span>(optional)</span></label><textarea id="b-msg" name="message" rows="3" maxlength="2000"></textarea></div>
+            <button class="h-btn h-btn--ink h-btn--block" type="submit">Send my menu</button>
+            <p class="b-form__legal">By sending this you agree to our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {% include "_site_footer.html" %}
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      var box = document.getElementById('b-try');
+      if (box) {
+        var base = {{ hero.totals | tojson }};
+        var extras = box.querySelectorAll('.b-extra');
+        extras.forEach(function (b) {
+          b.addEventListener('click', function () {
+            b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+            ['calories', 'protein', 'fiber'].forEach(function (k) {
+              var t = base[k];
+              extras.forEach(function (x) { if (x.getAttribute('aria-pressed') === 'true') t += parseFloat(x.dataset[k]); });
+              box.querySelector('[data-k="' + k + '"]').textContent = Math.round(t);
+            });
+          });
+        });
+      }
+      var form = document.querySelector('.b-form');
+      if (form) form.addEventListener('submit', function () { try { sessionStorage.setItem('pf_contact_topic', 'business'); } catch (e) {} });
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='js/home.js') }}?v=7" defer></script>
+  {% include "_feedback.html" %}
+</body>
+</html>

@@ -1488,7 +1488,7 @@ def sitemap_xml():
 
     # Always-allowed public pages (no per-page lastmod data available)
     static_paths = [
-        "/", "/about", "/pricing", "/contact", "/privacy", "/terms",
+        "/", "/example-menu", "/recipe-builder", "/about", "/pricing", "/contact", "/privacy", "/terms",
         "/ingredients", "/goals", "/blog",
     ]
 
@@ -2442,9 +2442,33 @@ def _pick_existing(items_dict, published_set, preferred_slugs, limit=6):
     return out
 
 
+_HOME_CARD = {"at": 0.0, "card": None}
+
+
 @app.route("/")
 def index():
-    canonical = "https://purefyul.com/"
+    """The business homepage: menu nutrition pages for restaurants and cafés."""
+    import time as _time
+    import demo_menus
+    from nutrition_facts_repository import get_nutrition_facts_exact
+
+    if _HOME_CARD["card"] is None or _time.time() - _HOME_CARD["at"] > 3600:
+        _HOME_CARD.update(at=_time.time(), card=demo_menus.home_card(get_nutrition_facts_exact))
+    resp = make_response(render_template(
+        "home_business.html",
+        canonical_url="https://purefyul.com/",
+        example=demo_menus.EXAMPLE,
+        hero=_HOME_CARD["card"],
+    ))
+    if request.args.get("q"):
+        resp.headers["X-Robots-Tag"] = "noindex, follow"
+    return resp
+
+
+@app.route("/recipe-builder")
+def recipe_builder():
+    """The free recipe builder's own page (it was the homepage until Dec 2026)."""
+    canonical = "https://purefyul.com/recipe-builder"
 
     popular_ingredient_slugs = _pick_existing(
         INGREDIENTS,
@@ -2468,7 +2492,7 @@ def index():
     ]
 
     html = render_template(
-        "home_public.html",
+        "recipe_builder.html",
         page_title="Healthy Recipe Builder with Nutrition Facts | PureFyul",
         meta_description="Build smoothies, overnight oats, chia pudding, salad jars, wraps and more for your goal. Recipes in grams with calories and protein. Free, no sign-up.",
         canonical_url=canonical,
@@ -3139,7 +3163,7 @@ def register():
             app.logger.info("SESSION user_id after set=%s", session.get("user_id"))
             
             flash('Registration successful!', 'success')
-            return redirect(next_url) if next_url else redirect(url_for('index'))
+            return redirect(next_url) if next_url else redirect(url_for('app_home'))
         except Exception as e:
             if conn is not None:
                 try:
@@ -3230,7 +3254,7 @@ def login():
         
         flash('Login successful!', 'success')
         
-        return redirect(next_url) if next_url else redirect(url_for('index'))
+        return redirect(next_url) if next_url else redirect(url_for('app_home'))
     
     return render_template('login.html', next_url=next_url)
 
@@ -4321,6 +4345,23 @@ def business_demo(slug):
         # a real visit to a published Growth Agent demo (not the owner's preview)
         demo_store.record_view(slug, request.headers.get("User-Agent", ""), request.method)
 
+    response = _render_demo(demo, slug)
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/example-menu")
+def example_menu():
+    """The public example: the same menu page, for a made-up café."""
+    import demo_menus
+    return _render_demo(demo_menus.EXAMPLE, "example")
+
+
+def _render_demo(demo, slug):
+    import demo_menus
+    from nutrition_facts_repository import get_nutrition_facts_exact
+
     facts = {}
     for lookup_name in demo_menus.all_lookup_names(demo):
         try:
@@ -4366,8 +4407,6 @@ def business_demo(slug):
         video_kind=video_kind,
         video_src=video_src,
     ))
-    response.headers["X-Robots-Tag"] = "noindex, nofollow"
-    response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -4921,6 +4960,10 @@ def contact():
         email = request.form.get('email', '').strip()
         subject = request.form.get('subject', '').strip()
         message = request.form.get('message', '').strip()
+        shop = " ".join(request.form.get('shop', '').split())[:120]
+        if shop:  # "Send us your menu" on the homepage
+            menu_link = " ".join(request.form.get('menu_link', '').split())[:500]
+            message = f"Restaurant: {shop}\nMenu: {menu_link or 'not given'}\n\n{message[:2000]}".strip()
         
         # Validation
         if not name:

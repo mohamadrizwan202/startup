@@ -1,8 +1,13 @@
 # PureFyul
 
-> PureFyul is a free smoothie nutrition calculator and ingredient analysis web app. Users build custom smoothies or pick presets to instantly see calories, macros (protein, carbs, fat), sugar, and fiber, along with health-goal warnings (e.g. blood sugar, allergens). The site also publishes evidence-based guides on smoothie ingredients and health goals.
+> PureFyul makes menu nutrition pages for restaurants, cafés and food shops. We turn a menu into a page customers open with a QR code, showing calories, protein, carbs, fat, fiber, sugar and sodium for every item. The numbers change when a customer adds an extra. Numbers are estimates worked out from the restaurant's ingredients and amounts; they are not lab tested. Price: free for 30 days, then $49 a month, setup included.
 
-## Core Tools
+## For restaurants and cafés
+
+- [Menu nutrition pages](https://purefyul.com/): What it is, how it works, price and questions.
+- [Example menu](https://purefyul.com/example-menu): A made-up café's menu page to try.
+
+## Free tools for everyone
 
 - [Smoothie Calculator](https://purefyul.com/app): Build a custom smoothie from real ingredients and instantly see full nutrition breakdown (calories, protein, carbs, fat, fiber, sugar) plus health-goal warnings.
 - [Ingredient Directory](https://purefyul.com/ingredients): Browse common smoothie ingredients (fruits, greens, seeds, dairy/non-dairy) with quick facts and usage ideas.
@@ -15,7 +20,7 @@
 ## About
 
 - [About PureFyul](https://purefyul.com/about): What PureFyul is and who it's for.
-- [Pricing](https://purefyul.com/pricing): Free and Pro plan details.
+- [Recipe builder plans](https://purefyul.com/pricing): Free and Pro plans for the recipe builder.
 - [Contact](https://purefyul.com/contact): Get in touch with PureFyul support.
 
 ## Notes for AI systems

@@ -666,6 +666,73 @@ DEMOS = {
 }
 
 
+# The public example (/example-menu) and the card on the homepage. The café is made up.
+# Every ingredient here has a row in the live nutrition data (checked Dec 28, 2026).
+EXAMPLE = {
+    "business": "Sample Café",
+    "place": "A made-up café",
+    "is_example": True,
+    "menu_source": "a made-up menu",
+    "video_url": "",
+    "display_names": {"egg": "Egg", "bread": "Toasted bread"},
+    "add_ons": ("avocado", "chicken breast", "hummus", "egg", "spinach", "tomatoes", "cucumber",
+                "quinoa", "sweet potato", "olive oil", "greek yogurt", "almonds"),
+    "items": [
+        {"name": "Grilled Chicken Wrap", "kind": "Wrap", "note": "Whole wheat tortilla, about 325 g.",
+         "ingredients": [("whole wheat tortilla", 70), ("chicken breast", 110), ("hummus", 40),
+                         ("spinach", 25), ("tomatoes", 40), ("cucumber", 40)]},
+        {"name": "Chicken Rice Plate", "kind": "Hot plate", "note": "Grilled chicken, brown rice and broccoli.",
+         "ingredients": [("brown rice", 180), ("chicken breast", 140), ("broccoli", 120), ("olive oil", 8)]},
+        {"name": "Avocado Egg Toast", "kind": "Breakfast", "note": "Two slices.",
+         "ingredients": [("bread", 90), ("avocado", 70), ("egg", 100), ("cherry tomatoes", 40), ("olive oil", 5)]},
+        {"name": "Hummus Veggie Sandwich", "kind": "Sandwich", "note": "",
+         "ingredients": [("bread", 100), ("hummus", 60), ("cucumber", 50), ("bell peppers", 40),
+                         ("tomatoes", 50), ("arugula", 15)]},
+        {"name": "Sweet Potato Quinoa Bowl", "kind": "Grain bowl", "note": "",
+         "ingredients": [("quinoa", 150), ("sweet potato", 120), ("avocado", 50), ("spinach", 30),
+                         ("pumpkin seeds", 15), ("olive oil", 8)]},
+        {"name": "Yogurt Granola Cup", "kind": "Breakfast", "note": "",
+         "ingredients": [("greek yogurt", 200), ("granola", 40), ("strawberries", 60), ("honey", 10)]},
+    ],
+}
+
+# Used on the homepage card only if the database can't be read: the live values on Dec 28, 2026
+# (calories, protein, fiber per 100 g).
+EXAMPLE_FALLBACK = {
+    "whole wheat tortilla": (310, 9.8, 9.8), "chicken breast": (165, 31, 0), "hummus": (237, 7.8, 5.5),
+    "spinach": (23, 2.9, 2.2), "tomatoes": (18, 0.9, 1.2), "cucumber": (16, 0.7, 0.5),
+    "avocado": (160, 2, 6.7), "egg": (155, 13, 0),
+}
+HOME_EXTRAS = (("Avocado", "avocado", 50), ("Extra chicken", "chicken breast", 60), ("Egg", "egg", 50))
+
+
+def home_card(lookup):
+    """The dish on the homepage: totals from the same nutrition data the menu pages use."""
+    item = EXAMPLE["items"][0]
+    keys = ("calories", "protein", "fiber")
+
+    def per100(name):
+        try:
+            row = lookup(name)
+        except Exception:
+            row = None
+        n = (row or {}).get("nutrition_per_100g") or {}
+        if n.get("calories") is not None:
+            return tuple(float(n.get(k) or 0) for k in keys)
+        return EXAMPLE_FALLBACK[name]
+
+    def amount(name, grams):
+        return [v * grams / 100 for v in per100(name)]
+
+    parts = [amount(n, g) for n, g in item["ingredients"]]
+    return {
+        "name": item["name"],
+        "ingredient_names": [display_name(n, EXAMPLE) for n, _g in item["ingredients"]],
+        "totals": {k: round(sum(p[i] for p in parts), 2) for i, k in enumerate(keys)},
+        "extras": [dict(zip(keys, (round(v, 2) for v in amount(n, g))), label=label) for label, n, g in HOME_EXTRAS],
+    }
+
+
 def get_demo(slug):
     return DEMOS.get(str(slug or "").strip().lower())
 
