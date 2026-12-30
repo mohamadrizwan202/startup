@@ -308,5 +308,20 @@
   {% if demo.story and not video_kind %}
   <script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/demo_story.js') }}?v=3"></script>
   {% endif %}
+  {% if count_opens %}
+  <script nonce="{{ csp_nonce }}">
+    // Count one open, only when a person is really using the page (not a link preview or scanner).
+    (function () {
+      if (navigator.webdriver) return;
+      var signs = ['scroll', 'touchstart', 'pointerdown', 'pointermove', 'wheel', 'keydown'], opts = { passive: true, capture: true };
+      function count(e) {
+        if (!e.isTrusted || document.visibilityState !== 'visible') return;
+        signs.forEach(function (s) { removeEventListener(s, count, opts); });
+        fetch({{ url_for('business_demo_seen', slug=demo_slug) | tojson }}, { method: 'POST', keepalive: true }).catch(function () {});
+      }
+      signs.forEach(function (s) { addEventListener(s, count, opts); });
+    })();
+  </script>
+  {% endif %}
 </body>
 </html>

@@ -4359,9 +4359,8 @@ def business_demo(slug):
     if not demo:
         abort(404)
     g.demo_voice_ok = bool(demo.get("can_download"))  # owner's preview: allow the recorded voice
-    if not demo.get("is_draft") and not demo.get("can_download") and not demo_menus.get_demo(slug):
-        # a real visit to a published Growth Agent demo (not the owner's preview)
-        demo_store.record_view(slug, request.headers.get("User-Agent", ""), request.method)
+    # a published Growth Agent demo reports real visits (not the owner's preview)
+    count_opens = not (demo.get("is_draft") or demo.get("can_download") or demo_menus.get_demo(slug))
 
     facts = {}
     for lookup_name in demo_menus.all_lookup_names(demo):
@@ -4402,6 +4401,7 @@ def business_demo(slug):
         "demo_menu.html",
         demo=demo,
         demo_slug=slug,
+        count_opens=count_opens,
         items=items,
         facts=facts,
         add_ons=add_ons,
@@ -4411,6 +4411,17 @@ def business_demo(slug):
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@csrf.exempt
+@app.post("/demo/<slug>/seen")
+def business_demo_seen(slug):
+    """Counts one open. The page calls this when a person scrolls, touches or clicks, because
+    link previews and email scanners open pages too. The PureFyul admin isn't counted."""
+    import demo_store
+    if not session.get("is_admin"):
+        demo_store.record_view(slug, request.headers.get("User-Agent", ""))
+    return "", 204
 
 
 @app.route("/menu/<slug>")

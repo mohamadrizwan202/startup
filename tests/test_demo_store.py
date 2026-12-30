@@ -146,14 +146,16 @@ def test_opens_are_counted_for_people_on_the_published_page_only(client):
     """The Growth Agent shows "Opened 2×" from these counts (GET /api/demo/views)."""
     r = client.put("/api/demo/views-cafe-provo", json=_demo(), headers=AUTH)
     preview = r.get_json()["preview_url"].split("localhost", 1)[1]
-    client.get(preview, headers=HUMAN)                                    # owner's preview: not counted
     client.post("/api/demo/views-cafe-provo/publish", headers=AUTH)
-    client.get("/demo/views-cafe-provo", headers=HUMAN)
-    client.get("/demo/views-cafe-provo", headers=HUMAN)
+    seen = "/demo/views-cafe-provo/seen"
+    page = client.get("/demo/views-cafe-provo", headers=HUMAN).get_data(as_text=True)
+    assert seen in page and seen not in client.get(preview, headers=HUMAN).get_data(as_text=True)   # not the owner's preview
+    assert client.post(seen, headers=HUMAN).status_code == 204    # opening alone counts nothing; using the page does
+    client.post(seen, headers=HUMAN)
     for ua in ("Mozilla/5.0 (compatible; Googlebot/2.1)", "facebookexternalhit/1.1", "Slackbot-LinkExpanding 1.0",
                "python-requests/2.32", "Mozilla/5.0 Proofpoint URL scanner", ""):
-        client.get("/demo/views-cafe-provo", headers={"User-Agent": ua})  # bots and scanners: not counted
-    client.get(preview, headers=HUMAN)                                    # preview after publishing: not counted
+        client.post(seen, headers={"User-Agent": ua})  # bots and scanners: not counted
+    assert client.post("/demo/no-such-demo/seen", headers=HUMAN).status_code == 204
     r = client.get("/api/demo/views?slugs=views-cafe-provo,not-there,Bad%20Slug", headers=AUTH)
     data = r.get_json()["views"]
     assert data["views-cafe-provo"]["views"] == 2 and data["views-cafe-provo"]["last_viewed_at"]
@@ -169,3 +171,14 @@ def test_counting_never_breaks_the_page(client, monkeypatch):
     monkeypatch.setattr(demo_store, "_run", broken)
     assert demo_store.record_view("views-safe", HUMAN["User-Agent"]) is False
     assert demo_store.views(["views-safe"]) == {}
+
+
+def test_dish_numbers_for_the_emails_match_the_page(client):
+    d = _demo()
+    d["items"].append({"name": "Side Salad", "note": "Dressing not counted yet.", "ingredients": [["spinach", 100]]})
+    client.put("/api/demo/numbers-cafe", json=d, headers=AUTH)
+    got = client.get("/api/demo/numbers?slugs=numbers-cafe,not-there", headers=AUTH).get_json()["numbers"]
+    assert got["numbers-cafe"] == [{"name": "Buddha Bowl", "calories": 288, "protein": 14},     # 240 g x 120 / 100
+                                   {"name": "Green Toast", "calories": 90, "protein": 4}]
+    assert got["not-there"] == []
+    assert client.get("/api/demo/numbers?slugs=numbers-cafe").status_code == 401
