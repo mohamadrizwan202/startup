@@ -216,6 +216,29 @@ def get_for_view(slug, preview=None):
     return demo
 
 
+# ------------------------------------------------------------------ numbers for the emails
+
+def dish_numbers(slug) -> list[dict]:
+    """[{"name", "calories", "protein"}] for a demo: the same totals its page shows. A dish with an
+    ingredient missing from the data, or a part "not counted" in its note, is left out."""
+    from nutrition_facts_repository import get_nutrition_facts_exact
+    row = get_row(slug)
+    out = []
+    for item in (json.loads(row["data"]).get("items") or []) if row else []:
+        if re.search(r"not (?:counted|included)|left out|without", item.get("note") or "", re.I):
+            continue
+        calories = protein = 0.0
+        for name, grams in item["ingredients"]:
+            n = (get_nutrition_facts_exact(name) or {}).get("nutrition_per_100g") or {}
+            if n.get("calories") is None or n.get("protein") is None:
+                break
+            calories += float(n["calories"]) * grams / 100
+            protein += float(n["protein"]) * grams / 100
+        else:
+            out.append({"name": item["name"], "calories": round(calories), "protein": round(protein)})
+    return out
+
+
 # ------------------------------------------------------------------ opens
 
 # Link previews, email-security scanners and tools fetch links without a person.

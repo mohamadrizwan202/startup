@@ -171,3 +171,14 @@ def test_counting_never_breaks_the_page(client, monkeypatch):
     monkeypatch.setattr(demo_store, "_run", broken)
     assert demo_store.record_view("views-safe", HUMAN["User-Agent"]) is False
     assert demo_store.views(["views-safe"]) == {}
+
+
+def test_dish_numbers_for_the_emails_match_the_page(client):
+    d = _demo()
+    d["items"].append({"name": "Side Salad", "note": "Dressing not counted yet.", "ingredients": [["spinach", 100]]})
+    client.put("/api/demo/numbers-cafe", json=d, headers=AUTH)
+    got = client.get("/api/demo/numbers?slugs=numbers-cafe,not-there", headers=AUTH).get_json()["numbers"]
+    assert got["numbers-cafe"] == [{"name": "Buddha Bowl", "calories": 288, "protein": 14},     # 240 g x 120 / 100
+                                   {"name": "Green Toast", "calories": 90, "protein": 4}]
+    assert got["not-there"] == []
+    assert client.get("/api/demo/numbers?slugs=numbers-cafe").status_code == 401

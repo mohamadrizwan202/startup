@@ -8,6 +8,7 @@ both apps' Render environments). Without the token set, the API is off.
   POST /api/demo/<slug>/publish       -> make /demo/<slug> public
   POST /api/demo/<slug>/unpublish     -> back to draft (link stops working)
   GET  /api/demo/<slug>               -> status and links
+  GET  /api/demo/numbers?slugs=a,b     -> calories and protein of each demo's dishes
   GET  /api/demo/views?slugs=a,b       -> how often each published demo was opened
 
 Replies: {"slug", "status", "url", "preview_url"}; refused demos get 422 with
@@ -69,6 +70,13 @@ def view_counts():
     """Opens of published demos: ?slugs=a,b,c (up to 200)."""
     slugs = [x for x in (request.args.get("slugs") or "").split(",") if x]
     return jsonify({"views": demo_store.views(slugs)})
+
+
+@bp.get("/api/demo/numbers")
+def numbers():
+    """Calories and protein per dish, for the emails: ?slugs=a,b,c (up to 60)."""
+    slugs = [x.strip().lower() for x in (request.args.get("slugs") or "").split(",") if x.strip()][:60]
+    return jsonify({"numbers": {s: demo_store.dish_numbers(s) for s in slugs}})
 
 
 @bp.get("/api/demo/<slug>")
