@@ -1,8 +1,8 @@
 /* PureFyul demo story: a ~27 second video built from this shop's own items.
  *
  * Drawn on a <canvas> in the browser (no video file to make or store), in the
- * style of the hand-made demo videos: a protein quiz, the answer, the item's
- * nutrition card on a phone, an add-on changing the numbers, and an end card.
+ * style of the hand-made demo videos: a guest's question nobody can answer, the
+ * item's numbers on a phone, an add-on changing them, and a question to the owner.
  * "Download as video" records the same canvas with MediaRecorder (MP4 where the
  * browser supports it, otherwise WebM). Uses window.PF_DEMO from the page.
  *
@@ -39,9 +39,17 @@
   var items = (data.items || []).map(function (it) { return { item: it, t: totals(it.ingredients) }; })
     .filter(function (x) { return x.t.calories > 0; });
   if (!items.length) { canvas.parentNode.parentNode.hidden = true; return; }
+  // Same choice as the email: the most protein for its calories, and never a very heavy dish.
   items.sort(function (a, b) { return b.t.protein - a.t.protein; });
-  var A = items[0], B = items.length > 1 ? items[items.length - 1] : null;
-  if (B && Math.round(B.t.protein) === Math.round(A.t.protein)) B = items.length > 2 ? items[1] : null;
+  var good = items.filter(function (x) { return x.t.calories >= 100 && x.t.calories <= 800 && x.t.protein >= 10; })
+    .sort(function (a, b) { return b.t.protein / b.t.calories - a.t.protein / a.t.calories; });
+  var A = good[0] || items[0];
+  var dish = A.item.name;
+  if (dish === dish.toUpperCase()) {   // menus shout: "GRILLED CHICKEN BLT" -> "Grilled Chicken BLT"
+    dish = dish.split(/\s+/).map(function (w) {
+      return w.length <= 4 && !/[AEIOUY]/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase();
+    }).join(" ");
+  }
 
   var inA = {}; A.item.ingredients.forEach(function (i) { inA[i.key] = true; });
   var addKey = null, addGrams = 20;
@@ -54,19 +62,18 @@
 
   // ------------------------------------------------------------ timeline (ms)
   function grams(n) { return Math.round(n); }
-  var shortBiz = business.length > 28 ? business.split(/\s+(?:and|&)\s+/i)[0] : business;
-  var scenes = [];
-  if (B) {
-    scenes.push({ d: 5500, draw: quiz,
-                  say: "Quick quiz for " + shortBiz + ". Which has more protein?" });
-    scenes.push({ d: 5500, draw: answer,
-                  say: A.item.name + ": " + grams(A.t.protein) + " grams, versus " + grams(B.t.protein) + " for the " + B.item.name + "." });
-  }
-  scenes.push({ d: 6000, draw: phoneScene,
-                say: "Calories, protein and labels for every item on your menu." });
+  // The story: the guest's question, nobody knows, the guest scans and sees it, changes it,
+  // and a question to the owner. The problem comes first; nothing is sold.
+  // quiet: spoken, but no caption, because the same words are already on the screen.
+  var askLine = "How much protein is in the " + dish.replace(/^the\s+/i, "") + "?";
+  var scenes = [
+    { d: 4500, draw: question, quiet: true, say: "A guest asks: " + askLine.charAt(0).toLowerCase() + askLine.slice(1) },
+    { d: 4500, draw: noAnswer, say: "If nobody knows, the guest has to guess." },
+    { d: 6500, draw: phoneScene, say: "With a QR code, they can check it on their phone." }
+  ];
   if (after) scenes.push({ d: 5500, draw: addScene,
-                           say: "Add " + addName.toLowerCase() + ", and the numbers update live." });
-  scenes.push({ d: 5000, draw: endCard, say: "Your whole menu, with live nutrition. By PureFyul." });
+                           say: "Add " + addName.toLowerCase() + ", and they see the new numbers." });
+  scenes.push({ d: 5000, draw: endCard, quiet: true, say: "Do your guests ask about this?" });
   var TOTAL = scenes.reduce(function (s, x) { return s + x.d; }, 0);
   var FADE = 380;
 
@@ -120,42 +127,35 @@
   function fade(p, fn) { ctx.save(); ctx.globalAlpha *= clamp(p, 0, 1); fn(); ctx.restore(); }
 
   // ------------------------------------------------------------ scenes
-  function quiz(t) {
-    bg(C.cream);
-    text(upper("Quick quiz · " + business), W / 2, 118, 17, { weight: 700, color: C.brown, align: "center", spacing: 2 });
-    text("Which one has more protein?", W / 2, 196, 62, { serif: true, align: "center" });
-    [A, B].forEach(function (x, i) {
-      var p = seg(t, 300 + i * 350, 700), cx = i === 0 ? 250 : 710, cy = 270 + (1 - p) * 40;
-      fade(p, function () {
-      box(cx, cy, 320, 280, 26, C.white, C.line, 2);
-      text(upper(x.item.kind), cx + 160, cy + 110, 14, { weight: 700, color: C.brown, align: "center", spacing: 1.6 });
-      var ls = lines(x.item.name, 260, 32, { weight: 700, max: 2 });
-      ls.forEach(function (l, k) { text(l, cx + 160, cy + 158 + k * 40, 32, { weight: 700, align: "center" }); });
-      ctx.beginPath(); ctx.arc(cx + 296, cy + 24, 26, 0, Math.PI * 2); ctx.fillStyle = C.hot; ctx.fill();
-      text("?", cx + 296, cy + 35, 30, { weight: 700, color: C.white, align: "center" });
-      });
+  // A speech bubble with its little tail, on the left (guest) or the right (staff).
+  function bubble(s, right, y, p, fill, color) {
+    var ls = lines(s, 700, 44, { weight: 600, max: 3 });
+    ctx.font = font(44, 600);
+    var w = Math.max.apply(null, ls.map(function (l) { return ctx.measureText(l).width; })) + 84, h = ls.length * 56 + 52;
+    var x = right ? W - 130 - w : 130;
+    fade(p, function () {
+      ctx.translate(0, (1 - p) * 30);
+      box(x, y, w, h, 34, fill, right ? null : C.line, 2);
+      ctx.beginPath();
+      var bx = right ? x + w - 74 : x + 44;
+      ctx.moveTo(bx, y + h - 2); ctx.lineTo(bx + 30, y + h - 2); ctx.lineTo(right ? bx + 34 : bx - 6, y + h + 30); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ls.forEach(function (l, k) { text(l, x + 42, y + 74 + k * 56, 44, { weight: 600, color: color }); });
     });
-    fade(seg(t, 900, 500), function () {
-      ctx.beginPath(); ctx.arc(W / 2 + 10, 410, 30, 0, Math.PI * 2); ctx.fillStyle = C.ink; ctx.fill();
-      text("vs", W / 2 + 10, 419, 22, { weight: 700, color: C.white, align: "center" });
-    });
-    box(230, 590, 820, 8, 4, C.line);
-    box(230, 590, 820 * clamp((t - 600) / 4200, 0, 1), 8, 4, C.hot);
+    return y + h;
   }
 
-  function answer(t) {
+  function question(t) {
     bg(C.cream);
-    text("THE ANSWER", 120, 150, 17, { weight: 700, color: C.brown, spacing: 2 });
-    var y = para("\u201C" + A.item.name + " is fuel.\u201D", 120, 228, 1040, 64, 72, { serif: true, max: 2 });
-    var max = Math.max(A.t.protein, B.t.protein, 1);
-    [A, B].forEach(function (x, i) {
-      var top = y + 70 + i * 110, p = seg(t, 600 + i * 250, 1300);
-      text(x.item.name, 120, top, 26, { weight: 600 });
-      text(g(x.t.protein * p) + " g protein", 1160, top, 26, { weight: 700, align: "right", color: i === 0 ? C.brown : C.muted });
-      box(120, top + 22, 1040, 18, 9, C.line);
-      box(120, top + 22, Math.max(18, 1040 * (x.t.protein / max) * p), 18, 9, i === 0 ? C.hot : "#B9A8C9");
-    });
-    text("Per serving, from our estimates of a typical portion.", 120, H - 118, 18, { color: C.muted });
+    text("A GUEST ASKS", 130, 150, 20, { weight: 700, color: C.brown, spacing: 2 });
+    bubble(askLine, false, 190, seg(t, 250, 600), C.white, C.ink);
+  }
+
+  function noAnswer(t) {
+    bg(C.cream);
+    text("A GUEST ASKS", 130, 100, 20, { weight: 700, color: C.brown, spacing: 2 });
+    var y = bubble(askLine, false, 130, 1, C.white, C.ink);
+    bubble("Hmm\u2026 I\u2019m not sure.", true, y + 70, seg(t, 500, 600), C.ink, C.white);
   }
 
   function phone(t, startY, values, highlightAdd) {
@@ -168,7 +168,7 @@
     box(cx, cy, cw, 600, 24, C.white);
     var x = cx + 24, y = cy + 44;
     text(upper(A.item.kind), x, y, 13, { weight: 700, color: C.brown, spacing: 1.4 });
-    y = para(A.item.name, x, y + 34, cw - 48, 28, 32, { weight: 700, max: 2 });
+    y = para(dish, x, y + 34, cw - 48, 28, 32, { weight: 700, max: 2 });
     if (A.item.note) y = para(A.item.note, x, y + 2, cw - 48, 14, 19, { color: C.muted, max: 2 });
     text(String(Math.round(values.calories)), x, y + 66, 60, { weight: 700 });
     ctx.font = font(60, 700); var kw = ctx.measureText(String(Math.round(values.calories))).width;
@@ -206,17 +206,17 @@
 
   function phoneScene(t) {
     bg(C.cream);
-    text("YOUR MENU, WORKED OUT", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
-    para("\u201CCalories, protein and labels for " + A.item.name + ".\u201D", 110, 326, 560, 54, 62, { serif: true, max: 4 });
-    text("Ready for the menu, the counter and a QR code.", 110, 560, 20, { color: C.muted });
+    text("THE GUEST SCANS A QR CODE", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
+    para("Now they can see it.", 110, 326, 560, 54, 62, { serif: true, max: 4 });
+    text("From our estimate of a typical portion.", 110, 470, 20, { color: C.muted });
     phone(t, 40, A.t, false);
   }
 
   function addScene(t) {
     bg(C.cream);
-    text("MAKE IT THEIRS", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
+    text("THEY CHANGE IT", 110, 250, 17, { weight: 700, color: C.brown, spacing: 2 });
     para("\u201CAdd " + addName.toLowerCase() + ". " + addGrams + " grams.\u201D", 110, 326, 560, 54, 62, { serif: true, max: 3 });
-    text("Customers see the numbers change as they build it.", 110, 560, 20, { color: C.muted });
+    text("The numbers change as they build it.", 110, 560, 20, { color: C.muted });
     var p = seg(t, 900, 1300), v = {};
     KEYS.forEach(function (k) { v[k] = lerp(A.t[k], after[k], p); });
     phone(1000 + t, 40, v, true);
@@ -226,10 +226,8 @@
     bg(C.ink);
     fade(seg(t, 100, 900), function () {
     text("Prepared for " + business, W / 2, 150, 20, { color: C.soft, align: "center" });
-    text("Your whole menu,", W / 2, 258, 76, { serif: true, color: C.white, align: "center" });
-    text("with live nutrition.", W / 2, 342, 76, { serif: true, color: C.white, align: "center" });
-    para("Calories, protein and goal labels for every item, on your menu, your counter and a QR code.",
-         W / 2, 418, 760, 22, 32, { color: C.soft, align: "center" });
+    text("Do your guests", W / 2, 268, 76, { serif: true, color: C.white, align: "center" });
+    text("ask about this?", W / 2, 352, 76, { serif: true, color: C.white, align: "center" });
     text("PureFyul", W / 2 - 8, 556, 34, { weight: 800, color: C.white, align: "center" });
     ctx.font = font(34, 800); var lw = ctx.measureText("PureFyul").width;
     text(".", W / 2 - 8 + lw / 2 + 2, 556, 34, { weight: 800, color: C.hot });
@@ -377,7 +375,7 @@
         if (i > 0) edge = Math.min(edge, local / FADE);
         if (i < scenes.length - 1) edge = Math.min(edge, (s.d - local) / FADE);
         if (edge < 1) fade(1 - edge, function () { bg(C.cream); });
-        if (s.say && local > 250) fade(Math.min(1, edge * 1.6), function () {
+        if (s.say && !s.quiet && local > 250) fade(Math.min(1, edge * 1.6), function () {
           caption(s.say, s.draw === endCard, s.draw === phoneScene || s.draw === addScene);
         });
         if (soundOn && i !== spokenScene && !recording) { spokenScene = i; speak(s.say); }
@@ -408,7 +406,7 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
   ready.then(function () {
-    render(scenes.length > 2 ? scenes[0].d + scenes[1].d + 2500 : 2500); // a still frame until it plays
+    render(2500); // a still frame until it plays
     if (reduce || !("IntersectionObserver" in window)) return;
     var seen = false;
     new IntersectionObserver(function (entries, obs) {

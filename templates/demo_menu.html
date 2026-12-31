@@ -132,8 +132,8 @@
     <div class="hero-row{% if not video_kind and not demo.story %} no-video{% endif %}">
     <section class="hero">
       <p class="eyebrow">A private preview for {{ demo.business }}</p>
-      <h1>Your menu, with the <em>nutrition</em> worked out.</h1>
-      <p class="lead">Calories, protein and goal labels for your items, ready for your menu or a QR code. Win health-focused customers, sell more add-ons, and launch new items faster. Tap "Edit ingredients" on any item to try it.</p>
+      <h1>&ldquo;How much <em>protein</em> is in this?&rdquo;</h1>
+      <p class="lead">When a guest asks and nobody knows, they have to guess. Here they scan a QR code and see it. Tap "Edit ingredients" on any item to try it.</p>
     </section>
 
     {% if demo.story and not video_kind %}
@@ -179,10 +179,10 @@
 
     <section class="cta">
       <div>
-        <h2>Want this for your whole menu?</h2>
-        <p>Reply YES to my email and I'll set it up with your real recipes. Free for 30 days, no card needed.</p>
+        <h2>Do your guests ask about this?</h2>
+        <p>Reply to my message and tell me. If a portion looks wrong, tell me that too and I'll correct it.</p>
       </div>
-      <a href="/contact">Or send a message</a>
+      <a href="/contact">Send a message</a>
     </section>
 
     <p class="fine">Nutrition values are estimates from USDA-based ingredient data and estimated portions; they are not lab-tested. {{ demo.business }} is not affiliated with PureFyul; this page was prepared as a private example.</p>
@@ -306,7 +306,7 @@
     })();
   </script>
   {% if demo.story and not video_kind %}
-  <script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/demo_story.js') }}?v=3"></script>
+  <script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/demo_story.js') }}?v=4"></script>
   {% endif %}
   {% if count_opens %}
   <script nonce="{{ csp_nonce }}">
