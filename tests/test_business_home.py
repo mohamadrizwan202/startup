@@ -79,7 +79,7 @@ def test_example_menu_is_public_and_says_it_is_made_up(client):
 
 def test_private_demos_stay_private(client):
     r = client.get("/demo/clean-eatz")
-    assert r.headers["X-Robots-Tag"] == "noindex, nofollow" and "Reply YES" in r.get_data(as_text=True)
+    assert r.headers["X-Robots-Tag"] == "noindex, nofollow" and "Do your guests ask about this?" in r.get_data(as_text=True)
     assert client.get("/demo/example").status_code == 404
 
 
