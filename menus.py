@@ -53,6 +53,9 @@ MENUS = {
                                  ("spinach", 25), ("tomatoes", 40), ("cucumber", 40)],
                  "leave_out": ["hummus", "tomatoes", "cucumber"],
                  "extras": [("avocado", 50), ("chicken breast", 60), ("egg", 50)]},
+                {"name": "Grilled Chicken Sandwich", "note": "",   # the one on the homepage
+                 "ingredients": [("bread", 100), ("romaine lettuce", 20), ("tomatoes", 50), ("chicken breast", 100)],
+                 "leave_out": ["romaine lettuce", "tomatoes"], "extras": [("avocado", 50), ("hummus", 30)]},
                 {"name": "Hummus Veggie Sandwich", "note": "",
                  "ingredients": [("bread", 100), ("hummus", 60), ("cucumber", 50), ("bell peppers", 40),
                                  ("tomatoes", 50), ("arugula", 15)],
@@ -145,36 +148,45 @@ def page_data(menu, lookup) -> list[dict]:
     return sections
 
 
-# The homepage dish if the database can't be read: the live values on Dec 28, 2026.
+# The homepage sandwich if the database can't be read: the live values on Dec 31, 2026.
 HOME_FALLBACK = {
-    "name": "Grilled Chicken Wrap",
-    "made_with": "Wheat tortilla, grilled chicken, hummus, spinach, tomato, cucumber",
-    "totals": {"calories": 512.65, "protein": 45.44, "fiber": 10.29},
-    "extras": [{"name": "Avocado", "calories": 80.0, "protein": 1.0, "fiber": 3.35},
-               {"name": "Extra grilled chicken", "calories": 99.0, "protein": 18.6, "fiber": 0.0},
-               {"name": "Egg", "calories": 77.5, "protein": 6.5, "fiber": 0.0}],
+    "name": "Grilled Chicken Sandwich", "calories": 442, "protein": 41,
+    "layers": [{"name": "Lettuce", "calories": 3, "protein": 0}, {"name": "Tomato", "calories": 9, "protein": 0},
+               {"name": "Grilled chicken", "calories": 165, "protein": 31}, {"name": "Bread", "calories": 265, "protein": 9}],
 }
 
 
-def home_card(lookup):
-    """The dish people can try on the homepage."""
-    for s in page_data(MENUS[EXAMPLE_SLUG], lookup):
-        for i in s["items"]:
-            if i["name"] == HOME_FALLBACK["name"] and i["totals"] and len(i["extras"]) == 3:
-                return i
-    return HOME_FALLBACK
+def home_sandwich(lookup) -> dict:
+    """The sandwich that opens on the homepage: its total and each layer, from top to bottom."""
+    menu = MENUS[EXAMPLE_SLUG]
+    item = next(i for s in menu["sections"] for i in s["items"] if i["name"] == HOME_FALLBACK["name"])
+    parts = {name: _amount(name, g, lookup) for name, g in item["ingredients"]}
+    if not all(parts.values()):
+        return HOME_FALLBACK
+    labels = {"romaine lettuce": "Lettuce", "tomatoes": "Tomato", "chicken breast": "Grilled chicken", "bread": "Bread"}
+    return {"name": item["name"],
+            "calories": round(sum(p["calories"] for p in parts.values())), "protein": round(sum(p["protein"] for p in parts.values())),
+            "layers": [{"name": label, "calories": round(parts[k]["calories"]), "protein": round(parts[k]["protein"])}
+                       for k, label in labels.items()]}
 
 
 # ------------------------------------------------------------------ QR code
 
-def qr_svg(url: str) -> str:
-    """The QR code as an SVG (black on white, with the quiet border scanners need)."""
+def qr_rows(url: str) -> list[str]:
+    """The QR code as rows of "1" (dark) and "0" (light), without the quiet border."""
     from reportlab.graphics.barcode import qrencoder
     code = qrencoder.QRCode(None, qrencoder.QRErrorCorrectLevel.M)
     code.addData(url)
     code.make()
-    size, border = code.getModuleCount(), 4
-    path = "".join(f"M{c + border} {r + border}h1v1h-1z" for r in range(size) for c in range(size) if code.isDark(r, c))
+    n = code.getModuleCount()
+    return ["".join("1" if code.isDark(r, c) else "0" for c in range(n)) for r in range(n)]
+
+
+def qr_svg(url: str) -> str:
+    """The QR code as an SVG (black on white, with the quiet border scanners need)."""
+    rows = qr_rows(url)
+    size, border = len(rows), 4
+    path = "".join(f"M{c + border} {r + border}h1v1h-1z" for r in range(size) for c in range(size) if rows[r][c] == "1")
     full = size + 2 * border
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {full} {full}" shape-rendering="crispEdges" '
             f'role="img" aria-label="QR code"><path fill="#fff" d="M0 0h{full}v{full}H0z"/><path fill="#000" d="{path}"/></svg>')

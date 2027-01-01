@@ -2463,12 +2463,13 @@ def index():
     from nutrition_facts_repository import get_nutrition_facts_exact
 
     if _HOME_CARD["card"] is None or _time.time() - _HOME_CARD["at"] > 3600:
-        _HOME_CARD.update(at=_time.time(), card=menus.home_card(get_nutrition_facts_exact))
+        _HOME_CARD.update(at=_time.time(), card=menus.home_sandwich(get_nutrition_facts_exact))
     resp = make_response(render_template(
         "home_business.html",
         canonical_url="https://purefyul.com/",
         example=menus.MENUS[menus.EXAMPLE_SLUG],
-        hero=_HOME_CARD["card"],
+        dish=_HOME_CARD["card"],
+        qr=menus.qr_rows("https://purefyul.com/example-menu"),
     ))
     if request.args.get("q"):
         resp.headers["X-Robots-Tag"] = "noindex, follow"
