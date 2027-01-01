@@ -49,6 +49,14 @@ def test_homepage_is_for_restaurants(client):
         assert "nonce=" in tag, tag
 
 
+def test_homepage_qr_code_is_real_and_the_page_is_complete_without_scripts(client):
+    html = client.get("/").get_data(as_text=True)
+    rows = json.loads(re.search(r'id="scan-qr"[^>]*>(.*?)</script>', html, re.S).group(1))
+    assert rows == menus.qr_rows("https://purefyul.com/example-menu") and len(rows) == len(rows[0])
+    assert "513" in html and "45 g" in html and "made-up Sample Café" in html      # the dish, in plain text
+    assert ">$0</b>" in html and "Then $49 a month, only if you keep it" in html
+
+
 def test_homepage_faq_data_matches_what_is_shown(client):
     html = client.get("/").get_data(as_text=True)
     blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S)]

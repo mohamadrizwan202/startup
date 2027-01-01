@@ -2469,6 +2469,7 @@ def index():
         canonical_url="https://purefyul.com/",
         example=menus.MENUS[menus.EXAMPLE_SLUG],
         hero=_HOME_CARD["card"],
+        qr=menus.qr_rows("https://purefyul.com/example-menu"),
     ))
     if request.args.get("q"):
         resp.headers["X-Robots-Tag"] = "noindex, follow"

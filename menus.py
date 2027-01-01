@@ -167,14 +167,21 @@ def home_card(lookup):
 
 # ------------------------------------------------------------------ QR code
 
-def qr_svg(url: str) -> str:
-    """The QR code as an SVG (black on white, with the quiet border scanners need)."""
+def qr_rows(url: str) -> list[str]:
+    """The QR code as rows of "1" (dark) and "0" (light), without the quiet border."""
     from reportlab.graphics.barcode import qrencoder
     code = qrencoder.QRCode(None, qrencoder.QRErrorCorrectLevel.M)
     code.addData(url)
     code.make()
-    size, border = code.getModuleCount(), 4
-    path = "".join(f"M{c + border} {r + border}h1v1h-1z" for r in range(size) for c in range(size) if code.isDark(r, c))
+    n = code.getModuleCount()
+    return ["".join("1" if code.isDark(r, c) else "0" for c in range(n)) for r in range(n)]
+
+
+def qr_svg(url: str) -> str:
+    """The QR code as an SVG (black on white, with the quiet border scanners need)."""
+    rows = qr_rows(url)
+    size, border = len(rows), 4
+    path = "".join(f"M{c + border} {r + border}h1v1h-1z" for r in range(size) for c in range(size) if rows[r][c] == "1")
     full = size + 2 * border
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {full} {full}" shape-rendering="crispEdges" '
             f'role="img" aria-label="QR code"><path fill="#fff" d="M0 0h{full}v{full}H0z"/><path fill="#000" d="{path}"/></svg>')
