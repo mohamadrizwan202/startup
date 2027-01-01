@@ -20,7 +20,7 @@ LIVE = {
     "quinoa": "120/4.4/22/1.9/2.8/0.9/7", "sweet potato": "86/1.6/20/0.1/3/4.2/54",
     "pumpkin seeds": "559/30.23/10.71/49.05/6/1.4/7", "greek yogurt": "59/10/3.6/0.4/0/3.6/36",
     "granola": "489/13.7/53.9/24.3/8.9/19.8/26", "strawberries": "32/0.7/8/0.3/2/4.9/1",
-    "honey": "304/0.3/82/0/0.2/82/4", "almonds": "579/21.15/21.55/49.93/12.5/4.35/1",
+    "romaine lettuce": "17/1.2/3.3/0.3/2.1/1.2/8", "honey": "304/0.3/82/0/0.2/82/4", "almonds": "579/21.15/21.55/49.93/12.5/4.35/1",
 }
 KEYS = ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
 
@@ -56,18 +56,23 @@ def test_homepage_faq_data_matches_what_is_shown(client):
     assert names and all(f"<summary>{n}</summary>" in html.replace("&#39;", "'") for n in names)
 
 
-def test_homepage_dish_uses_the_real_numbers_and_survives_a_database_error():
+def test_homepage_sandwich_uses_the_real_numbers_and_survives_a_database_error():
     menus._FACTS.clear()
-    ok = menus.home_card(live)
-    assert {k: ok["totals"][k] for k in ("calories", "protein", "fiber")} == menus.HOME_FALLBACK["totals"]
-    assert ok["made_with"] == menus.HOME_FALLBACK["made_with"]
-    assert [{k: x[k] for k in ("name", "calories", "protein", "fiber")} for x in ok["extras"]] == menus.HOME_FALLBACK["extras"]
+    assert menus.home_sandwich(live) == menus.HOME_FALLBACK
 
     def broken(_name):
         raise RuntimeError("database is down")
     menus._FACTS.clear()
-    assert menus.home_card(broken) == menus.HOME_FALLBACK
+    assert menus.home_sandwich(broken) == menus.HOME_FALLBACK
     menus._FACTS.clear()
+
+
+def test_homepage_scene_data_matches_the_text_that_shows_without_scripts(client):
+    html = client.get("/").get_data(as_text=True)
+    data = json.loads(re.search(r'id="scene-data"[^>]*>(.*?)</script>', html, re.S).group(1))
+    assert data["qr"] == menus.qr_rows("https://purefyul.com/example-menu") and len(data["qr"]) == len(data["qr"][0])
+    assert f"<b>{data['dish']['calories']}</b> calories <b>{data['dish']['protein']} g</b> protein" in html
+    assert html.count('class="lay"') == 4 and "our made-up example" in html
 
 
 def test_example_menu_is_public_and_says_it_is_made_up(client):
