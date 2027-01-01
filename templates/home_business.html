@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=1">
-  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Inter-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/home/Archivo-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=21">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home_business.css') }}?v=3">
-  <meta name="theme-color" content="#0B1310">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home_motion.css') }}?v=1">
+  <meta name="theme-color" content="#FF6B3D">
   <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');</script>
   {% include "_seo_head.html" %}
 <!-- Microsoft Clarity -->
@@ -41,92 +41,101 @@
 } %}
   <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ service_ld|tojson }}</script>
 </head>
-<body class="h-body">
+<body class="h-body home">
   <a class="h-skip" href="#main">Skip to content</a>
   {% include "_site_header.html" %}
   {% include "_toast.html" %}
 
   <main id="main">
-    <section class="h-hero b-hero" aria-labelledby="b-title">
-      <div class="h-blob" aria-hidden="true" style="width:520px;height:520px;background:#FF6B3D;opacity:.26;top:-140px;right:-80px"></div>
-      <div class="h-blob" aria-hidden="true" style="width:460px;height:460px;background:#3FA36B;opacity:.28;bottom:-180px;left:-120px;animation-delay:-6s"></div>
-      <div class="h-hero__dots" aria-hidden="true"></div>
-      <div class="h-wrap h-hero__in b-hero__in">
-        <div class="h-hero__copy">
-          <h1 class="h-h1" id="b-title">
-            <span class="h-word" style="animation-delay:.05s">Put</span>
-            <span class="h-word" style="animation-delay:.1s">calories</span>
-            <span class="h-word" style="animation-delay:.15s">and</span>
-            <span class="h-word" style="animation-delay:.2s">protein</span>
-            <span class="h-word" style="animation-delay:.25s">on</span>
-            <span class="h-word" style="animation-delay:.3s">your</span>
-            <span class="h-word" style="animation-delay:.35s">menu.</span>
-            <span class="h-word serif" style="animation-delay:.45s">We do the work.</span>
-          </h1>
-          <p class="h-hero__sub h-load" style="animation-delay:.55s">Customers scan a QR code and see what's in their food. Your staff doesn't have to guess.</p>
-          <div class="h-hero__ctas h-load" style="animation-delay:.65s">
-            <a class="h-btn h-btn--hot" href="#start">Get a free sample <span class="arr" aria-hidden="true">&rarr;</span></a>
-            <a class="h-btn h-btn--ghost" href="{{ url_for('example_menu') }}">See an example</a>
+    <section class="hero" aria-labelledby="b-title">
+      <div class="h-wrap hero__in">
+        <div class="hero__copy">
+          <h1 id="b-title"><span>Put calories</span> <span>and protein</span> <span>on your menu.</span></h1>
+          <p>Customers scan a QR code and see what's in their food. Your staff doesn't have to guess.</p>
+          <div class="hero__ctas">
+            <a class="btn" href="#start">Get a free sample</a>
+            <a class="link" href="{{ url_for('example_menu') }}">See an example menu</a>
           </div>
-          <p class="h-hero__note h-load" style="animation-delay:.72s">For restaurants, cafés and food shops. No card needed.</p>
         </div>
 
-        <div class="b-phone h-load" style="animation-delay:.35s">
-          <div class="b-phone__bar"><strong>{{ example.business }}</strong><span>Example menu</span></div>
-          <div class="b-phone__body" id="b-try">
-            <h2 class="b-dish">{{ hero.name }}</h2>
-            <p class="b-dish__in">{{ hero.made_with }}</p>
-            <div class="b-nums" aria-live="polite" aria-atomic="true">
-              <div><b data-k="calories">{{ hero.totals.calories | round | int }}</b><span>calories</span></div>
-              <div><b><i data-k="protein">{{ hero.totals.protein | round | int }}</i> g</b><span>protein</span></div>
-              <div><b><i data-k="fiber">{{ hero.totals.fiber | round | int }}</i> g</b><span>fiber</span></div>
-            </div>
-            <p class="b-try__ask">Try it. Tap an extra:</p>
-            <div class="b-extras">
-              {% for x in hero.extras %}
-              <button type="button" class="b-extra" aria-pressed="false" data-calories="{{ x.calories }}" data-protein="{{ x.protein }}" data-fiber="{{ x.fiber }}">{{ x.name }}</button>
-              {% endfor %}
-            </div>
+        <div class="scan" id="scan" data-totals='{{ {"calories": hero.totals.calories, "protein": hero.totals.protein} | tojson }}'>
+          <canvas id="scan-canvas" width="840" height="840" role="img" aria-label="A QR code that opens the example menu"></canvas>
+          <p class="scan__line" id="scan-line">This code works. Scan it.</p>
+          <div class="scan__views" role="group" aria-label="What the squares show">
+            <button type="button" data-view="qr" aria-pressed="true">QR code</button>
+            <button type="button" data-view="calories" aria-pressed="false">Calories</button>
+            <button type="button" data-view="protein" aria-pressed="false">Protein</button>
           </div>
+          <div class="scan__extras">
+            <p id="scan-dish">{{ hero.name }}, from our made-up Sample Café. Add something:</p>
+            {% for x in hero.extras %}
+            <button type="button" class="scan__extra" aria-pressed="false" data-calories="{{ x.calories }}" data-protein="{{ x.protein }}">{{ x.name }}</button>
+            {% endfor %}
+          </div>
+          <p class="sr" id="scan-live" aria-live="polite"></p>
         </div>
       </div>
+      <script type="application/json" id="scan-qr" nonce="{{ csp_nonce }}">{{ qr | tojson }}</script>
     </section>
 
-    <section class="b-steps" id="how" aria-labelledby="b-how-title">
+    <section class="ask" id="ask" aria-label="Why it helps">
+      <div class="ask__pin"><div class="h-wrap ask__in">
+        <div class="ask__talk">
+          <p class="ask__guest">&ldquo;How much protein is in the wrap?&rdquo;</p>
+          <p class="ask__staff">&ldquo;Hmm&hellip; I&rsquo;m not sure.&rdquo;</p>
+          <h2 class="ask__then">Now they can check it&nbsp;themselves.</h2>
+        </div>
+        <div class="ask__phone" aria-hidden="true">
+          <div class="ask__cafe">{{ example.business }}</div>
+          <div class="ask__dish">{{ hero.name }}</div>
+          <div class="ask__made">{{ hero.made_with }}</div>
+          <div class="ask__nums"><b>{{ hero.totals.calories | round | int }}<small>calories</small></b><b>{{ hero.totals.protein | round | int }} g<small>protein</small></b></div>
+          <div class="ask__btn">Show this to staff</div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="b-how-title">
       <div class="h-wrap">
-        <h2 class="h-h2" id="b-how-title">You send a link. <span class="serif c-hotdk">We make the page.</span></h2>
+        <h2 class="big" id="b-how-title">You send a link.<br>We make the page.</h2>
         <ol>
           <li><h3>Send your menu</h3><p>It takes about a minute.</p></li>
           <li><h3>Check the sample</h3><p>We email you a few items. Like it? Tell us your recipes.</p></li>
           <li><h3>Put out the QR code</h3><p>On the counter, the tables or your website.</p></li>
         </ol>
-        <p class="b-steps__foods">Works for sandwiches, salads, wraps, bowls, breakfast, hot plates, baked goods, meal prep, smoothies.</p>
+        <p class="how__foods">Works for sandwiches, salads, wraps, bowls, breakfast, hot plates, baked goods, meal prep and smoothies.</p>
       </div>
     </section>
 
-    <section class="b-price" id="pricing" aria-labelledby="b-price-title">
-      <div class="h-wrap b-price__in">
-        <div class="rev">
-          <h2 class="h-h2" id="b-price-title">One price. <span class="serif c-hotdk">Setup included.</span></h2>
-          <p class="h-lead">Try it free for 30 days. We're looking for our first 5 restaurants.</p>
+    <section class="bill" id="pricing" aria-labelledby="b-price-title">
+      <div class="h-wrap bill__in">
+        <div>
+          <h2 class="big" id="b-price-title">One price.<br>Setup included.</h2>
+          <p>Try it free for 30 days. We're looking for our first 5 restaurants.</p>
         </div>
-        <div class="h-plan h-plan--pro b-plan">
-          <div class="h-plan__in">
-            <div class="h-plan__price">$49<span> a month</span></div>
-            <div class="h-plan__note">After 30 free days. Stop anytime.</div>
-            <ul><li>Your own menu page and QR code</li><li>Up to 40 menu items</li><li>We set it up and update it</li></ul>
-            <a class="h-btn h-btn--hot h-btn--block" href="#start">Get a free sample</a>
+        <div class="check" id="check">
+          <div class="check__paper">
+            <p class="check__top">Guest check</p>
+            <dl>
+              <div><dt>Your own menu page and QR code</dt><dd>$49 a month</dd></div>
+              <div><dt>Up to 40 menu items</dt><dd>Included</dd></div>
+              <div><dt>We set it up and update it</dt><dd>Included</dd></div>
+              <div><dt>First 30 days</dt><dd>Free</dd></div>
+            </dl>
+            <p class="check__total"><span>To pay today</span><b id="check-total">$0</b></p>
+            <p class="check__note">Then $49 a month, only if you keep it. Stop anytime.</p>
+            <a class="btn btn--dark" href="#start">Get a free sample</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="h-faq" id="faq" aria-labelledby="b-faq-title">
-      <div class="h-wrap h-faq__in">
-        <div class="h-faq__side rev"><h2 class="h-h2" id="b-faq-title">Good <span class="serif c-hotdk">questions</span></h2></div>
-        <div class="h-faq__list">
+    <section class="faq" id="faq" aria-labelledby="b-faq-title">
+      <div class="h-wrap faq__in">
+        <h2 class="big" id="b-faq-title">Questions owners ask</h2>
+        <div>
           {% for f in faqs %}
-          <details class="rev">
+          <details>
             <summary>{{ f.q }}</summary>
             <p>{{ f.a }}</p>
           </details>
@@ -139,7 +148,7 @@
       <div class="h-wrap">
         <div class="b-start__box">
           <div>
-            <h2 class="h-h2" id="b-start-title">Get a <span class="serif">free sample</span></h2>
+            <h2 class="big" id="b-start-title">Get a free sample</h2>
             <p>We'll make a few of your items and email them to you. No card, no call.</p>
             <p class="b-start__mail">Only have a photo? Email it to <a href="mailto:support@purefyul.com?subject=Our%20menu">support@purefyul.com</a>.</p>
           </div>
@@ -150,7 +159,7 @@
             <div><label for="b-shop">Restaurant or café name</label><input id="b-shop" name="shop" required maxlength="120" autocomplete="organization"></div>
             <div><label for="b-menu">Link to your menu</label><input id="b-menu" name="menu_link" required maxlength="500" placeholder="Website or Instagram"></div>
             <div><label for="b-email">Your email</label><input id="b-email" type="email" name="email" required maxlength="200" autocomplete="email"></div>
-            <button class="h-btn h-btn--ink h-btn--block" type="submit">Get my free sample</button>
+            <button class="btn btn--dark" type="submit">Get my free sample</button>
             <p class="b-form__legal">By sending this you agree to our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>.</p>
           </form>
         </div>
@@ -161,25 +170,11 @@
   {% include "_site_footer.html" %}
   <script nonce="{{ csp_nonce }}">
     (function () {
-      var box = document.getElementById('b-try');
-      if (box) {
-        var base = {{ hero.totals | tojson }};
-        var extras = box.querySelectorAll('.b-extra');
-        extras.forEach(function (b) {
-          b.addEventListener('click', function () {
-            b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-            ['calories', 'protein', 'fiber'].forEach(function (k) {
-              var t = base[k];
-              extras.forEach(function (x) { if (x.getAttribute('aria-pressed') === 'true') t += parseFloat(x.dataset[k]); });
-              box.querySelector('[data-k="' + k + '"]').textContent = Math.round(t);
-            });
-          });
-        });
-      }
       var form = document.querySelector('.b-form');
       if (form) form.addEventListener('submit', function () { try { sessionStorage.setItem('pf_contact_topic', 'business'); } catch (e) {} });
     })();
   </script>
   <script src="{{ url_for('static', filename='js/home.js') }}?v=7" defer></script>
+  <script src="{{ url_for('static', filename='js/home_motion.js') }}?v=1" defer></script>
 </body>
 </html>
